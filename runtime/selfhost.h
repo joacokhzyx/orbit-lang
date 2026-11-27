@@ -39,6 +39,7 @@ orbit_int orbit_string_char_at_selfhost(orbit_string s, orbit_int index);
 bool orbit_os_mkdir_selfhost(orbit_string path);
 orbit_int orbit_string_cmp_selfhost(orbit_string a, orbit_string b);
 orbit_string orbit_string_hash_selfhost(orbit_string s);
+orbit_string orbit_compiler_identity_selfhost(void);
 orbit_string orbit_int_to_string_selfhost(orbit_int value);
 orbit_int orbit_string_char_at_selfhost(orbit_string s, orbit_int index);
 orbit_string orbit_string_from_char_selfhost(orbit_int code);

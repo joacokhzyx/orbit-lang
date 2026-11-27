@@ -522,6 +522,36 @@ def strip_toolchain(text: str) -> str:
     )
 
 
+def check_doctor_compiler_cache(compiler):
+    """A warm cache is reused only by the executable that wrote it."""
+    with tempfile.TemporaryDirectory(prefix="doctor_identity_") as tmp:
+        root = pathlib.Path(tmp)
+        executable = root / ("orbit.exe" if os.name == "nt" else "orbit")
+        shutil.copy2(compiler, executable)
+        source = root / "input.orb"
+        source.write_text("fn main() { print(1) }\n")
+        cache = root / "cache"
+        env = dict(os.environ, ORBIT_DOCTOR_CACHE=str(cache))
+        def run():
+            return subprocess.run([str(executable), "doctor", str(source), "--color", "never"],
+                                  cwd=root, env=env, capture_output=True, text=True)
+        first = run()
+        entries = set(cache.glob("*.ok"))
+        if first.returncode != 0 or len(entries) != 1:
+            return "cold run did not create one entry"
+        entry = next(iter(entries))
+        entry.write_text("bad")
+        warm = run()
+        if warm.returncode == 0 or "D008" not in warm.stdout:
+            return "warm run did not reuse the cached answer"
+        with executable.open("ab") as f:
+            f.write(b"doctor compiler identity probe")
+        changed = run()
+        if changed.returncode != 0 or "D008" in changed.stdout:
+            return "changed compiler reused the old cached answer"
+        return ""
+
+
 def doctor_main(args, ap) -> int:
     """Exact-output gate for `orbit doctor`.
 
@@ -591,6 +621,9 @@ def doctor_main(args, ap) -> int:
             return 1
 
     failures = []
+    identity_error = check_doctor_compiler_cache(compiler)
+    if identity_error:
+        failures.append(("compiler cache identity", "cache follows compiler", identity_error))
 
     def run_one(case):
         # Each case owns a TEMP dir: run_case already stages its own CWD
