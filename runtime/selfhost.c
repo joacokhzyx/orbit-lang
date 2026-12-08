@@ -16,6 +16,11 @@
 #include "collections.h"
 #include "builtins.h"
 #include <stdlib.h>
+#ifdef _WIN32
+#include <windows.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
 
 // Create wrapper functions with original names (no arena parameter)
 // These will be used when compiling the self-hosted compiler
@@ -158,6 +163,46 @@ orbit_int orbit_string_cmp_selfhost(orbit_string a, orbit_string b) {
     if (r < 0) return -1;
     if (r > 0) return 1;
     return 0;
+}
+
+/* Hash the running executable, not argv[0] (which may be a PATH lookup).
+ * An unavailable or unreadable image disables the doctor cache. */
+orbit_string orbit_compiler_identity_selfhost(void) {
+#if defined(_WIN32) || defined(__APPLE__)
+    char path[4096];
+#endif
+#ifdef _WIN32
+    DWORD n = GetModuleFileNameA(NULL, path, (DWORD)sizeof(path));
+    if (n == 0 || n >= sizeof(path)) return "";
+#elif defined(__APPLE__)
+    uint32_t size = sizeof(path);
+    if (_NSGetExecutablePath(path, &size) != 0) return "";
+#elif defined(__linux__)
+    const char* executable = "/proc/self/exe";
+#else
+    return "";
+#endif
+#if defined(_WIN32) || defined(__APPLE__)
+    const char* executable = path;
+#endif
+#if defined(_WIN32) || defined(__APPLE__) || defined(__linux__)
+    FILE* f = fopen(executable, "rb");
+    if (!f) return "";
+    uint64_t h = UINT64_C(14695981039346656037);
+    unsigned char buf[16384];
+    size_t count;
+    while ((count = fread(buf, 1, sizeof(buf), f)) != 0) {
+        for (size_t i = 0; i < count; i++) {
+            h ^= buf[i];
+            h *= UINT64_C(1099511628211);
+        }
+    }
+    int failed = ferror(f);
+    if (fclose(f) != 0 || failed) return "";
+    char out[17];
+    snprintf(out, sizeof(out), "%016llx", (unsigned long long)h);
+    return (orbit_string)orbit_arena_strdup(orbit_arena_get_global(), out);
+#endif
 }
 
 orbit_string orbit_string_hash_selfhost(orbit_string s) {

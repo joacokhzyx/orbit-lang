@@ -4490,12 +4490,8 @@ fn doctorUsage() {
 /** @brief Where the typecheck cache lives, or "" when caching is off.
  *
  *  Opt-in: only ORBIT_DOCTOR_CACHE names a directory, and "0" or "" leaves the
- *  cache off. The key is a file's source and its import closure, which cannot
- *  see the compiler that answered. On 2026-11-06 a cache directory written on
- *  2026-10-11 answered "ok" for a fixture the current compiler rejects, so D008
- *  disappeared from the doctor gate and the row failed on one machine while
- *  passing on another. A cache that outlives the compiler hides errors, which
- *  is the direction this must never err in.
+ *  cache off. The key includes the running compiler identity and the file's
+ *  source and import closure. When the identity cannot be read, caching is off.
  *
  *  The cache used to be worth nothing on the trees this repo has: on
  *  2026-11-06 `doctor compiler` took 7.0 s with it and 7.0 s without. Once the
@@ -4789,13 +4785,13 @@ fn doctorRefsHitAny(refs: list < string >, names: list < string >) -> bool {
     return false
 }
 
-fn doctorTypecheckByFingerprint(stats: DoctorStats, file: string, source: string, fingerprint: string, cacheState: list < string >) -> bool {
+fn doctorTypecheckByFingerprint(stats: DoctorStats, file: string, source: string, fingerprint: string, compilerIdentity: string, cacheState: list < string >) -> bool {
     val dir = doctorCacheDir()
     val digest = orbit_string_hash_selfhost(fingerprint)
     var path = ""
-    if dir != "" && digest != "" {
+    if dir != "" && digest != "" && compilerIdentity != "" {
         if doctorCacheReady(dir, cacheState) {
-            path = doctorJoinPath(dir, digest + ".ok")
+            path = doctorJoinPath(dir, compilerIdentity + "-" + digest + ".ok")
         }
     }
     if path != "" {
@@ -5141,13 +5137,15 @@ fn doctorRun(opts: DoctorOptions) {
     // re-parsing the whole tree to rediscover the edges of the graph.
     val closureMemo = []
     val cacheState = []
+    var compilerIdentity = ""
+    if doctorCacheDir() != "" { compilerIdentity = orbit_compiler_identity_selfhost() }
     var pi = 0
     while pi < parsedFiles.len() {
         val pfile: string = parsedFiles.get(pi)
         val psrc: string = parsedSources.get(pi)
         val pimps: list < string > = parsedImports.get(pi)
         val fingerprint = doctorClosureFingerprintReuse(pfile, psrc, pimps, parsedFiles, parsedImports, parsedSources, closureMemo)
-        val okRes = doctorTypecheckByFingerprint(stats, pfile, psrc, fingerprint, cacheState)
+        val okRes = doctorTypecheckByFingerprint(stats, pfile, psrc, fingerprint, compilerIdentity, cacheState)
         if okRes == false {
             doctorReport(stats, pfile, 1, "D008", "this file does not pass the compiler's checks.", "run `orbit check " + pfile + "` and address the first error. (The detail is not reprinted here: it comes from the typecheck and the IR verifier, which a cached answer skips.)")
         }

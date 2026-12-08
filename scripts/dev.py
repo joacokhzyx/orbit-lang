@@ -316,9 +316,9 @@ def stamp_fp(cc: str) -> None:
     """Record the fingerprint the fixed point was built from.
 
     A rebuild or an adopted copy means the next run's cache would describe a
-    different compiler, so the doctor's typecheck cache is cleared with it. Its
-    key is a file's source and import closure, which cannot see the compiler
-    that answered: measured 2026-11-06, an entry written 2026-10-11 answered
+    different compiler, so the doctor's typecheck cache is cleared with it.
+    Its key now includes the compiler identity, source and import closure.
+    Before that, measured 2026-11-06, an entry written 2026-10-11 answered
     "ok" for a fixture the current compiler rejects, and D008 disappeared from
     the doctor gate on one machine and not another.
     """
