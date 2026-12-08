@@ -20,9 +20,16 @@ modules (DB_MODULES) are compiled by --db, which writes
 libruntime_net_db.a: every module above plus database and auth, the last two
 with -DORBIT_WITH_DB.
 
+--exec compiles the same modules with -DORBIT_WITH_EXEC. That is the variant
+that links the compiler itself: it spawns its own C compiler, so os.c needs
+the exec implementation, and runtime/console.c answers the `orbit_ui_*`
+symbols `compiler/host/main.orb` calls. R3.6 makes command execution opt-in,
+so the archive a user program links stays exec-free and this variant is a
+separate file written with an explicit --out.
+
 Usage:
-    python scripts/mklib_runtime.py [--cc CC] [--out PATH] [--db] [--self-test]
-                                    [--r6 EXE [--compiler ORBIT]]
+    python scripts/mklib_runtime.py [--cc CC] [--out PATH] [--db] [--exec]
+                                    [--self-test] [--r6 EXE [--compiler ORBIT]]
 
 --self-test asserts the tool can fail: a TU that does not compile and a
 missing runtime directory must both be reported (D8: a gate that is not able
@@ -311,6 +318,10 @@ def main() -> int:
     ap.add_argument("--db", action="store_true",
                     help="build the database variant (libruntime_net_db.a): "
                          "the modules above plus database and auth")
+    ap.add_argument("--exec", dest="with_exec", action="store_true",
+                    help="compile with -DORBIT_WITH_EXEC: the variant that "
+                         "links the compiler (orbit_ui_*, os.c exec). Write it "
+                         "to a file of its own with --out")
     ap.add_argument("--self-test", action="store_true")
     out.add_quiet(ap)
     args = ap.parse_args()
@@ -326,14 +337,15 @@ def main() -> int:
         RUNTIME = pathlib.Path(override)
     out_path = pathlib.Path(args.out) if args.out else default_out(args.db)
     modules = CORE_MODULES + NET_MODULES + (DB_MODULES if args.db else ())
+    defines = ("ORBIT_WITH_EXEC",) if args.with_exec else ()
     r6 = os.path.abspath(args.r6) if args.r6 else None
     compiler = args.compiler
     if r6 and not compiler:
         import _common
         compiler = _common.fixed_point(cc)
     with tempfile.TemporaryDirectory(prefix="mklib_") as td:
-        rc = build_lib(cc, out_path, pathlib.Path(td), modules=modules,
-                       r6=r6, compiler=compiler)
+        rc = build_lib(cc, out_path, pathlib.Path(td), defines=defines,
+                       modules=modules, r6=r6, compiler=compiler)
     if rc == 0:
         # Bytes, not text: the compiler compares lines split on LF alone.
         stamp = out_path.with_name(out_path.name + ".stamp")
