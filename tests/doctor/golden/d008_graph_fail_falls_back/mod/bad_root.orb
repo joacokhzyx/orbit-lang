@@ -1,0 +1,5 @@
+import "./broken.orb"
+
+fn main() -> int {
+    return brokenFn()
+}

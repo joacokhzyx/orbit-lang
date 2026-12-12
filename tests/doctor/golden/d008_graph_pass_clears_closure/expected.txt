@@ -1,0 +1,5 @@
+doctor: no findings in 3 files under "mod".
+lib.orb:1 error [D008] this file does not pass the compiler's checks. fix: run `orbit check mod/lib.orb` and address the first error. (The detail is not reprinted here: it comes from the typecheck and the IR verifier, which a cached answer skips.)
+lib2.orb:1 error [D008] this file does not pass the compiler's checks. fix: run `orbit check mod/lib2.orb` and address the first error. (The detail is not reprinted here: it comes from the typecheck and the IR verifier, which a cached answer skips.)
+main.orb:1 error [D008] this file does not pass the compiler's checks. fix: run `orbit check mod/main.orb` and address the first error. (The detail is not reprinted here: it comes from the typecheck and the IR verifier, which a cached answer skips.)
+doctor: 3 finding(s) (3 error(s), 0 warning(s)) in 3 files under "mod".
