@@ -1,0 +1,242 @@
+"""Performance gate: compile and run the kernels in tests/perf/ under both
+backends and compare against the committed baseline.
+
+Numbers count only when this runs in CI (the native job in
+.github/workflows/ci-gate.yml, on ephemeral runners). A local run is a
+correctness smoke for the script, never evidence: a developer machine is
+shared with games, editors and whatever else is open, so its timings say
+nothing about the compiler.
+
+Protocol per kernel and backend: build three times (the minimum is the
+reading), then the executable runs interleaved backend-to-backend so
+drift hits both sides. The verdict uses the minimum run time per backend
+(noise only ever adds time, so the minimum is the closest reading to an
+idle machine). The bands were set from measured runner variance, not
+round numbers: between two CI runs of this same code, absolute times
+moved 22% (builds) to 92% (one run time) because shared runners are
+different machines. So the absolute band is a blowup detector at 2x,
+the build ratio band is 10% (build ratios are stable: native build
+times are an order of magnitude under C), and the run ratio band is
+25% with a 50 ms floor, below which spawn time is the whole reading.
+The two backends must also print identical stdout; a faster wrong
+answer fails first.
+
+Adoption is two steps: with no baseline entry for this OS the gate
+reports and passes, and the CI job uploads the measured numbers as an
+artifact. Committing those numbers under the OS key turns the ratchet
+on from the next push.
+
+Usage:
+  python3 scripts/perf_gate.py [--compiler PATH] [--out PATH]
+                               [--write-baseline] [--runs N]
+  python3 scripts/perf_gate.py --self-test
+"""
+
+import argparse
+import json
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BASELINE = ROOT / "scripts" / "baselines" / "perf.json"
+KERNELS = ["divmod_loop", "fib", "string_build"]
+BACKENDS = ["c", "native"]
+TOLERANCE = 2.0
+RATIO_TOLERANCE_BUILD = 1.10
+RATIO_TOLERANCE_RUN = 1.25
+RUN_RATIO_FLOOR_S = 0.05
+RUN_TIMEOUT_S = 600
+
+
+def os_key():
+    return "windows" if platform.system() == "Windows" else "linux"
+
+
+def compare(baseline_os, measured):
+    """Return the list of regression lines for one OS baseline slice."""
+    failures = []
+    for kernel in KERNELS:
+        base_row = baseline_os.get(kernel, {})
+        got_row = measured.get(kernel, {})
+        for backend in BACKENDS:
+            base = base_row.get(backend)
+            got = got_row.get(backend)
+            if base is None or got is None:
+                continue
+            for field in ("build_s", "run_s"):
+                if got[field] > base[field] * TOLERANCE:
+                    failures.append(
+                        "%s/%s %s %.3fs vs baseline %.3fs (over 2x)"
+                        % (kernel, backend, field, got[field], base[field]))
+        if all(base_row.get(b) and got_row.get(b) for b in BACKENDS):
+            for field, band in (("build_s", RATIO_TOLERANCE_BUILD),
+                                ("run_s", RATIO_TOLERANCE_RUN)):
+                if field == "run_s" and min(got_row["c"][field],
+                                            got_row["native"][field]) < RUN_RATIO_FLOOR_S:
+                    continue
+                base_ratio = base_row["native"][field] / base_row["c"][field]
+                got_ratio = got_row["native"][field] / got_row["c"][field]
+                if got_ratio > base_ratio * band:
+                    failures.append(
+                        "%s %s ratio native/c %.3f vs baseline %.3f (over %d%%)"
+                        % (kernel, field, got_ratio, base_ratio,
+                           round((band - 1.0) * 100)))
+    return failures
+
+
+def _clone(row):
+    return {k: {b: dict(v) for b, v in r.items()} for k, r in row.items()}
+
+
+def self_test():
+    checks = 0
+    total = 5
+    base = {k: {b: {"build_s": 1.0, "run_s": 1.0} for b in BACKENDS} for k in KERNELS}
+    clean = {k: {b: {"build_s": 1.05, "run_s": 1.02} for b in BACKENDS} for k in KERNELS}
+    assert compare(base, clean) == [], "a within-tolerance run must pass"
+    checks += 1
+    regressed = _clone(base)
+    regressed["fib"]["native"]["run_s"] = 1.5
+    failures = compare(base, regressed)
+    assert any(f.startswith("fib run_s ratio") for f in failures), failures
+    checks += 1
+    regressed2 = _clone(base)
+    regressed2["divmod_loop"]["native"]["build_s"] = 1.3
+    failures = compare(base, regressed2)
+    assert any(f.startswith("divmod_loop build_s ratio") for f in failures), failures
+    checks += 1
+    ratio_only = _clone(base)
+    ratio_only["fib"]["c"]["run_s"] = 0.7
+    failures = compare(base, ratio_only)
+    assert len(failures) == 1 and failures[0].startswith("fib run_s ratio"), failures
+    checks += 1
+    assert compare({}, clean) == [], "no baseline entry must not fail"
+    checks += 1
+    print("Finished perf-gate self-test: %d/%d" % (checks, total))
+    return 0 if checks == total else 1
+
+
+def resolve_compiler(explicit):
+    if explicit:
+        return explicit
+    env = os.environ.get("ORBIT_FP") or os.environ.get("ORBIT_COMPILER")
+    if env:
+        return env
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "dev.py"), "fp"],
+        capture_output=True, text=True, cwd=str(ROOT), timeout=900)
+    for line in reversed(out.stdout.splitlines()):
+        if line.startswith("fixed point: "):
+            return line.split(":", 1)[1].strip().split(" ")[0]
+    raise SystemExit("perf_gate: dev.py fp printed no fixed-point path:\n" + out.stdout[-500:])
+
+
+def timed_build(compiler, src, backend, out_path):
+    exe = out_path + (".exe" if platform.system() == "Windows" else "")
+    best = None
+    for _ in range(3):
+        start = time.perf_counter()
+        proc = subprocess.run(
+            [compiler, "build", str(src), "--backend=" + backend, "-o", exe, "--quiet"],
+            capture_output=True, text=True, cwd=str(ROOT), timeout=RUN_TIMEOUT_S)
+        elapsed = time.perf_counter() - start
+        if proc.returncode != 0:
+            raise SystemExit("perf_gate: %s build failed for %s:\n%s\n%s"
+                             % (backend, src.name, proc.stdout[-500:], proc.stderr[-500:]))
+        best = elapsed if best is None else min(best, elapsed)
+    return exe, best
+
+
+def measure(compiler, runs):
+    measured = {}
+    with tempfile.TemporaryDirectory(prefix="perf-gate-") as tmp:
+        for kernel in KERNELS:
+            src = ROOT / "tests" / "perf" / ("%s.orb" % kernel)
+            exes = {}
+            measured[kernel] = {}
+            for backend in BACKENDS:
+                exe, build_s = timed_build(compiler, src, backend,
+                                           str(Path(tmp) / ("%s-%s" % (kernel, backend))))
+                exes[backend] = exe
+                measured[kernel][backend] = {"build_s": round(build_s, 3), "run_s": 0.0,
+                                              "_times": []}
+            outputs = {}
+            for r in range(runs):
+                order = BACKENDS if r % 2 == 0 else list(reversed(BACKENDS))
+                for backend in order:
+                    start = time.perf_counter()
+                    proc = subprocess.run([exes[backend]], capture_output=True,
+                                          text=True, timeout=RUN_TIMEOUT_S)
+                    elapsed = time.perf_counter() - start
+                    if proc.returncode != 0:
+                        raise SystemExit("perf_gate: %s run failed for %s (rc=%d):\n%s"
+                                         % (backend, kernel, proc.returncode,
+                                            proc.stderr[-500:]))
+                    outputs.setdefault(backend, proc.stdout)
+                    if proc.stdout != outputs[backend]:
+                        raise SystemExit("perf_gate: %s output changed between runs" % kernel)
+                    measured[kernel][backend]["_times"].append(round(elapsed, 3))
+            if outputs.get("c") != outputs.get("native"):
+                raise SystemExit("perf_gate: %s outputs differ between backends: %r vs %r"
+                                 % (kernel, outputs.get("c"), outputs.get("native")))
+            for backend in BACKENDS:
+                times = measured[kernel][backend].pop("_times")
+                measured[kernel][backend]["run_s"] = min(times)
+                measured[kernel][backend]["runs_s"] = times
+    return measured
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--compiler", default=None)
+    parser.add_argument("--out", default=None, help="write measured JSON here (artifact)")
+    parser.add_argument("--write-baseline", action="store_true",
+                        help="merge this OS slice into scripts/baselines/perf.json")
+    parser.add_argument("--runs", type=int, default=5)
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+
+    key = os_key()
+    compiler = resolve_compiler(args.compiler)
+    measured = measure(compiler, args.runs)
+    for kernel in KERNELS:
+        for backend in BACKENDS:
+            m = measured[kernel][backend]
+            print("%s/%s build=%.3fs run_min=%.3fs runs=%s"
+                  % (kernel, backend, m["build_s"], m["run_s"], m["runs_s"]))
+
+    if args.out:
+        Path(args.out).write_text(json.dumps({key: measured}, indent=1) + "\n", encoding="utf-8")
+
+    baseline = {}
+    if BASELINE.exists():
+        baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+    if args.write_baseline:
+        baseline[key] = measured
+        BASELINE.write_text(json.dumps(baseline, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        print("perf-gate: baseline written for %s" % key)
+
+    base_os = baseline.get(key) if isinstance(baseline, dict) else None
+    if not base_os:
+        print("perf-gate: no baseline for %s yet (report only)" % key)
+        print("Finished perf-gate: OK")
+        return 0
+    failures = compare(base_os, measured)
+    for line in failures:
+        print("REGRESSION " + line)
+    if failures:
+        print("Finished perf-gate: FAIL (%d)" % len(failures))
+        return 1
+    print("Finished perf-gate: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

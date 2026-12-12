@@ -167,9 +167,11 @@ jobs:
       matrix:
         include:
           - os: windows-latest
+            cc: clang
             r6_bin: r6-src/.r6-build/r6.exe
             runtime_dir: .r6-lib
           - os: ubuntu-latest
+            cc: gcc
             r6_bin: r6-src/.r6-build/r6
             runtime_dir: r6-src/.r6-build/runtime-linux-x64
     env:
@@ -270,6 +272,27 @@ jobs:
         run: |
           PY="python3"; command -v python3 >/dev/null 2>&1 || PY=python
           "$PY" scripts/dev.py all --filter native
+
+      # Performance numbers count only here, on ephemeral runners. The gate
+      # reports until baselines/perf.json holds this OS (the artifact below
+      # carries the measured numbers to commit), then fails regressions over
+      # 10% against that baseline. Local runs are a smoke test, not evidence.
+      - name: Performance gate (kernels, both backends)
+        shell: bash
+        env:
+          ORBIT_R6: ${{ github.workspace }}/${{ matrix.r6_bin }}
+          ORBIT_R6_RUNTIME: ${{ github.workspace }}/${{ matrix.runtime_dir }}
+          ORBIT_CC: ${{ matrix.cc }}
+        run: |
+          PY="python3"; command -v python3 >/dev/null 2>&1 || PY=python
+          "$PY" scripts/perf_gate.py --out perf-results.json
+
+      - name: Upload performance results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-results-${{ matrix.os }}
+          path: perf-results.json
 
   # The tier-0 checks: what compiler/front/ast.orb declares against the code
   # that builds nodes, what each AST walk in the compiler declares about the

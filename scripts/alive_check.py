@@ -514,6 +514,13 @@ def registry(compiler, cc, work):
              "a destination-less instruction and a non-.ir file are ignored",
              lambda: _script("measure.py", "ir-census", "--self-test"),
              r"Finished ir-unknown-census self-test: 6/6", 60, needs=()),
+        Tool("perf_gate.py", "measurement",
+             "the CI performance gate: tests/perf kernels built and run "
+             "under both backends, compared against baselines/perf.json; "
+             "--self-test proves the comparator flags a regression and "
+             "passes a clean run without a compiler",
+             lambda: _script("perf_gate.py", "--self-test"),
+             r"Finished perf-gate self-test: \d+/\d+", 60, needs=()),
         Tool("tcc_setup.py", "measurement",
              "the pinned tcc 0.9.27 acquisition; --check proves the pin "
              "without installing. Exit 2 is SKIP (no tcc here), not death, "
@@ -666,6 +673,29 @@ def _check_unknown_baseline(path):
         raise ValueError("by_file does not add up to the absolute count")
 
 
+def _check_perf_baseline(path):
+    import json
+    with open(path, encoding="utf-8") as fh:
+        base = json.load(fh)
+    if not isinstance(base, dict):
+        raise ValueError("perf baseline is not an object")
+    if not base:
+        return  # adoption state: no OS baselined yet, the gate reports only
+    for os_key, kernels in base.items():
+        if os_key not in ("windows", "linux") or not isinstance(kernels, dict):
+            raise ValueError("perf baseline has a bad OS key %r" % (os_key,))
+        for kernel, backends in kernels.items():
+            if not isinstance(backends, dict):
+                raise ValueError("perf baseline kernel %s is not an object" % kernel)
+            for backend, timing in backends.items():
+                if backend not in ("c", "native"):
+                    raise ValueError("perf baseline backend %r" % (backend,))
+                for field in ("build_s", "run_s"):
+                    if not isinstance(timing.get(field), (int, float)):
+                        raise ValueError(
+                            "perf baseline %s/%s has no numeric %s" % (os_key, kernel, field))
+
+
 
 STATIC_ROWS = [
     ("schema_conformance.orb", "the schema probe program: reads the tree as "
@@ -683,6 +713,9 @@ STATIC_ROWS = [
      "is; the ../ is the row reaching outside scripts/", None),
     ("baselines/unknown_count.json", "the D7 ratchet baseline. Checked against "
      "the shape the gate that reads it requires", _check_unknown_baseline),
+    ("baselines/perf.json", "the CI performance ratchet baseline (per-OS "
+     "kernel timings). Empty until the first CI artifact is committed; "
+     "checked against the shape perf_gate.py reads", _check_perf_baseline),
     # baselines/diff_fuzz.json was here and is not any more. The D9 ratchet is
     # retired -- see COVERAGE_EXEMPT for why a floor of zero retires a one-way
     # ratchet rather than setting it to zero -- so there is no baseline for a
