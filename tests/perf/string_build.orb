@@ -1,0 +1,10 @@
+fn main() -> int {
+    var s = ""
+    var i = 0
+    while i < 20000 {
+        s = s + "0123456789"
+        i = i + 1
+    }
+    print("len=${s.len()}")
+    return 0
+}

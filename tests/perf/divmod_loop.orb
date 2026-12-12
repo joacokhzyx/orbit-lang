@@ -1,0 +1,10 @@
+fn main() -> int {
+    var acc: int = 0
+    var i: int = 0
+    while i < 200000000 {
+        acc = acc + (i % 97) * (i % 13)
+        i = i + 1
+    }
+    print("acc=${acc}")
+    return 0
+}
