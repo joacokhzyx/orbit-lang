@@ -11,12 +11,15 @@ Protocol per kernel and backend: build three times (the minimum is the
 reading), then the executable runs interleaved backend-to-backend so
 drift hits both sides. The verdict uses the minimum run time per backend
 (noise only ever adds time, so the minimum is the closest reading to an
-idle machine). Two bands guard it: an absolute band of 25% over the
-baseline for this operating system, because shared-runner variance
-between runs measured 22% on build times; and a 10% band on the
-native/C ratio within the same run, where that variance cancels. The
-two backends must also print identical stdout; a faster wrong answer
-fails first.
+idle machine). The bands were set from measured runner variance, not
+round numbers: between two CI runs of this same code, absolute times
+moved 22% (builds) to 92% (one run time) because shared runners are
+different machines. So the absolute band is a blowup detector at 2x,
+the build ratio band is 10% (build ratios are stable: native build
+times are an order of magnitude under C), and the run ratio band is
+25% with a 50 ms floor, below which spawn time is the whole reading.
+The two backends must also print identical stdout; a faster wrong
+answer fails first.
 
 Adoption is two steps: with no baseline entry for this OS the gate
 reports and passes, and the CI job uploads the measured numbers as an
@@ -43,8 +46,10 @@ ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "scripts" / "baselines" / "perf.json"
 KERNELS = ["divmod_loop", "fib", "string_build"]
 BACKENDS = ["c", "native"]
-TOLERANCE = 1.25
-RATIO_TOLERANCE = 1.10
+TOLERANCE = 2.0
+RATIO_TOLERANCE_BUILD = 1.10
+RATIO_TOLERANCE_RUN = 1.25
+RUN_RATIO_FLOOR_S = 0.05
 RUN_TIMEOUT_S = 600
 
 
@@ -66,16 +71,21 @@ def compare(baseline_os, measured):
             for field in ("build_s", "run_s"):
                 if got[field] > base[field] * TOLERANCE:
                     failures.append(
-                        "%s/%s %s %.3fs vs baseline %.3fs (over 25%%)"
+                        "%s/%s %s %.3fs vs baseline %.3fs (over 2x)"
                         % (kernel, backend, field, got[field], base[field]))
         if all(base_row.get(b) and got_row.get(b) for b in BACKENDS):
-            for field in ("build_s", "run_s"):
+            for field, band in (("build_s", RATIO_TOLERANCE_BUILD),
+                                ("run_s", RATIO_TOLERANCE_RUN)):
+                if field == "run_s" and min(got_row["c"][field],
+                                            got_row["native"][field]) < RUN_RATIO_FLOOR_S:
+                    continue
                 base_ratio = base_row["native"][field] / base_row["c"][field]
                 got_ratio = got_row["native"][field] / got_row["c"][field]
-                if got_ratio > base_ratio * RATIO_TOLERANCE:
+                if got_ratio > base_ratio * band:
                     failures.append(
-                        "%s %s ratio native/c %.3f vs baseline %.3f (over 10%%)"
-                        % (kernel, field, got_ratio, base_ratio))
+                        "%s %s ratio native/c %.3f vs baseline %.3f (over %d%%)"
+                        % (kernel, field, got_ratio, base_ratio,
+                           round((band - 1.0) * 100)))
     return failures
 
 
@@ -93,12 +103,12 @@ def self_test():
     regressed = _clone(base)
     regressed["fib"]["native"]["run_s"] = 1.5
     failures = compare(base, regressed)
-    assert any(f.startswith("fib/native run_s") for f in failures), failures
+    assert any(f.startswith("fib run_s ratio") for f in failures), failures
     checks += 1
     regressed2 = _clone(base)
-    regressed2["divmod_loop"]["c"]["build_s"] = 1.3
+    regressed2["divmod_loop"]["native"]["build_s"] = 1.3
     failures = compare(base, regressed2)
-    assert any(f.startswith("divmod_loop/c build_s") for f in failures), failures
+    assert any(f.startswith("divmod_loop build_s ratio") for f in failures), failures
     checks += 1
     ratio_only = _clone(base)
     ratio_only["fib"]["c"]["run_s"] = 0.7
