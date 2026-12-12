@@ -15,10 +15,10 @@ permissions:
 
 env:
   # The R6 commit shipped as bin/r6.exe or bin/r6 (orbit-r6 is MIT,
-  # https://github.com/joacokhzyx/orbit-r6). Bump it deliberately: it is the
-  # native backend and it has to read the IR of this
-  # tag's compiler (docs/IR_SPEC.md).
-  R6_COMMIT: "9bce14dee9b4af7561366b509963027f4c143f8d"
+  # https://github.com/joacokhzyx/orbit-r6) is pinned in .github/r6-commit.txt,
+  # the one file ci-gate.yml's native job reads too. Bump it deliberately: it
+  # is the native backend and it has to read the IR of this tag's compiler
+  # (docs/IR_SPEC.md).
 
   # R6 links with the ld.exe and crt2.o of a w64devkit root, and
   # windows-latest ships none. This is the archive and hash orbit-r6's CI
@@ -49,6 +49,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
+
+      - name: Read the R6 pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "R6_COMMIT=$(cat .github/r6-commit.txt)" >> "$GITHUB_ENV"
 
       - name: Verify self-host chain and emit the fixed-point compiler
         shell: bash

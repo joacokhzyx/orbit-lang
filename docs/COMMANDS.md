@@ -161,11 +161,13 @@ a build error (exit 1) for the variable.
 A refusal by R6 is a compile error. R6's own line
 (`r6: <file>:<line>:<col>: error[CODE]: <msg>`) is printed as R6 wrote it,
 followed by one `orbit build:` line with R6's exit code and the command that
-builds the program with the C backend. There is no fallback to C. The programs
-R6 refuses today include every program that declares a route
-(`error[E_UNSUPPORTED]: admission routes are outside the M1 native subset`), so
-`orbit start`, `orbit dev` and `orbit cluster` need `--backend=c`
-(`cluster` always uses it).
+builds the program with the C backend. There is no fallback to C. Route
+programs are inside the subset the pinned R6 lowers: measured on the release
+pin, a service with a `:param` route and a POST body built natively and
+answered 200 and 201. Database services are outside it: R6 refuses a
+program with models (`error[CGEN]: database services are outside the
+native subset`), so programs with models build with `--backend=c`, and
+`orbit cluster` always uses it.
 
 `ORBIT_SKIP_CC` means "emit the intermediate C and stop". It forces the C
 backend whatever was requested, because the bootstrap reads that C. `--emit-ir
