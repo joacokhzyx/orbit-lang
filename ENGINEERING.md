@@ -583,8 +583,8 @@ There is one lineage. There is no second implementation of the compiler to cross
 
 | Property | Value |
 |---|---|
-| Canonical | `compiler/selfhost/stage3.exe.c`, 6,867,001 bytes, 184,739 lines |
-| SHA-256 | `991125DEAB9E67D96E9317B444985CD96D97E20A86459EE4D3872EE1BEFF1BBF` |
+| Canonical | `compiler/selfhost/stage3.exe.c`, 7,588,579 bytes, 202,222 lines |
+| SHA-256 | `017522B975D71803097A21A4DE829AB21131F229C35209DD9E98E22F19BA5239` |
 | Pinned as | `PUBLISHED_C` in `scripts/trust.py`, enforced by `--release` |
 
 How it is produced and checked:
@@ -603,7 +603,7 @@ How it is produced and checked:
 
 ### Phase S2: Native Backend in Orbit Source
 
-**Status**: Open. Tracked as native-backend.
+**Status**: Deferred past 0.1.0. Tracked as native-backend. The supported native path for 0.1.0 is `orbit build --backend=native` driving the external R6 project; this in-tree port is post-0.1.0 work and is not a 0.1.0 promise.
 
 **Deliverable**: `compiler/native/` - Orbit source modules that lower the existing IR to machine code and write relocatable objects, so that a user program can be built without a system C compiler for its own code.
 
