@@ -139,6 +139,23 @@ jobs:
           Add-Content $env:GITHUB_PATH 'C:\w64devkit\bin'
           & C:\w64devkit\bin\gcc.exe --version
 
+      # The archives the PE linker reads (libgcc, libmingwex, libmingw32 and
+      # the import libraries) ship in lib/ beside the runtime archives, so an
+      # installed r6 links own-entry programs with no MinGW root on the
+      # machine. The wizard copies dist/lib wholesale (installer/orbit.iss).
+      - name: Ship the linker archives beside R6
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($f in 'libmingwex.a','libmingw32.a','libmsvcrt.a','libkernel32.a','libadvapi32.a','libws2_32.a') {
+            Copy-Item "C:\w64devkit\lib\$f" dist\lib\
+          }
+          Copy-Item "C:\w64devkit\lib\gcc\x86_64-w64-mingw32\16.2.0\libgcc.a" dist\lib\
+          foreach ($f in 'libgcc.a','libmingwex.a','libmingw32.a','libmsvcrt.a','libkernel32.a','libadvapi32.a','libws2_32.a') {
+            if (-not (Test-Path "dist\lib\$f")) { throw "missing dist\lib\$f" }
+          }
+
       - name: "Smoke: native build without --backend"
         if: matrix.os == 'windows-latest'
         shell: pwsh
