@@ -900,8 +900,10 @@ and need no import. There is no `std/core/result.orb` to import.
   for a call site that wants a symbol instead of an operator. The semantics are
   the operators' ([above](#bitwise-and-shift-operators)): five-bit shift
   masking included.
-- Not present: raw sockets (there is no socket API in the language or the
-  runtime) and a thread pool (needs closures). `std/sys/http/client.orb` is a
+- Not present: raw sockets and threads from Orbit source. The runtime
+  has both (`runtime/thread_pool.c`, and `orbit_socket_t` in
+  `runtime/http_server.c`); no `std/` extern exposes them yet.
+  `std/sys/http/client.orb` is a
   minimal blocking GET -- no TLS, no redirect following, no auth, no proxy.
 
 ## `std/quarantine/`: specified, not implemented
@@ -1632,8 +1634,9 @@ literal `0` divisor, or dividing the most negative int by `-1` (which
 overflows and faults the same way). Fix hint: guard with `if d != 0`, or
 divide as floats. Pinned by
 `tests/negative/n41_division_by_zero_is_not_a_diagnostic.orb`. A zero held
-in a variable still reaches the hardware — that half is not done (see the
-case header).
+in a variable is checked at runtime: the program prints
+`orbit: division by zero at <file>:<line>` to stderr and exits 2 (see
+[Division and remainder by zero](#division-and-remainder-by-zero-stop-the-program)).
 
 ### E1005 — call argument type mismatch
 
