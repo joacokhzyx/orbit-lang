@@ -183,11 +183,10 @@ A merge commit is gated as well: the tree after the merge is what the gate
 runs on. When `develop` moved while a feature branch was open, merge `develop`
 into the feature branch first and re-run the full gate there.
 
-CI runs the three native gates on Windows against the R6 pinned in
-`.github/r6-commit.txt` (the `native` job in `.github/workflows/ci-gate.yml`).
-The Linux legs of the other jobs still skip them, so a green CI includes
-the native path on Windows only; the local full gate in the row above
-covers both platforms.
+CI runs the three native gates on Windows and Linux against the R6 pinned
+in `.github/r6-commit.txt` (the `native` job in
+`.github/workflows/ci-gate.yml`), so a green CI includes the native path
+on both platforms. The local full gate in the row above covers the same.
 
 ### A feature, start to end
 
