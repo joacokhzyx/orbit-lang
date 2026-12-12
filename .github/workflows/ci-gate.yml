@@ -227,6 +227,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'net runtime archive did not build' }
           python r6-src\scripts\build-runtime-db.py --orbit-root "$PWD" --cc gcc --out-dir .r6-lib
           if ($LASTEXITCODE -ne 0) { throw 'R6 database runtime archive did not build' }
+          # The linker archives travel beside the runtime archives (the
+          # shipped lib/ layout): the PE linker finds them in the runtime
+          # directory before the MinGW root.
+          foreach ($f in 'libmingwex.a','libmingw32.a','libmsvcrt.a','libkernel32.a','libadvapi32.a','libws2_32.a') {
+            Copy-Item "C:\w64devkit\lib\$f" .r6-lib\
+          }
+          Copy-Item "C:\w64devkit\lib\gcc\x86_64-w64-mingw32\16.2.0\libgcc.a" .r6-lib\
 
       - name: Native gates (suite_native, suite_std_native, runtime_module_native)
         shell: bash
