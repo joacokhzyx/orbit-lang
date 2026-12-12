@@ -7,13 +7,16 @@ correctness smoke for the script, never evidence: a developer machine is
 shared with games, editors and whatever else is open, so its timings say
 nothing about the compiler.
 
-Protocol per kernel and backend: build once (timed), then the executable
-runs interleaved backend-to-backend so thermal drift hits both sides.
-The verdict uses the minimum run time per backend (noise only ever adds
-time, so the minimum is the closest reading to an idle machine) and
-fails when a minimum or a build time is more than 10% over the baseline
-for this operating system. The two backends must also print identical
-stdout; a faster wrong answer fails first.
+Protocol per kernel and backend: build three times (the minimum is the
+reading), then the executable runs interleaved backend-to-backend so
+drift hits both sides. The verdict uses the minimum run time per backend
+(noise only ever adds time, so the minimum is the closest reading to an
+idle machine). Two bands guard it: an absolute band of 25% over the
+baseline for this operating system, because shared-runner variance
+between runs measured 22% on build times; and a 10% band on the
+native/C ratio within the same run, where that variance cancels. The
+two backends must also print identical stdout; a faster wrong answer
+fails first.
 
 Adoption is two steps: with no baseline entry for this OS the gate
 reports and passes, and the CI job uploads the measured numbers as an
@@ -40,7 +43,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "scripts" / "baselines" / "perf.json"
 KERNELS = ["divmod_loop", "fib", "string_build"]
 BACKENDS = ["c", "native"]
-TOLERANCE = 1.10
+TOLERANCE = 1.25
+RATIO_TOLERANCE = 1.10
 RUN_TIMEOUT_S = 600
 
 
@@ -52,35 +56,54 @@ def compare(baseline_os, measured):
     """Return the list of regression lines for one OS baseline slice."""
     failures = []
     for kernel in KERNELS:
+        base_row = baseline_os.get(kernel, {})
+        got_row = measured.get(kernel, {})
         for backend in BACKENDS:
-            base = baseline_os.get(kernel, {}).get(backend)
-            got = measured.get(kernel, {}).get(backend)
+            base = base_row.get(backend)
+            got = got_row.get(backend)
             if base is None or got is None:
                 continue
             for field in ("build_s", "run_s"):
                 if got[field] > base[field] * TOLERANCE:
                     failures.append(
-                        "%s/%s %s %.3fs vs baseline %.3fs (over 10%%)"
+                        "%s/%s %s %.3fs vs baseline %.3fs (over 25%%)"
                         % (kernel, backend, field, got[field], base[field]))
+        if all(base_row.get(b) and got_row.get(b) for b in BACKENDS):
+            for field in ("build_s", "run_s"):
+                base_ratio = base_row["native"][field] / base_row["c"][field]
+                got_ratio = got_row["native"][field] / got_row["c"][field]
+                if got_ratio > base_ratio * RATIO_TOLERANCE:
+                    failures.append(
+                        "%s %s ratio native/c %.3f vs baseline %.3f (over 10%%)"
+                        % (kernel, field, got_ratio, base_ratio))
     return failures
+
+
+def _clone(row):
+    return {k: {b: dict(v) for b, v in r.items()} for k, r in row.items()}
 
 
 def self_test():
     checks = 0
-    total = 4
+    total = 5
     base = {k: {b: {"build_s": 1.0, "run_s": 1.0} for b in BACKENDS} for k in KERNELS}
     clean = {k: {b: {"build_s": 1.05, "run_s": 1.02} for b in BACKENDS} for k in KERNELS}
     assert compare(base, clean) == [], "a within-tolerance run must pass"
     checks += 1
-    regressed = {k: {b: dict(v) for b, v in row.items()} for k, row in base.items()}
+    regressed = _clone(base)
     regressed["fib"]["native"]["run_s"] = 1.5
     failures = compare(base, regressed)
-    assert len(failures) == 1 and failures[0].startswith("fib/native run_s"), failures
+    assert any(f.startswith("fib/native run_s") for f in failures), failures
     checks += 1
-    regressed2 = {k: {b: dict(v) for b, v in row.items()} for k, row in base.items()}
-    regressed2["divmod_loop"]["c"]["build_s"] = 1.11
+    regressed2 = _clone(base)
+    regressed2["divmod_loop"]["c"]["build_s"] = 1.3
     failures = compare(base, regressed2)
-    assert len(failures) == 1 and failures[0].startswith("divmod_loop/c build_s"), failures
+    assert any(f.startswith("divmod_loop/c build_s") for f in failures), failures
+    checks += 1
+    ratio_only = _clone(base)
+    ratio_only["fib"]["c"]["run_s"] = 0.7
+    failures = compare(base, ratio_only)
+    assert len(failures) == 1 and failures[0].startswith("fib run_s ratio"), failures
     checks += 1
     assert compare({}, clean) == [], "no baseline entry must not fail"
     checks += 1
