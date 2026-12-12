@@ -151,6 +151,92 @@ jobs:
           cat gates.log report.log
           exit $rc
 
+  # The native gates against the pinned R6 (.github/r6-commit.txt, the same
+  # pin the release workflow ships). Without this job the three native gates
+  # skip on every CI run, and a green CI says nothing about the native
+  # backend -- which is the backend `orbit build` defaults to whenever an r6
+  # sits beside the compiler. Windows first: it is the leg whose archive
+  # layout is proven locally and by the release smoke; the Linux leg follows
+  # once its archive directory is proven the same way.
+  native:
+    name: Native gates (pinned R6)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      MSYS2_ARG_CONV_EXCL: '*'
+      MSYS_NO_PATHCONV: 1
+      ORBIT_CCACHE_DIR: ${{ github.workspace }}/.ccache
+      # R6 resolves ld.exe, crt2.o and libgcc from these at link time. The
+      # install step below puts w64devkit 2.10.0 (GCC 16.2.0) at this root;
+      # the same URL and hash as release.yml -- bump both files together.
+      R6_MINGW_ROOT: 'C:/w64devkit'
+      R6_MINGW_GCC_VERSION: '16.2.0'
+      W64DEVKIT_URL: https://github.com/skeeto/w64devkit/releases/download/v2.10.0/w64devkit-x64-2.10.0.7z.exe
+      W64DEVKIT_SHA256: 18d0a4c71a166f8401ab6305781bec5882b40b5e06ba9807c61cb5f3b3c6325e
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the R6 pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "R6_COMMIT=$(cat .github/r6-commit.txt)" >> "$GITHUB_ENV"
+
+      - name: Restore C compile cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-gcc-${{ runner.os }}-${{ hashFiles('compiler/selfhost/stage3.exe.c') }}
+          restore-keys: |
+            ccache-gcc-${{ runner.os }}-
+
+      # R6 links with the ld.exe and crt2.o of a w64devkit root, and
+      # windows-latest ships none. Same install release.yml performs before
+      # its native smoke; its gcc is also the cc dev.py builds the fixed
+      # point with, so the gate below runs on the toolchain R6 links against.
+      - name: Install w64devkit for R6
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'w64devkit.7z.exe'
+          Invoke-WebRequest -Uri $env:W64DEVKIT_URL -OutFile $exe
+          $got = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          if ($got -ne $env:W64DEVKIT_SHA256) { throw "w64devkit sha256 $got" }
+          & $exe -oC:\ -y | Out-Null
+          Add-Content $env:GITHUB_PATH 'C:\w64devkit\bin'
+          & C:\w64devkit\bin\gcc.exe --version
+
+      - name: Build the pinned R6 and its runtime archives
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git clone https://github.com/joacokhzyx/orbit-r6.git r6-src
+          git -C r6-src checkout $env:R6_COMMIT
+          if ($LASTEXITCODE -ne 0) { throw "R6_COMMIT $env:R6_COMMIT is not in orbit-r6" }
+          $env:R6_CC = 'gcc'
+          $repoRoot = $PWD.Path
+          try {
+            & r6-src\scripts\build-r6.ps1
+            if ($LASTEXITCODE -ne 0) { throw 'R6 did not build' }
+          } finally {
+            Set-Location $repoRoot
+          }
+          $r6Version = & r6-src\.r6-build\r6.exe --version
+          if ($r6Version -notmatch 'ir-protocol 3$') { throw "r6 --version printed '$r6Version', want ir-protocol 3" }
+          New-Item -ItemType Directory -Force .r6-lib | Out-Null
+          python scripts/mklib_runtime.py --cc gcc --out .r6-lib/libruntime_net.a
+          if ($LASTEXITCODE -ne 0) { throw 'net runtime archive did not build' }
+          python r6-src\scripts\build-runtime-db.py --orbit-root "$PWD" --cc gcc --out-dir .r6-lib
+          if ($LASTEXITCODE -ne 0) { throw 'R6 database runtime archive did not build' }
+
+      - name: Native gates (suite_native, suite_std_native, runtime_module_native)
+        shell: bash
+        env:
+          ORBIT_R6: ${{ github.workspace }}/r6-src/.r6-build/r6.exe
+          ORBIT_R6_RUNTIME: ${{ github.workspace }}/.r6-lib
+        run: |
+          PY="python3"; command -v python3 >/dev/null 2>&1 || PY=python
+          "$PY" scripts/dev.py all --filter native
+
   # The tier-0 checks: what compiler/front/ast.orb declares against the code
   # that builds nodes, what each AST walk in the compiler declares about the
   # fields it skips, and whether the documents' counted claims about the corpus
