@@ -583,7 +583,7 @@ There is one lineage. There is no second implementation of the compiler to cross
 
 | Property | Value |
 |---|---|
-| Canonical | `compiler/selfhost/stage3.exe.c`, 7,588,579 bytes, 202,222 lines |
+| Canonical | `compiler/selfhost/stage3.exe.c`, 7,588,579 bytes, 203,601 lines |
 | SHA-256 | `017522B975D71803097A21A4DE829AB21131F229C35209DD9E98E22F19BA5239` |
 | Pinned as | `PUBLISHED_C` in `scripts/trust.py`, enforced by `--release` |
 

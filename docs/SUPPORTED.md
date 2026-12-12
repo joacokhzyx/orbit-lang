@@ -8,9 +8,9 @@ This page covers the supported paths for the current self-hosted compiler.
 
 | Platform | C compiler | Python | Compiler build | Runtime target |
 |---|---|---|---|---|
-| Windows x86-64 | Clang, MSVC, or GCC | Python 3.10+ | Supported | Supported |
+| Windows x86-64 | Clang (CI), or GCC | Python 3.10+ | Supported | Supported |
 | Linux x86-64 | GCC or Clang | Python 3.10+ | Supported | Supported |
-| macOS | Clang | Python 3.10+ | Supported by the POSIX scripts | Supported by the POSIX scripts |
+| macOS | Clang | Python 3.10+ | POSIX scripts exist; unmeasured in CI | POSIX scripts exist; unmeasured in CI |
 
 The primary compiler workflow needs nothing but a C compiler and a stock `python3`.
 
@@ -309,7 +309,7 @@ There is no comparison against other languages by claim -
 only with same-machine, same-workload measurements,
 published with method. Those measurements don't exist yet
 in publishable form. What can be said without one: Orbit
-compiles to readable C99, reclaims memory per request with
+compiles to C, reclaims memory per request with
 arenas, and measures its own resource use out of the box.
 
 **5. Is Orbit "green" / eco-friendly?**
@@ -329,8 +329,9 @@ The [Tour](GETTING_STARTED.md#a-thirty-minute-tour) takes 30 minutes. The tutori
 **7. What can't Orbit do yet?**
 The known list: multi-host clustering, completion and navigation in the
 language server, joules on Windows (no sensor - CPU time plus
-memory is the proxy), and a success/error split in the latency
-percentiles. Multipart uploads, both migration directions and graceful
+memory is the proxy), and latency percentiles split by outcome (the
+ok/error request counters are split; the percentiles are not).
+Multipart uploads, both migration directions and graceful
 drain on Windows used to be on this list and work now. Full list with workarounds:
 [Known Limitations](internals/LIMITATIONS_LOG.md).
 

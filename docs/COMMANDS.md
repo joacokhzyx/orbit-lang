@@ -424,13 +424,14 @@ itself always emits them, and `applied` says whether doctor managed to.
 ### Presentation
 
 Every finding carries a severity: `error` for `D001` (no toolchain)
-and `D008` (the file does not parse, or it does not pass the semantic
-checks), `warning` for the
-rest. Doctor stops before the IR verifier that `orbit check` and `orbit build`
-run, so a file refused there is not a `D008`:
-`tests/negative/n100_object_field_untyped_read.orb` reports no findings under
-`orbit doctor` (exit 0), and both `orbit check` and `orbit build` refuse it
-(exit 1). That gap is open in [the defect index](internals/DEFECTS.md). The text line reads `file:line severity [CODE] message fix:
+and `D008` (the file does not parse, or it does not pass the compiler's
+checks), `warning` for the rest. D008 runs the same stages as
+`orbit check`, IR verification included, so a file refused there is a
+`D008` here too. Measured on
+`tests/negative/n100_object_field_untyped_read.orb`: `orbit doctor`
+answers one `D008` and exits 1, with the verifier's `object field
+'ratio' has no known type` line above it, the same refusal
+`orbit check` gives. The text line reads `file:line severity [CODE] message fix:
 action`, with the location bolded, the severity red/yellow and the
 code cyan when colors are on. Paths print relative to the scanned
 directory when possible. Colors follow `--color always|never|auto`

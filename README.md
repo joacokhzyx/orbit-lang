@@ -124,7 +124,7 @@ The [documentation map](docs/README.md) lists every page by the question it answ
 
 ```text
 compiler/     The compiler, written in Orbit: lexer, parser, type checker, IR, C backend
-runtime/      The C runtime: http, arena, kynx, database, auth, ledger, energy, pulse
+runtime/      The C runtime: http, arena, admission, database, auth, ledger, energy, pulse
 std/          Standard library modules
 scripts/      Developer entry point (dev.py) and the verification gates
 tests/        Parity goldens and compiler test fixtures
