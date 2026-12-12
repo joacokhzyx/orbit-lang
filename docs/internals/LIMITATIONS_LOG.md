@@ -1507,3 +1507,19 @@ unspecified socket-wrapper sketch nothing imported (its event loop was
 `std/quarantine/` is for specified features the language cannot express yet,
 and no document specifies a socket API. `std/sys/arena.orb` (real, used by
 `examples/` and `tests/std/`) was not touched.
+
+## Growing HTTP receive buffers by connection is not integrated
+
+Commit `0947547` on `experiment/http-request-memory` rewrote the worker
+connection handling in `runtime/http_server.c` so receive buffers grow only
+on active connections. It is not integrated: the `kynx_live` lease-overflow
+case, a request that grows a string past its admission lease, kills the
+process with exit `0xC0000005` while the lease handler unwinds through
+`longjmp` (`_setjmpex` into `RtlVirtualUnwind`) instead of answering `503`.
+Clean `develop` answers `503` on the same case. Three variants were tried
+and fail the same way: the worker connection array at 32 entries instead of
+512, no free of the idle buffer, and a fixed 16 KiB buffer with no growth.
+The second commit of that branch, borrowing native request headers and
+bodies (`b1b33e0`), touches none of the worker loop, passes the full gate
+on its own, and is integrated. The buffer commit stays on the experiment
+branch as the record of the crash; it does not enter `develop`.
