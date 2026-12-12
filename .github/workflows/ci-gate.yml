@@ -155,13 +155,23 @@ jobs:
   # pin the release workflow ships). Without this job the three native gates
   # skip on every CI run, and a green CI says nothing about the native
   # backend -- which is the backend `orbit build` defaults to whenever an r6
-  # sits beside the compiler. Windows first: it is the leg whose archive
-  # layout is proven locally and by the release smoke; the Linux leg follows
-  # once its archive directory is proven the same way.
+  # sits beside the compiler. Both legs run the same three gates; Windows
+  # links own-entry modules with the PE linker against archives shipped in
+  # lib/, Linux links with the system ld.
   native:
-    name: Native gates (pinned R6)
-    runs-on: windows-latest
+    name: Native gates (pinned R6, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            r6_bin: r6-src/.r6-build/r6.exe
+            runtime_dir: .r6-lib
+          - os: ubuntu-latest
+            r6_bin: r6-src/.r6-build/r6
+            runtime_dir: r6-src/.r6-build/runtime-linux-x64
     env:
       MSYS2_ARG_CONV_EXCL: '*'
       MSYS_NO_PATHCONV: 1
@@ -195,6 +205,7 @@ jobs:
       # its native smoke; its gcc is also the cc dev.py builds the fixed
       # point with, so the gate below runs on the toolchain R6 links against.
       - name: Install w64devkit for R6
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $exe = Join-Path $env:RUNNER_TEMP 'w64devkit.7z.exe'
@@ -206,6 +217,7 @@ jobs:
           & C:\w64devkit\bin\gcc.exe --version
 
       - name: Build the pinned R6 and its runtime archives
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -235,11 +247,26 @@ jobs:
           }
           Copy-Item "C:\w64devkit\lib\gcc\x86_64-w64-mingw32\16.2.0\libgcc.a" .r6-lib\
 
+      - name: Install SQLite development library (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libsqlite3-dev
+
+      - name: Build the pinned R6 and its runtime archives (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/joacokhzyx/orbit-r6.git r6-src
+          git -C r6-src checkout "$R6_COMMIT"
+          bash r6-src/scripts/build-r6.sh
+          ./r6-src/.r6-build/r6 --version | grep -q 'ir-protocol 3$'
+          bash r6-src/scripts/build-runtime-linux.sh "$PWD"
+
       - name: Native gates (suite_native, suite_std_native, runtime_module_native)
         shell: bash
         env:
-          ORBIT_R6: ${{ github.workspace }}/r6-src/.r6-build/r6.exe
-          ORBIT_R6_RUNTIME: ${{ github.workspace }}/.r6-lib
+          ORBIT_R6: ${{ github.workspace }}/${{ matrix.r6_bin }}
+          ORBIT_R6_RUNTIME: ${{ github.workspace }}/${{ matrix.runtime_dir }}
         run: |
           PY="python3"; command -v python3 >/dev/null 2>&1 || PY=python
           "$PY" scripts/dev.py all --filter native
