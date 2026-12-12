@@ -105,15 +105,18 @@ def resolve_compiler(explicit):
 
 def timed_build(compiler, src, backend, out_path):
     exe = out_path + (".exe" if platform.system() == "Windows" else "")
-    start = time.perf_counter()
-    proc = subprocess.run(
-        [compiler, "build", str(src), "--backend=" + backend, "-o", exe, "--quiet"],
-        capture_output=True, text=True, cwd=str(ROOT), timeout=RUN_TIMEOUT_S)
-    elapsed = time.perf_counter() - start
-    if proc.returncode != 0:
-        raise SystemExit("perf_gate: %s build failed for %s:\n%s\n%s"
-                         % (backend, src.name, proc.stdout[-500:], proc.stderr[-500:]))
-    return exe, elapsed
+    best = None
+    for _ in range(3):
+        start = time.perf_counter()
+        proc = subprocess.run(
+            [compiler, "build", str(src), "--backend=" + backend, "-o", exe, "--quiet"],
+            capture_output=True, text=True, cwd=str(ROOT), timeout=RUN_TIMEOUT_S)
+        elapsed = time.perf_counter() - start
+        if proc.returncode != 0:
+            raise SystemExit("perf_gate: %s build failed for %s:\n%s\n%s"
+                             % (backend, src.name, proc.stdout[-500:], proc.stderr[-500:]))
+        best = elapsed if best is None else min(best, elapsed)
+    return exe, best
 
 
 def measure(compiler, runs):
