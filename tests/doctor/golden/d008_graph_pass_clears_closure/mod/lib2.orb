@@ -1,0 +1,3 @@
+fn deep() -> int {
+    return 2
+}

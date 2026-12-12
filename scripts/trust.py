@@ -807,7 +807,7 @@ def cmd_build(args) -> int:
 # binary hash is platform/toolchain specific and stays informational.
 # PUBLISHED_C is rewritten automatically by `trust.py build --promote`,
 # so it always matches the committed canonical. --release enforces it.
-PUBLISHED_C = "017522B975D71803097A21A4DE829AB21131F229C35209DD9E98E22F19BA5239"
+PUBLISHED_C = "82204A9A5EB215E560BFEA2C5912DF36D73394FAA294AE771339BEE1409383C7"
 # PUBLISHED_BIN is a fingerprint of one toolchain's output only. It is reported
 # for information and never asserted: PE timestamps, PDB paths, section order
 # and relocation layout all differ between linkers, so a mismatch here says

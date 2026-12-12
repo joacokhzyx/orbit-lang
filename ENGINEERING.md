@@ -115,6 +115,18 @@ measured effect of the current contract is the difference between 6.19 s and
 1.59 s on this tree, so this is the single largest available win and it does not
 touch the parser.
 
+Implemented 2026-12-12, per program rather than per graph: a scan holds many
+independent programs, so the unit is one root's import closure. A silent
+whole-program check runs once per root of two or more files whose members no
+cache answer covers. A pass clears the closure and stores each member's
+cached answer. A failure prints nothing, and the per-file check that follows
+keeps the attribution D008 has today. Files no root reaches keep the
+per-file verdict. Measured on this tree (`orbit doctor compiler --verbose`,
+Windows, gcc 16.2.0, three cold runs each): semantic 4235-5067 ms before,
+947-1034 ms after. Warm semantic is 0 ms before and after, and stdout over
+`compiler/` is identical before and after (147 lines). The cold cost that
+remains is the parse.
+
 What it does not fix, stated so the proposal is not oversold: the warm run stays
 at ~2.2 s, because warm D008 already costs nothing and what is left is the
 parse. A cold run would land near 3.6 s. Neither is inside 50 ms per 100K LOC,
@@ -583,8 +595,8 @@ There is one lineage. There is no second implementation of the compiler to cross
 
 | Property | Value |
 |---|---|
-| Canonical | `compiler/selfhost/stage3.exe.c`, 7,588,579 bytes, 203,601 lines |
-| SHA-256 | `017522B975D71803097A21A4DE829AB21131F229C35209DD9E98E22F19BA5239` |
+| Canonical | `compiler/selfhost/stage3.exe.c`, 7,611,255 bytes, 204,169 lines |
+| SHA-256 | `82204A9A5EB215E560BFEA2C5912DF36D73394FAA294AE771339BEE1409383C7` |
 | Pinned as | `PUBLISHED_C` in `scripts/trust.py`, enforced by `--release` |
 
 How it is produced and checked:

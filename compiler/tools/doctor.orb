@@ -4785,7 +4785,7 @@ fn doctorRefsHitAny(refs: list < string >, names: list < string >) -> bool {
     return false
 }
 
-fn doctorTypecheckByFingerprint(stats: DoctorStats, file: string, source: string, fingerprint: string, compilerIdentity: string, cacheState: list < string >) -> bool {
+fn doctorCachePath(fingerprint: string, compilerIdentity: string, cacheState: list < string >) -> string {
     val dir = doctorCacheDir()
     val digest = orbit_string_hash_selfhost(fingerprint)
     var path = ""
@@ -4794,14 +4794,23 @@ fn doctorTypecheckByFingerprint(stats: DoctorStats, file: string, source: string
             path = doctorJoinPath(dir, compilerIdentity + "-" + digest + ".ok")
         }
     }
-    if path != "" {
-        val probe = orbit_file_read_selfhost(path)
-        if probe == "ok" { return true }
-        if probe == "bad" { return false }
-    }
-    val start = orbit_clock_ms()
-    val okRes = checkSourceForDoctor(source, file, stats.color)
-    stats.semaMs = stats.semaMs + (orbit_clock_ms() - start)
+    return path
+}
+
+// The cached verdict for one fingerprint: "ok", "bad", or "" for a miss.
+// Split from the check so the graph pass can ask about every file before
+// it spends a typecheck, which is what keeps a warm run at 0 ms semantic.
+fn doctorCacheProbe(fingerprint: string, compilerIdentity: string, cacheState: list < string >) -> string {
+    val path = doctorCachePath(fingerprint, compilerIdentity, cacheState)
+    if path == "" { return "" }
+    val probe = orbit_file_read_selfhost(path)
+    if probe == "ok" { return "ok" }
+    if probe == "bad" { return "bad" }
+    return ""
+}
+
+fn doctorCacheStore(fingerprint: string, compilerIdentity: string, cacheState: list < string >, okRes: bool) {
+    val path = doctorCachePath(fingerprint, compilerIdentity, cacheState)
     if path != "" {
         if okRes {
             orbit_file_write_selfhost(path, "ok")
@@ -4809,7 +4818,75 @@ fn doctorTypecheckByFingerprint(stats: DoctorStats, file: string, source: string
             orbit_file_write_selfhost(path, "bad")
         }
     }
+}
+
+fn doctorTypecheckByFingerprint(stats: DoctorStats, file: string, source: string, fingerprint: string, compilerIdentity: string, cacheState: list < string >) -> bool {
+    val probe = doctorCacheProbe(fingerprint, compilerIdentity, cacheState)
+    if probe == "ok" { return true }
+    if probe == "bad" { return false }
+    val start = orbit_clock_ms()
+    val okRes = checkSourceForDoctor(source, file, stats.color)
+    stats.semaMs = stats.semaMs + (orbit_clock_ms() - start)
+    doctorCacheStore(fingerprint, compilerIdentity, cacheState, okRes)
     return okRes
+}
+
+// One whole-program check per root, pass-only: a root that passes has
+// typechecked its whole closure as a program (resolver, sema, IR
+// verifier), so every unanswered file it reaches is cleared and its
+// cached answer is stored. A root that fails clears nothing and prints
+// nothing; the per-file pass that follows keeps today's attribution.
+// Closures of one file are skipped: the graph check would be the file
+// check again, and its failure would be paid twice. D008 is therefore a
+// per-program verdict for files a root reaches, and a per-file verdict
+// for files no root reaches, which is the scoping D002 already uses.
+fn doctorGraphTypecheck(stats: DoctorStats, parsedFiles: list < string >, parsedSources: list < string >, roots: list < string >, closures: list < list < string >>, fingerprints: list < string >, answers: list < string >, compilerIdentity: string, cacheState: list < string >) -> list < string > {
+    val cleared = []
+    var ri = 0
+    while ri < roots.len() {
+        val root = roots.get(ri)
+        val closure: list < string > = closures.get(ri)
+        ri = ri + 1
+        if closure.len() >= 2 {
+            if doctorListContains(cleared, normalizePath(root)) == false {
+                val rootAt = doctorIndexOfFile(parsedFiles, root)
+                if rootAt >= 0 {
+                    var graphOk = answers.get(rootAt) == "ok"
+                    if graphOk == false {
+                        var hasMiss = false
+                        var ci = 0
+                        while ci < parsedFiles.len() {
+                            if answers.get(ci) == "" {
+                                if doctorListContains(closure, normalizePath(parsedFiles.get(ci))) {
+                                    hasMiss = true
+                                }
+                            }
+                            ci = ci + 1
+                        }
+                        if hasMiss {
+                            val start = orbit_clock_ms()
+                            graphOk = checkSourceForDoctorQuiet(parsedSources.get(rootAt), root, stats.color)
+                            stats.semaMs = stats.semaMs + (orbit_clock_ms() - start)
+                        }
+                    }
+                    if graphOk {
+                        var ci = 0
+                        while ci < parsedFiles.len() {
+                            val member = normalizePath(parsedFiles.get(ci))
+                            if answers.get(ci) == "" {
+                                if doctorListContains(closure, member) {
+                                    cleared.push(member)
+                                    doctorCacheStore(fingerprints.get(ci), compilerIdentity, cacheState, true)
+                                }
+                            }
+                            ci = ci + 1
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return cleared
 }
 
 /** @brief Whether the cache directory exists and is writable, creating it once.
@@ -5139,19 +5216,47 @@ fn doctorRun(opts: DoctorOptions) {
     val cacheState = []
     var compilerIdentity = ""
     if doctorCacheDir() != "" { compilerIdentity = orbit_compiler_identity_selfhost() }
+    // Fingerprints and cache answers first, for every file: the graph
+    // pass below may only spend a typecheck on a file no cached answer
+    // covers, which is what keeps the warm path at 0 ms semantic.
+    val fingerprints = []
+    val answers = []
     var pi = 0
     while pi < parsedFiles.len() {
         val pfile: string = parsedFiles.get(pi)
         val psrc: string = parsedSources.get(pi)
         val pimps: list < string > = parsedImports.get(pi)
         val fingerprint = doctorClosureFingerprintReuse(pfile, psrc, pimps, parsedFiles, parsedImports, parsedSources, closureMemo)
-        val okRes = doctorTypecheckByFingerprint(stats, pfile, psrc, fingerprint, compilerIdentity, cacheState)
+        fingerprints.push(fingerprint)
+        answers.push(doctorCacheProbe(fingerprint, compilerIdentity, cacheState))
+        pi = pi + 1
+    }
+    val programRoots = doctorProgramRoots(decls)
+    val programClosures = doctorProgramClosures(programRoots, parsedFiles, parsedImports)
+    val graphCleared = doctorGraphTypecheck(stats, parsedFiles, parsedSources, programRoots, programClosures, fingerprints, answers, compilerIdentity, cacheState)
+    pi = 0
+    while pi < parsedFiles.len() {
+        val pfile: string = parsedFiles.get(pi)
+        val psrc: string = parsedSources.get(pi)
+        val ans: string = answers.get(pi)
+        var okRes = true
+        if ans == "bad" {
+            okRes = false
+        } else {
+            if ans == "" {
+                if doctorListContains(graphCleared, normalizePath(pfile)) {
+                    okRes = true
+                } else {
+                    okRes = doctorTypecheckByFingerprint(stats, pfile, psrc, fingerprints.get(pi), compilerIdentity, cacheState)
+                }
+            }
+        }
         if okRes == false {
             doctorReport(stats, pfile, 1, "D008", "this file does not pass the compiler's checks.", "run `orbit check " + pfile + "` and address the first error. (The detail is not reprinted here: it comes from the typecheck and the IR verifier, which a cached answer skips.)")
         }
         pi = pi + 1
     }
-    doctorCheckRoutes(stats, routes, doctorProgramClosures(doctorProgramRoots(decls), parsedFiles, parsedImports))
+    doctorCheckRoutes(stats, routes, programClosures)
     doctorCheckUnused(stats, decls, refs, files, sources, fileLines)
     doctorCheckTelemetry(stats, routes, opts)
 
