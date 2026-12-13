@@ -2599,6 +2599,12 @@ fn registerFunctionSignature(builder: IRBuilder, node: ASTNode) {
                 if b <= 0 { b = r.limit_rate }
                 func.routeLimitBurst = b
             }
+            if r.has_budget {
+                func.routeHasBudget = true
+                func.routeBudgetTimeUs = r.budget_time_us
+                func.routeBudgetMemBytes = r.budget_mem_bytes
+                func.routeBudgetDbOps = r.budget_db_ops
+            }
             registerFunctionReturnType(builder, routeName, "response")
             builder.module.functions.push(func)
         }
@@ -2997,6 +3003,12 @@ fn buildRoute(builder: IRBuilder, r: RouteDeclNode) {
         var b = r.limit_burst
         if b <= 0 { b = r.limit_rate }
         func.routeLimitBurst = b
+    }
+    if r.has_budget {
+        func.routeHasBudget = true
+        func.routeBudgetTimeUs = r.budget_time_us
+        func.routeBudgetMemBytes = r.budget_mem_bytes
+        func.routeBudgetDbOps = r.budget_db_ops
     }
     val prevFunc = builder.currentFunction
     builder.currentFunction = func
