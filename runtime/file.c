@@ -87,6 +87,57 @@ OrbitResult orbit_file_read(OrbitArena* arena, const char* filename) {
     return orbit_result_ok(content);
 }
 
+/* The same whole-file read as orbit_file_read, but the answer carries
+ * its length and failure is `false`, so embedded NULs survive and an
+ * empty file stays distinguishable from a missing one. The directory
+ * and arena-fallback handling mirror orbit_file_read above; a short
+ * read is a failure here, not a silently truncated value. */
+bool orbit_file_read_bytes(OrbitArena* arena, const char* filename, OrbitBytes* out) {
+    FILE* f;
+    long size;
+    char* content;
+    size_t got;
+    if (!out) return false;
+    *out = orbit_bytes_from(NULL, 0);
+    if (!arena || !arena->base) arena = orbit_arena_get_global();
+    if (!filename) return false;
+    f = orbit_fopen(filename, "rb");
+    if (!f) return false;
+    {
+        int is_dir = 0;
+#ifdef _WIN32
+        struct _stat st;
+        if (_fstat(_fileno(f), &st) == 0 && (st.st_mode & _S_IFDIR)) is_dir = 1;
+#else
+        struct stat st;
+        if (fstat(fileno(f), &st) == 0 && S_ISDIR(st.st_mode)) is_dir = 1;
+#endif
+        if (is_dir) {
+            fclose(f);
+            return false;
+        }
+    }
+    fseek(f, 0, SEEK_END);
+    size = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (size < 0) {
+        fclose(f);
+        return false;
+    }
+    content = (char*)orbit_alloc(arena, (size_t)size + 1);
+    if (!content) {
+        fclose(f);
+        return false;
+    }
+    got = (size > 0) ? fread(content, 1, (size_t)size, f) : 0;
+    fclose(f);
+    if (got != (size_t)size) return false;
+    content[size] = '\0';
+    out->data = (const unsigned char*)content;
+    out->len = (size_t)size;
+    return true;
+}
+
 /* Write `content` to `filename`, replacing it.
  *
  * `fopen(..., "wb")` truncates the target the moment it succeeds, so every

@@ -128,6 +128,9 @@ PROGRAMS = [
     # the per-route memory columns orbit_ledger_exit fills.
     prog("arena_telemetry", warnings=True),
     prog("strings", warnings=True),
+    # Length-delimited bytes (REPRESENTATION.md Phase A): NUL round-trips
+    # and failure-vs-empty distinction at the file boundary.
+    prog("bytes", warnings=True),
 ]
 
 

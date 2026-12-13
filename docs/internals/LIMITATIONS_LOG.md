@@ -29,7 +29,7 @@ completes is 432 MB, and 416 MB aborts.
 
 `doctorCodePart` (`compiler/tools/doctor.orb:4050`) is what changed. It quoted the
 string runs of a line through a chunk buffer. A buffer's first block is
-`ORBIT_CBUF_INIT_CAP`, 65536 (`runtime/collections.h:189`), and the arena holds it
+`ORBIT_CBUF_INIT_CAP`, 65536 (`runtime/collections.h:197`), and the arena holds it
 until the process ends. So every line carrying a quote cost 64 KB, whatever the run
 was. Joining the runs with `+` asks for the bytes the text has. Before that, the
 same command on the same 3904 MB host aborted at exit 134 with `3070599168 of
