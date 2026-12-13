@@ -98,6 +98,7 @@ typedef struct {
     uint64_t admission_table_saturations;
     uint64_t admission_state_transitions;
     uint64_t admission_route_limit_drops;
+    uint64_t admission_budget_drops;
     
     // Database Stats
     uint64_t db_queries;

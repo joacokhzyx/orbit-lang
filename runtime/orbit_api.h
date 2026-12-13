@@ -816,6 +816,8 @@ bool orbit_admission_is_trusted_proxy(const char* ip_str);
 bool orbit_admission_has_trusted_proxies(void);
 void orbit_admission_effective_ip(const char* peer, const char* xff, char* out, size_t out_len);
 void orbit_admission_register_route_limit(const char* method, const char* path, int rate, int window_ms, int burst);
+void orbit_admission_register_route_budget(const char* method, const char* path, int64_t time_us, int64_t mem_bytes, int64_t db_ops);
+bool orbit_admission_route_budget(const char* method, const char* path, int64_t* time_us, int64_t* mem_bytes, int64_t* db_ops);
 bool orbit_admission_check(const char* ip_str);
 bool orbit_admission_check_route(const char* ip_str, const char* method, const char* path);
 void orbit_admission_init(OrbitAdmissionConfig config);

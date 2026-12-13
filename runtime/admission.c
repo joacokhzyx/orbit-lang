@@ -381,6 +381,33 @@ void orbit_admission_register_route_limit(const char* method, const char* path,
     r->burst = (burst > 0) ? burst : rate;
 }
 
+static OrbitAdmissionRouteBudget admission_route_budgets[ADMISSION_MAX_ROUTE_BUDGETS];
+static int admission_route_budget_count = 0;
+
+void orbit_admission_register_route_budget(const char* method, const char* path,
+                                     int64_t time_us, int64_t mem_bytes, int64_t db_ops) {
+    OrbitAdmissionRouteBudget* r;
+    int i;
+    if (!method || !path) return;
+    if (time_us == 0 || mem_bytes == 0 || db_ops < -1) return;
+    for (i = 0; i < admission_route_budget_count; i++) {
+        if (strcmp(admission_route_budgets[i].method, method) == 0 &&
+            strcmp(admission_route_budgets[i].path, path) == 0) {
+            return; /* already registered */
+        }
+    }
+    if (admission_route_budget_count >= ADMISSION_MAX_ROUTE_BUDGETS) {
+        orbit_perf_atomic_inc64(&orbit_perf_stats.admission_budget_drops);
+        return;
+    }
+    r = &admission_route_budgets[admission_route_budget_count++];
+    r->method = method;
+    r->path = path;
+    r->time_us = time_us;
+    r->mem_bytes = mem_bytes;
+    r->db_ops = db_ops;
+}
+
 /* Segment by segment, with the router's rules (http.c:739-869) and no
  * captures: empty segments are skipped on both sides, `:name` and `{name}`
  * take one non-empty segment, `:name...` takes the rest, and `*` takes one
@@ -425,6 +452,31 @@ static bool admission_path_match(const char* pattern, const char* path) {
         p = pe;
         s = se;
     }
+}
+
+bool orbit_admission_route_budget(const char* method, const char* path,
+                                  int64_t* time_us, int64_t* mem_bytes, int64_t* db_ops) {
+    OrbitAdmissionRouteBudget* found = NULL;
+    int i;
+    if (!method || !path) return false;
+    for (i = 0; i < admission_route_budget_count; i++) {
+        if (strcmp(admission_route_budgets[i].method, method) == 0 &&
+            strcmp(admission_route_budgets[i].path, path) == 0) {
+            found = &admission_route_budgets[i];
+            break;
+        }
+    }
+    for (i = 0; !found && i < admission_route_budget_count; i++) {
+        if (strcmp(admission_route_budgets[i].method, method) == 0 &&
+            admission_path_match(admission_route_budgets[i].path, path)) {
+            found = &admission_route_budgets[i];
+        }
+    }
+    if (!found) return false;
+    if (time_us) *time_us = found->time_us;
+    if (mem_bytes) *mem_bytes = found->mem_bytes;
+    if (db_ops) *db_ops = found->db_ops;
+    return true;
 }
 
 /* Route buckets striped over per-shard locks: same 1024-slot capacity as a
@@ -891,7 +943,6 @@ static inline void update_admission_state(void) {
 
 /** @brief Allocate and initialise a Computational Lease for the given @p path and @p method, adjusting budgets for the current admission state. */
 OrbitAdmissionLease* orbit_admission_lease_create_for_route(const char* path, const char* method, OrbitArena* arena) {
-    (void)method;
     __atomic_fetch_add(&orbit_admission_active_leases, 1, __ATOMIC_SEQ_CST);
     update_admission_state();
 
@@ -965,6 +1016,21 @@ OrbitAdmissionLease* orbit_admission_lease_create_for_route(const char* path, co
             lease->response_limit   = 1 * 1024 * 1024; /* 1 MB */
             lease->db_queries_limit = 4;
             lease->db_steps_limit   = 50000;
+        }
+    }
+
+    /* Source-declared route budget: a cap, never a raise. It tightens
+     * whichever limit admission state already set (the /search sample
+     * above included) and never loosens a siege rejection. */
+    {
+        int64_t bt = -1, bm = -1, bd = -1;
+        if (orbit_admission_route_budget(method, path, &bt, &bm, &bd)) {
+            if (bt > 0) {
+                uint64_t dl = orbit_admission_now_ns() + (uint64_t)bt * 1000ULL;
+                if (dl < lease->deadline_ns) lease->deadline_ns = dl;
+            }
+            if (bm > 0 && (uint64_t)bm < lease->arena_limit) lease->arena_limit = (size_t)bm;
+            if (bd >= 0 && bd < lease->db_queries_limit) lease->db_queries_limit = (uint32_t)bd;
         }
     }
 

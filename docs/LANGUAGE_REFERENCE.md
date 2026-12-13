@@ -739,10 +739,18 @@ route GET "/heavy" budget time 5ms mem 4mb db 8 {
 Kinds are `time` (units `us`, `ms`, `s`), `mem` (`b`, `kb`, `mb`) and `db`
 (a bare count of database operations). Each kind may appear at most once.
 The compiler rejects an unknown kind or unit, a repeated kind, an empty
-`budget`, and a `time`/`mem` of zero. Budgets are currently recorded and
-checked only: runtime enforcement against the admission lease and the
-ledger is a later slice, so a declared budget does not yet change what a
-running service does.
+`budget`, and a `time`/`mem` of zero. At startup the declared budgets
+register with admission control, and each request's lease is capped by
+them: `mem` lowers the arena limit, `db` lowers the DB-query limit and
+`time` lowers the deadline — tighter only, so admission state (shaped,
+guarded, siege) can still tighten further. The cost ledger records the
+declared values per route (`budget_time_us`, `budget_mem_bytes`,
+`budget_db_ops`, with `-1` for an undeclared `db`) beside the consumed
+`db_ops`, and counts a `breaches` increment on any request whose time,
+arena footprint at return, or begun DB operations exceeded its declared
+budget. The native backend parses and stores the budget fields but does
+not register them yet, so native-built services do not enforce budgets
+today.
 
 ### Request limits
 
