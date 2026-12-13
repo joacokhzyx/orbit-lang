@@ -5136,7 +5136,7 @@ fn doctorRun(opts: DoctorOptions) {
     // change a byte the analysis did not point at.
     val routes = []
     val decls = []
-    val refs = []
+    val refs: list < string > = []
     // What the parse pass produced, kept for the fingerprint pass. Parsing a
     // file twice to find its imports is the one cost the cache cannot absorb.
     val parsedFiles = []
@@ -5172,6 +5172,7 @@ fn doctorRun(opts: DoctorOptions) {
             val ast = parseProgram(parser)
             if parser.diagnostics.len() == 0 {
                 doctorCollectDecls(ast, fplines, fp3, decls)
+                val refsBefore = refs.len()
                 doctorWalkRefs(ast, refs)
                 // Per file rather than per function, because a match can sit in
                 // a route body or at the top level and not only inside a `fn`.
@@ -5189,10 +5190,17 @@ fn doctorRun(opts: DoctorOptions) {
                 parsedImports.push(imps)
                 parsedSources.push(src3)
                 // D012 needs, per file, the names it references and the modules
-                // it imports, checked together after the walk. Recorded here
-                // because the refs walk above already produced the names and
-                // re-walking per import would be a second traversal.
-                doctorCheckUnusedImports(stats, fp3, doctorRefsInSubtree(ast), imps, getDir(fp3))
+                // it imports, checked together after the walk. The slice this
+                // file's walk appended to the run-wide refs is exactly the
+                // subtree refs, in the same order, so D012 reads that instead
+                // of walking the whole AST a second time for the same names.
+                val fileRefs: list < string > = []
+                var rfi = refsBefore
+                while rfi < refs.len() {
+                    fileRefs.push(refs.get(rfi))
+                    rfi = rfi + 1
+                }
+                doctorCheckUnusedImports(stats, fp3, fileRefs, imps, getDir(fp3))
             } else {
                 // A parse failure is a finding, and it is the one D008 case that
                 // costs nothing: the parser just said so. Reporting it here is
