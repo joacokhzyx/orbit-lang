@@ -197,7 +197,7 @@ r_2 = (orbit_int)(uintptr_t)(takesStr((orbit_string)(r_1)));
 Four things follow, and all four are user-visible.
 
 **The C cast comes from the static type alone.** `mapTypeToC`
-(`compiler/emit/c_backend.orb:506`) turns an Orbit type name into a C type, and the
+(`compiler/emit/c_backend.orb:514`) turns an Orbit type name into a C type, and the
 callee's declared parameter type is what decides the cast at a call site. The
 runtime is never asked whether the word it was handed is of that type, because
 there is nothing to ask. A function parameter declared `s: string` produces

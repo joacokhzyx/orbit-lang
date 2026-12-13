@@ -23,6 +23,7 @@ OrbitLedgerEntry orbit_ledger_table[ORBIT_LEDGER_MAX];
 static uint64_t orbit_ledger_overflow = 0;
 
 ORBIT_THREAD_LOCAL int orbit_ledger_tls_slot = -1;
+ORBIT_THREAD_LOCAL uint64_t orbit_ledger_tls_db_ops = 0;
 
 static int orbit_ledger_find(const char* method, const char* path) {
     int i = 0;
@@ -83,6 +84,24 @@ int orbit_ledger_enter(const char* method, const char* path) {
             return -1;
         }
     }
+    {
+        /* admission.c (and with it the budget table) is only in NET
+         * builds; the ledger is always compiled in, seed included. */
+#ifdef ORBIT_WITH_NET
+        int64_t bt = -1, bm = -1, bd = -1;
+        OrbitLedgerEntry* e = &orbit_ledger_table[idx];
+        if (orbit_admission_route_budget(method, path, &bt, &bm, &bd)) {
+            e->budget_time_us = bt > 0 ? (uint64_t)bt : 0;
+            e->budget_mem_bytes = bm > 0 ? (uint64_t)bm : 0;
+            e->budget_db_ops = bd;
+        } else {
+            e->budget_time_us = 0;
+            e->budget_mem_bytes = 0;
+            e->budget_db_ops = -1;
+        }
+#endif
+    }
+    orbit_ledger_tls_db_ops = 0;
     orbit_ledger_tls_slot = idx;
     return idx;
 #endif
@@ -166,12 +185,26 @@ void orbit_ledger_exit(int idx, uint64_t cycles, const OrbitArena* arena) {
          * request ran in: max_bytes is the footprint when the handler
          * returned, and a second segment means it overflowed. Both are
          * measured here rather than predicted. */
-        orbit_perf_atomic_max64(&orbit_ledger_table[idx].max_bytes,
-                                (uint64_t)orbit_arena_active_bytes(arena));
+        {
+            uint64_t active = (uint64_t)orbit_arena_active_bytes(arena);
+            OrbitLedgerEntry* e = &orbit_ledger_table[idx];
+            orbit_perf_atomic_max64(&e->max_bytes, active);
+            /* A declared budget is breached by this request when its
+             * handler time (2.5 GHz basis, as the percentiles), its arena
+             * footprint at return, or its begun DB operations exceed the
+             * declared value. One breach per request, however many kinds
+             * it broke. */
+            if ((e->budget_time_us > 0 && cycles / 2500ULL > e->budget_time_us) ||
+                (e->budget_mem_bytes > 0 && active > e->budget_mem_bytes) ||
+                (e->budget_db_ops >= 0 && orbit_ledger_tls_db_ops > (uint64_t)e->budget_db_ops)) {
+                orbit_perf_atomic_inc64(&e->breaches);
+            }
+        }
         if (orbit_arena_overflowed(arena)) {
             orbit_perf_atomic_inc64(&orbit_ledger_table[idx].overflow_count);
         }
     }
+    orbit_ledger_tls_db_ops = 0;
     orbit_ledger_tls_slot = -1;
 }
 
@@ -285,6 +318,8 @@ orbit_string orbit_ledger_json(OrbitArena* arena) {
                 "\"db_share\":%llu,\"joules_total\":%.6f,\"joules_per_req\":%.6f,"
                 "\"avg_cycles\":%llu,\"p50_us\":%llu,\"p95_us\":%llu,\"p99_us\":%llu,"
                 "\"arena_overflow\":%llu,\"arena_max_bytes\":%llu,"
+                "\"db_ops\":%llu,\"breaches\":%llu,\"budget_time_us\":%llu,"
+                "\"budget_mem_bytes\":%llu,\"budget_db_ops\":%lld,"
                 "\"latency_source\":\"%s\",\"energy_source\":\"%s\"}",
                 first ? "" : ",",
                 orbit_ledger_table[i].method, orbit_ledger_table[i].path,
@@ -295,6 +330,11 @@ orbit_string orbit_ledger_json(OrbitArena* arena) {
                 (unsigned long long)avg_c,
                 (unsigned long long)p50, (unsigned long long)p95, (unsigned long long)p99,
                 (unsigned long long)overflow, (unsigned long long)max_bytes,
+                (unsigned long long)orbit_ledger_table[i].db_ops,
+                (unsigned long long)orbit_ledger_table[i].breaches,
+                (unsigned long long)orbit_ledger_table[i].budget_time_us,
+                (unsigned long long)orbit_ledger_table[i].budget_mem_bytes,
+                (long long)orbit_ledger_table[i].budget_db_ops,
                 "log2-bucket estimates, 2.5 GHz basis",
                 src);
             first = 0;

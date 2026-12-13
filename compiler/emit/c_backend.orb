@@ -218,7 +218,7 @@ fn generateC(backend: CBackend) -> string {
     val skipMainLike = hasMainFunc || hasRoutes
     var routeLimits = ""
     if hasRoutes {
-        if routeHasAnyLimit(backend) {
+        if routeHasAnyLimit(backend) || routeHasAnyBudget(backend) {
             routeLimits = routeLimits + "#if ORBIT_ADMISSION_ACTIVE\n"
             routeLimits = routeLimits + "void orbit_admission_register_limits(void) {\n"
             var rli = 0
@@ -228,6 +228,14 @@ fn generateC(backend: CBackend) -> string {
                     routeLimits = routeLimits + "    orbit_admission_register_route_limit(\"" + rf2.routeMethod + "\", \"" + rf2.routePath + "\", " + orbit_int_to_string_selfhost(rf2.routeLimitRate) + ", " + orbit_int_to_string_selfhost(rf2.routeLimitWindowMs) + ", " + orbit_int_to_string_selfhost(rf2.routeLimitBurst) + ");\n"
                 }
                 rli = rli + 1
+            }
+            var rbi = 0
+            while rbi < backend.module.functions.len() {
+                val rf3: IRFunction = backend.module.functions.get(rbi)
+                if rf3.routeMethod != "" && rf3.routeHasBudget {
+                    routeLimits = routeLimits + "    orbit_admission_register_route_budget(\"" + rf3.routeMethod + "\", \"" + rf3.routePath + "\", " + orbit_int_to_string_selfhost(rf3.routeBudgetTimeUs) + ", " + orbit_int_to_string_selfhost(rf3.routeBudgetMemBytes) + ", " + orbit_int_to_string_selfhost(rf3.routeBudgetDbOps) + ");\n"
+                }
+                rbi = rbi + 1
             }
             routeLimits = routeLimits + "}\n"
             routeLimits = routeLimits + "#endif\n"
@@ -460,7 +468,7 @@ fn generateCHeader(backend: CBackend) -> string {
     orbit_cbuf_append_selfhost(cbH, preambleHelperProtos(hasRoutes))
     orbit_cbuf_append_selfhost(cbH, routerHelperProtos())
     if hasRoutes {
-        orbit_cbuf_append_selfhost(cbH, serverHelperProtos(routeHasAnyLimit(backend)))
+        orbit_cbuf_append_selfhost(cbH, serverHelperProtos(routeHasAnyLimit(backend) || routeHasAnyBudget(backend)))
     }
     orbit_cbuf_append_selfhost(cbH, mainProto())
     if hasMainFunc == false {
@@ -2303,6 +2311,18 @@ fn routeHasAnyLimit(backend: CBackend) -> bool {
     return false
 }
 
+fn routeHasAnyBudget(backend: CBackend) -> bool {
+    var i = 0
+    while i < backend.module.functions.len() {
+        val func: IRFunction = backend.module.functions.get(i)
+        if func.routeMethod != "" && func.routeHasBudget {
+            return true
+        }
+        i = i + 1
+    }
+    return false
+}
+
 fn generateRouterBlock(backend: CBackend) -> string {
     var out = ""
     val logsActive = routerLogsActive()
@@ -2427,7 +2447,7 @@ fn generateServerMain(backend: CBackend) -> string {
     if backend.module.configPort > 0 {
         portText = orbit_int_to_string_selfhost(backend.module.configPort)
     }
-    return serverMainText(db, auth, generateModelDDL(backend), routeHasAnyLimit(backend), portText)
+    return serverMainText(db, auth, generateModelDDL(backend), routeHasAnyLimit(backend) || routeHasAnyBudget(backend), portText)
 }
 
 fn isDigitCode(c: int) -> bool {

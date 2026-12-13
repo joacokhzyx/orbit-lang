@@ -2601,9 +2601,12 @@ fn registerFunctionSignature(builder: IRBuilder, node: ASTNode) {
             }
             if r.has_budget {
                 func.routeHasBudget = true
-                func.routeBudgetTimeUs = r.budget_time_us
-                func.routeBudgetMemBytes = r.budget_mem_bytes
-                func.routeBudgetDbOps = r.budget_db_ops
+                func.routeBudgetTimeUs = -1
+                func.routeBudgetMemBytes = -1
+                func.routeBudgetDbOps = -1
+                if r.budget_time_set { func.routeBudgetTimeUs = r.budget_time_us }
+                if r.budget_mem_set { func.routeBudgetMemBytes = r.budget_mem_bytes }
+                if r.budget_db_set { func.routeBudgetDbOps = r.budget_db_ops }
             }
             registerFunctionReturnType(builder, routeName, "response")
             builder.module.functions.push(func)
@@ -3006,9 +3009,12 @@ fn buildRoute(builder: IRBuilder, r: RouteDeclNode) {
     }
     if r.has_budget {
         func.routeHasBudget = true
-        func.routeBudgetTimeUs = r.budget_time_us
-        func.routeBudgetMemBytes = r.budget_mem_bytes
-        func.routeBudgetDbOps = r.budget_db_ops
+        func.routeBudgetTimeUs = -1
+        func.routeBudgetMemBytes = -1
+        func.routeBudgetDbOps = -1
+        if r.budget_time_set { func.routeBudgetTimeUs = r.budget_time_us }
+        if r.budget_mem_set { func.routeBudgetMemBytes = r.budget_mem_bytes }
+        if r.budget_db_set { func.routeBudgetDbOps = r.budget_db_ops }
     }
     val prevFunc = builder.currentFunction
     builder.currentFunction = func

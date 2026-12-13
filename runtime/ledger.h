@@ -79,17 +79,28 @@ typedef struct {
     uint64_t db_cycles;
     uint64_t max_bytes;      /* largest arena footprint seen on this route */
     uint64_t overflow_count; /* requests on this route that chained a segment */
+    uint64_t budget_time_us; /* declared budget, 0 = none declared */
+    uint64_t budget_mem_bytes; /* declared budget, 0 = none declared */
+    int64_t budget_db_ops; /* declared budget, -1 = none declared */
+    uint64_t db_ops; /* database operations begun on this route */
+    uint64_t breaches; /* requests that exceeded a declared budget */
     uint64_t lat[ORBIT_LEDGER_LAT_BUCKETS];
     uint64_t lat_sum[ORBIT_LEDGER_LAT_BUCKETS]; /* cycles received by that bucket */
     int used;
 } OrbitLedgerEntry;
 extern OrbitLedgerEntry orbit_ledger_table[ORBIT_LEDGER_MAX];
 extern ORBIT_THREAD_LOCAL int orbit_ledger_tls_slot;
+extern ORBIT_THREAD_LOCAL uint64_t orbit_ledger_tls_db_ops;
 int orbit_ledger_enter(const char* method, const char* path);
 void orbit_ledger_exit(int idx, uint64_t cycles, const OrbitArena* arena);
 
 /* DB timing choke points. Called from orbit_db_* entry functions. */
 static inline uint64_t orbit_ledger_db_begin(void) {
+    int idx = orbit_ledger_tls_slot;
+    orbit_ledger_tls_db_ops++;
+    if (idx >= 0 && idx < ORBIT_LEDGER_MAX) {
+        orbit_perf_atomic_add64(&orbit_ledger_table[idx].db_ops, 1);
+    }
     return orbit_rdtsc();
 }
 

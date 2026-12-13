@@ -131,6 +131,8 @@ PROGRAMS = [
     # Length-delimited bytes (REPRESENTATION.md Phase A): NUL round-trips
     # and failure-vs-empty distinction at the file boundary.
     prog("bytes", warnings=True),
+    # Source-declared route budgets: lease caps and ledger breaches.
+    prog("budget", vendor=True, warnings=True, defines=["-DORBIT_ADMISSION_TEST"]),
 ]
 
 

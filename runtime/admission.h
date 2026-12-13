@@ -160,6 +160,27 @@ typedef struct {
 void orbit_admission_register_route_limit(const char* method, const char* path,
                                      int rate, int window_ms, int burst);
 
+/* Per-route source budgets (REPRESENTATION.md Phase B): declared in the
+ * source, registered at startup, and applied to the request lease at
+ * creation (tighter only -- admission state can still tighten further).
+ * A kind value of -1 means "not declared" for that kind. */
+typedef struct {
+    const char* method;
+    const char* path;
+    int64_t time_us;
+    int64_t mem_bytes;
+    int64_t db_ops;
+} OrbitAdmissionRouteBudget;
+
+#define ADMISSION_MAX_ROUTE_BUDGETS 32
+void orbit_admission_register_route_budget(const char* method, const char* path,
+                                     int64_t time_us, int64_t mem_bytes, int64_t db_ops);
+/** Exact method+path match first, then the admission path matcher (the
+ * same order route limits resolve). False when no budget is declared;
+ * the outputs are then untouched. */
+bool orbit_admission_route_budget(const char* method, const char* path,
+                                  int64_t* time_us, int64_t* mem_bytes, int64_t* db_ops);
+
 /* Per-route buckets: separate from global IP buckets so ban/score stay
  * global (route_id 0 path is the original orbit_admission_check) while rate
  * limiting is per (ip, route). Zero-false-ban preserved: route deny only
