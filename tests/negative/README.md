@@ -225,9 +225,9 @@ its header. Add a second case only when there is a second mechanism.
 
 ## What is in here today
 
-128 cases: 128 are `expect-error:` - each program is rejected, with a pinned
+130 cases: 130 are `expect-error:` - each program is rejected, with a pinned
 diagnostic - and 0 are `known-defect:` ratchets. The gate prints `Finished
-negative: 128/128 pass (0 known defects still accepted)`. `n135` and `n136` pin
+negative: 130/130 pass (0 known defects still accepted)`. `n135` and `n136` pin
 that a refusal stays one diagnostic: a refused declaration leaves a `<poisoned>`
 symbol and a refused `main`-as-value answers the same spelling, so the read or
 call after either stays silent. `n138` pins the same for the three rules that

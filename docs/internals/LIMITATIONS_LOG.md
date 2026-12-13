@@ -97,7 +97,7 @@ could not rot quietly:
 ```console
 $ make negative
 ...
-Finished negative: 128/128 pass (0 known defects still accepted)
+Finished negative: 130/130 pass (0 known defects still accepted)
 ```
 
 One hundred and twenty-eight programs: every one must be rejected and is. The last one

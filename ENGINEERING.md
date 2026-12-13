@@ -328,12 +328,12 @@ argument, not open work.
 
 - **Duplicate `match` arm.** (Record, shipped as `D022`.) The original argument
   was that it is not a doctor check: `patternVariantName`
-  (`compiler/front/sema.orb:3364`) and `qualifiedVariantName`
-  (`compiler/front/sema.orb:3389`) need a `Sema`, and doctor's only door to it is
+  (`compiler/front/sema.orb:3387`) and `qualifiedVariantName`
+  (`compiler/front/sema.orb:3412`) need a `Sema`, and doctor's only door to it is
   `checkSourceWithFile(...) -> bool` (`compiler/host/pipeline.orb:185`). It would
-  belong beside `checkMatchExhaustive` (`compiler/front/sema.orb:3408`) as a
+  belong beside `checkMatchExhaustive` (`compiler/front/sema.orb:3431`) as a
   second E-code.
-  `covered` (`compiler/front/sema.orb:3413`) accumulates variant names and never
+  `covered` (`compiler/front/sema.orb:3436`) accumulates variant names and never
   checks for a repeat. Note the wildcard bails first
   (`compiler/front/sema.orb:3342`, `:3353`), so a check placed after that bail
   would skip exactly the dead arms.
@@ -344,7 +344,7 @@ argument, not open work.
   (`compiler/front/sema.orb:1440`).
   The only useful form -- "this name shadows an outer one that is used
   afterwards" -- is the most expensive candidate here. `LiteralNode`
-  (`compiler/front/ast.orb:173`) has no `line`/`col`, so a *use* has no position
+  (`compiler/front/ast.orb:183`) has no `line`/`col`, so a *use* has no position
   and the answer needs a parser change plus a scope-tracking pass. Low diagnostic
   value for that price.
 
@@ -794,12 +794,12 @@ python scripts/corpus_gates.py werror --cc "$CC" --compiler /tmp/orbit_fp
 
 # 6a. [CI] Negative corpus: every program in tests/negative/ must FAIL to
 #        compile, with the diagnostic text its header names. One program per
-#        defect class; 128 today. The gate also fails when a diagnostic
+#        defect class; 130 today. The gate also fails when a diagnostic
 #        IMPROVES, so the wording of every rejection is pinned - a better error
 #        message is a red build until the header is updated. A program the
 #        compiler wrongly accepts declares `known-defect: <ref>` and the gate
 #        asserts the bug is STILL there, so nothing improves silently. The
-#        summary prints how many are outstanding; today 128/128 pass with 0 known
+#        summary prints how many are outstanding; today 130/130 pass with 0 known
 #        defects - the last one, F-0025, flipped to expect-error when E1009 gave
 #        the assignment target a rule. The history of
 #        the 19 programs the compiler used to accept is in

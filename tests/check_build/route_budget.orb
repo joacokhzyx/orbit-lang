@@ -1,0 +1,4 @@
+// A route declaring a source budget: time, memory and database work.
+route GET "/health" budget time 5 ms mem 4 mb db 8 {
+    return ok 200 """{"status":"UP"}"""
+}

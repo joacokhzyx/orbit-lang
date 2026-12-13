@@ -1,0 +1,4 @@
+// expect-error: Route budget repeats a kind
+route GET "/probe" budget time 5ms time 6ms {
+    return ok 200 "ok"
+}

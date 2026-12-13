@@ -727,6 +727,23 @@ gate only (see `docs/ADMISSION.md`). The runtime keeps at most 32 annotated
 routes. A further annotation is dropped at startup, while a repeated identical
 annotation is idempotent.
 
+A route can also declare a per-request budget after the path (and after any
+`limit`), as `kind amount unit` triples:
+
+```orbit
+route GET "/heavy" budget time 5ms mem 4mb db 8 {
+    return ok { status: "ok" }
+}
+```
+
+Kinds are `time` (units `us`, `ms`, `s`), `mem` (`b`, `kb`, `mb`) and `db`
+(a bare count of database operations). Each kind may appear at most once.
+The compiler rejects an unknown kind or unit, a repeated kind, an empty
+`budget`, and a `time`/`mem` of zero. Budgets are currently recorded and
+checked only: runtime enforcement against the admission lease and the
+ledger is a later slice, so a declared budget does not yet change what a
+running service does.
+
 ### Request limits
 
 The parser checks the raw bytes before it allocates anything from the request
