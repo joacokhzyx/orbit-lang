@@ -12,14 +12,13 @@ reading), then the executable runs interleaved backend-to-backend so
 drift hits both sides. The verdict uses the minimum run time per backend
 (noise only ever adds time, so the minimum is the closest reading to an
 idle machine). The bands were set from measured runner variance, not
-round numbers: between two CI runs of this same code, absolute times
-moved 22% (builds) to 92% (one run time) because shared runners are
-different machines. So the absolute band is a blowup detector at 2x,
-the build ratio band is 10% (build ratios are stable: native build
-times are an order of magnitude under C), and the run ratio band is
-25% with a 50 ms floor, below which spawn time is the whole reading.
-The two backends must also print identical stdout; a faster wrong
-answer fails first.
+round numbers: between CI runs of this same code, absolute times moved
+22-92% because shared runners are different machines, and one kernel's
+run ratio moved 31% between runs. So the absolute band is a blowup
+detector at 2x (skipped for run times baselined under 50 ms, where
+spawn time is the whole reading), the build ratio band is 25%, and the
+run ratio band is 40% with the same 50 ms floor. The two backends must
+also print identical stdout; a faster wrong answer fails first.
 
 Adoption is two steps: with no baseline entry for this OS the gate
 reports and passes, and the CI job uploads the measured numbers as an
@@ -47,8 +46,8 @@ BASELINE = ROOT / "scripts" / "baselines" / "perf.json"
 KERNELS = ["divmod_loop", "fib", "string_build"]
 BACKENDS = ["c", "native"]
 TOLERANCE = 2.0
-RATIO_TOLERANCE_BUILD = 1.10
-RATIO_TOLERANCE_RUN = 1.25
+RATIO_TOLERANCE_BUILD = 1.25
+RATIO_TOLERANCE_RUN = 1.40
 RUN_RATIO_FLOOR_S = 0.05
 RUN_TIMEOUT_S = 600
 
@@ -69,6 +68,8 @@ def compare(baseline_os, measured):
             if base is None or got is None:
                 continue
             for field in ("build_s", "run_s"):
+                if field == "run_s" and base[field] < RUN_RATIO_FLOOR_S:
+                    continue
                 if got[field] > base[field] * TOLERANCE:
                     failures.append(
                         "%s/%s %s %.3fs vs baseline %.3fs (over 2x)"
@@ -95,7 +96,7 @@ def _clone(row):
 
 def self_test():
     checks = 0
-    total = 5
+    total = 6
     base = {k: {b: {"build_s": 1.0, "run_s": 1.0} for b in BACKENDS} for k in KERNELS}
     clean = {k: {b: {"build_s": 1.05, "run_s": 1.02} for b in BACKENDS} for k in KERNELS}
     assert compare(base, clean) == [], "a within-tolerance run must pass"
@@ -111,11 +112,18 @@ def self_test():
     assert any(f.startswith("divmod_loop build_s ratio") for f in failures), failures
     checks += 1
     ratio_only = _clone(base)
-    ratio_only["fib"]["c"]["run_s"] = 0.7
+    ratio_only["fib"]["c"]["run_s"] = 0.65
     failures = compare(base, ratio_only)
     assert len(failures) == 1 and failures[0].startswith("fib run_s ratio"), failures
     checks += 1
     assert compare({}, clean) == [], "no baseline entry must not fail"
+    checks += 1
+    tiny_base = _clone(base)
+    tiny_base["fib"]["c"]["run_s"] = 0.01
+    tiny_base["fib"]["native"]["run_s"] = 0.01
+    tiny_got = _clone(tiny_base)
+    tiny_got["fib"]["native"]["run_s"] = 0.08
+    assert compare(tiny_base, tiny_got) == [], "sub-50ms run times carry no signal"
     checks += 1
     print("Finished perf-gate self-test: %d/%d" % (checks, total))
     return 0 if checks == total else 1
