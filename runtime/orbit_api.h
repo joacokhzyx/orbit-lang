@@ -112,6 +112,10 @@
 
 /* ── Primitive type aliases (canonical: runtime/types.h) ─────────────── */
 typedef const char* orbit_string;
+typedef struct OrbitBytes {
+    const unsigned char* data;
+    size_t len;
+} OrbitBytes;
 typedef int64_t     orbit_int;
 typedef double      orbit_float;
 typedef double      orbit_decimal;
@@ -635,6 +639,7 @@ const char* orbit_object_to_json(OrbitArena* arena, OrbitObject* o);
 
 /* ── External functions: files (canonical: runtime/file.c) ───────────── */
 OrbitResult orbit_file_read(OrbitArena* arena, const char* filename);
+bool orbit_file_read_bytes(OrbitArena* arena, const char* filename, OrbitBytes* out);
 bool orbit_file_write(const char* filename, const char* content);
 OrbitList* orbit_file_list_dir(OrbitArena* arena, const char* path);
 bool orbit_file_exists(const char* filename);

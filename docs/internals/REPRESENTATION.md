@@ -1,8 +1,13 @@
 # Representation: strings, binary data and allocation failure
 
-Status: **proposed (2026-12-13)**. Nothing here is implemented; this page
-records the decision to take before code changes, so the migration is one
-design instead of a series of local fixes.
+Status: **proposed (2026-12-13); Phase A begun**. The decision below was
+recorded before code changes so the migration is one design instead of a
+series of local fixes. Landed so far: the `OrbitBytes` type and its
+view/copy/equality helpers in the runtime, the `orbit_file_read_bytes`
+boundary (failure is `false`, an empty file is a success with len 0), and
+`runtime/test_bytes.c` pinning NUL round-trips through that boundary.
+Upload-part and database-column adoption, and phases 2 and 3, are not
+implemented yet.
 
 ## Context
 

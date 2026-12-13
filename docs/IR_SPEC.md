@@ -476,7 +476,7 @@ parameter: the C backend prepends it at the call site.
 | `orbit_string_slice_known_len` | `s: string, start: int, end: int, totalLen: int` | `string` | `runtime/orbit_api.h:436` |
 | `orbit_string_find`, `orbit_string_indexOf` | `s: string, substr: string` | `int` | `runtime/orbit_api.h:446` |
 | `orbit_object_create` | none | `object` | `orbit_object_create` at `runtime/orbit_api.h:611` |
-| `orbit_object_set_int` / `_float` / `_bool` / `_string` / `_object` / `_list` | `o: object, key: string, v: T` | `void` | `orbit_object_set_int` first of six at `runtime/orbit_api.h:613-618` |
+| `orbit_object_set_int` / `_float` / `_bool` / `_string` / `_object` / `_list` | `o: object, key: string, v: T` | `void` | `orbit_object_set_int` first of six at `runtime/orbit_api.h:618-618` |
 | `orbit_db_query_all`, `orbit_db_query_first` | `table: string` | `string` | `database.c` |
 | `orbit_db_query_where` | `table: string, condition: string` | `string` | `database.c` |
 | `orbit_db_query_where_p` | `table: string, condition: string, param: string` | `string` | `database.c` |
@@ -486,7 +486,7 @@ parameter: the C backend prepends it at the call site.
 | `orbit_db_insert` | `table: string, json: string` | `bool` | `database.c` |
 | `orbit_db_update` | `table: string, id: string, json: string` | `bool` | `database.c` |
 | `orbit_db_delete` | `table: string, id: string` | `bool` | `database.c` |
-| `system_uptime`, `system_pid`, `system_active_workers`, `system_http_requests_total`, `system_latency_avg_us`, `system_latency_p50_us`, `system_latency_p95_us`, `system_latency_p99_us` | none | `int` | `system_uptime` first of eight at `runtime/orbit_api.h:694-703` |
+| `system_uptime`, `system_pid`, `system_active_workers`, `system_http_requests_total`, `system_latency_avg_us`, `system_latency_p50_us`, `system_latency_p95_us`, `system_latency_p99_us` | none | `int` | `system_uptime` first of eight at `runtime/orbit_api.h:699-703` |
 
 `T` in `orbit_object_set_*` is `int`, `float`, `bool`, `string`, `object` or
 `list`. `orbit_string_find` is the source-level alias of `orbit_string_indexOf`

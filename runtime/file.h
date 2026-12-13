@@ -26,6 +26,11 @@
 #  include <unistd.h>
 #endif
 OrbitResult orbit_file_read(OrbitArena* arena, const char* filename);
+/** @brief Read a whole file as length-delimited bytes (embedded NULs
+ * included). False on any failure -- missing file, directory, short
+ * read, allocation -- with `*out` left as the empty view, so failure
+ * and an empty file are distinguishable, unlike an orbit_string. */
+bool orbit_file_read_bytes(OrbitArena* arena, const char* filename, OrbitBytes* out);
 bool orbit_file_write(const char* filename, const char* content);
 OrbitList* orbit_file_list_dir(OrbitArena* arena, const char* path);
 bool orbit_file_exists(const char* filename);

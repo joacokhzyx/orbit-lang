@@ -62,6 +62,15 @@
 
 /* ── Primitive Type Aliases ─────────────────────────────────────────── */
 typedef const char* orbit_string;
+
+/* A length-delimited byte view (REPRESENTATION.md, Phase A). Unlike
+ * orbit_string it can carry embedded NULs. `data` is NULL only for the
+ * empty view (len 0); copies keep one spare NUL byte past `len` so a
+ * NUL-free payload still works where a C string is expected. */
+typedef struct OrbitBytes {
+    const unsigned char* data;
+    size_t len;
+} OrbitBytes;
 typedef int64_t     orbit_int;
 typedef double      orbit_float;
 typedef double      orbit_decimal;

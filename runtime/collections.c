@@ -374,6 +374,45 @@ ORBIT_UNUSED orbit_string orbit_string_slice_known_len(orbit_string s, orbit_int
     return buf;
 }
 
+/* Length-delimited byte values (REPRESENTATION.md Phase A): the view
+ * and copy beside the slices above, but carrying an explicit length so
+ * embedded NULs survive. orbit_bytes_copy answers false on allocation
+ * failure instead of an empty view: empty bytes are a legitimate
+ * value, and the two must stay distinguishable at this boundary. */
+OrbitBytes orbit_bytes_from(const unsigned char* data, size_t len) {
+    OrbitBytes b;
+    if (!data) {
+        b.data = NULL;
+        b.len = 0;
+        return b;
+    }
+    b.data = data;
+    b.len = len;
+    return b;
+}
+
+bool orbit_bytes_copy(OrbitArena* arena, const void* data, size_t len, OrbitBytes* out) {
+    OrbitArena* ar;
+    char* buf;
+    if (!out) return false;
+    if (len > 0 && !data) return false;
+    ar = (arena && arena->base) ? arena : orbit_arena_get_global();
+    buf = (char*)orbit_alloc(ar, len + 1);
+    if (!buf) return false;
+    if (len > 0) memcpy(buf, data, len);
+    buf[len] = '\0';
+    out->data = (const unsigned char*)buf;
+    out->len = len;
+    return true;
+}
+
+bool orbit_bytes_equal(OrbitBytes a, OrbitBytes b) {
+    if (a.len != b.len) return false;
+    if (a.len == 0) return true;
+    if (!a.data || !b.data) return false;
+    return memcmp(a.data, b.data, a.len) == 0;
+}
+
 orbit_string orbit_int_to_string(OrbitArena* arena, orbit_int value) {
     if (!arena) return "";
 

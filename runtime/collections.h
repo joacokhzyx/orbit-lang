@@ -28,6 +28,14 @@ ORBIT_INLINE void orbit_list_expect_kind(const OrbitList* list, int kind) {
         orbit_list_kind_error(list->elem_kind, kind);
     }
 }
+/** @brief A view over existing bytes; NULL data reads as the empty view. */
+OrbitBytes orbit_bytes_from(const unsigned char* data, size_t len);
+/** @brief Arena copy of `len` bytes into `*out` (NUL-terminated one past
+ * the end). False on a NULL destination, NULL data with len > 0, or
+ * allocation failure; `*out` is untouched then. */
+bool orbit_bytes_copy(OrbitArena* arena, const void* data, size_t len, OrbitBytes* out);
+/** @brief Bytewise equality; two empty views are equal whatever the pointer. */
+bool orbit_bytes_equal(OrbitBytes a, OrbitBytes b);
 OrbitResult orbit_list_create_typed(void* arena, orbit_int elem_size, orbit_int initial_capacity, orbit_int elem_kind);
 OrbitResult orbit_list_create(void* arena, orbit_int elem_size, orbit_int initial_capacity);
 OrbitResult orbit_list_grow(void* list);
