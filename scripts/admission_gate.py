@@ -227,11 +227,14 @@ def worker(idx, args, stop_at, max_reqs, latencies, transport, status_counts, lo
     quota (no shared counter), so per-connection counts are exact and
     per-IP admission budgets stay predictable. Duration mode shares a
     global counter instead."""
+    paths = [args.path] if args.route_count <= 1 else [
+        "/r%d" % i for i in range(args.route_count)]
     req = (
         "%s %s HTTP/1.1\r\nHost: %s\r\nConnection: keep-alive\r\n"
         "User-Agent: night_load/1.0\r\nAccept: */*\r\n\r\n"
-        % (args.method, args.path, args.host)
+        % (args.method, paths[0], args.host)
     ).encode()
+    n_req = 0
     buf = bytearray()
     local_lat = []
     local_transport = 0
@@ -268,6 +271,13 @@ def worker(idx, args, stop_at, max_reqs, latencies, transport, status_counts, lo
                 if stop_at is not None and time.monotonic() >= stop_at:
                     break
                 req_counter[0] += 1
+        if len(paths) > 1:
+            req = (
+                "%s %s HTTP/1.1\r\nHost: %s\r\nConnection: keep-alive\r\n"
+                "User-Agent: night_load/1.0\r\nAccept: */*\r\n\r\n"
+                % (args.method, paths[(idx + n_req) % len(paths)], args.host)
+            ).encode()
+        n_req += 1
         t0 = time.perf_counter()
         try:
             sock.sendall(req)
@@ -307,6 +317,8 @@ def load_parse_args(argv):
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, required=True)
     p.add_argument("--path", default="/")
+    p.add_argument("--route-count", type=int, default=1,
+                   help="rotate over GET /r0../r{N-1} instead of one path")
     p.add_argument("--method", default="GET")
     p.add_argument("--connections", type=int, default=8)
     p.add_argument("--duration", type=float, default=10.0)
@@ -325,6 +337,8 @@ def load_parse_args(argv):
         p.error("port must be 1..65535")
     if a.connections <= 0 or a.connections > 256:
         p.error("connections must be 1..256")
+    if a.route_count <= 0 or a.route_count > 4096:
+        p.error("route-count must be 1..4096")
     if a.source_ips < 0 or a.source_ips > 250:
         p.error("source-ips must be 0..250")
     if a.duration <= 0:
@@ -401,6 +415,7 @@ def load_main(argv=None):
         "host": args.host,
         "port": args.port,
         "path": args.path,
+        "route_count": args.route_count,
         "method": args.method,
         "connections": args.connections,
         "source_ips": args.source_ips,

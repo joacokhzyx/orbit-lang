@@ -262,6 +262,11 @@ GATES = [
         kind="report",
          why="the differential fuzzer, report-only by design since the D9 "
              "ratchet retired (dev.py:1110)"),
+    Gate("load_lane", 99, "scripts/load_lane.py", _argv(
+        "load_lane.py", "--compiler", "{fp}"),
+        kind="report",
+        why="the 64-route load measurement (logs on/off arms), run by "
+            "`dev.py report`; report-only until its variance is measured"),
 ]
 
 # Transcribed from `scripts/dev.py:734-738` and `:805-877` on 2026-11-05, with
@@ -330,6 +335,7 @@ EXPECTED_ARGV = {
                        "--compiler", "FP"],
     "diff_fuzz": ["{script}measure.py", "diff-fuzz", "--cc", "CC",
                   "--compiler", "FP"],
+    "load_lane": ["{script}load_lane.py", "--compiler", "FP"],
 }
 
 # The tier a label runs in, transcribed from dev.py's tier dict on 2026-11-05 and
@@ -349,7 +355,7 @@ EXPECTED_TIERS = {
         "frontend", "dispatch", "parity", "werror", "check_build",
         "fuzz_frontend", "kynx_live", "unknown_ratchet"],
     3: ["check_stale", "shard_split", "verify_seed", "alive_check"],
-    99: ["routes_probe", "unknown_census", "diff_fuzz"],
+    99: ["routes_probe", "unknown_census", "diff_fuzz", "load_lane"],
 }
 
 
