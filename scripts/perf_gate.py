@@ -43,7 +43,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "scripts" / "baselines" / "perf.json"
-KERNELS = ["divmod_loop", "fib", "string_build"]
+KERNELS = ["divmod_loop", "fib", "string_build", "module_chain"]
 BACKENDS = ["c", "native"]
 TOLERANCE = 2.0
 RATIO_TOLERANCE_BUILD = 1.25

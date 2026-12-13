@@ -301,7 +301,7 @@ requests split by class (`system.http_requests_ok()` and
 a business on it.
 
 **3. What do I need to build it?**
-A C compiler (gcc, clang, or MSVC), Python 3.10+, and git.
+A C compiler (gcc or clang), Python 3.10+, and git.
 That's it - no giant dependencies. See [Getting Started](GETTING_STARTED.md).
 
 **4. How is this different from Go, Rust, or Node?**

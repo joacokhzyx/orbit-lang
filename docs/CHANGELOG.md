@@ -9,6 +9,23 @@ Versioning rules: [Versioning and Compatibility](SUPPORTED.md#versions-and-compa
 Current: `0.1.0-rc.1` (`orbit --version` prints `orbit 0.1.0-rc.1`, and the
 startup banner says `Orbit 0.1.0-rc.1`).
 
+## Unreleased
+
+Work merged after `0.1.0-rc.1`; no candidate has been cut from it yet.
+
+- Native backend: CI builds the pinned R6 and runs the native gates on
+  Windows and Linux. The pinned R6 links CRT modules with its own PE
+  linker and admits database services; CI builds `examples/blog_api.orb`
+  natively and probes it live on both platforms. `orbit cluster` still
+  always uses the C backend.
+- Performance: a CI perf gate measures the kernels in `tests/perf/` under
+  both backends on ephemeral runners against a committed baseline. The
+  final peephole in the pinned R6 now recognizes `shrq`/`shlq`, which
+  removes dead divisor materializations from constant-division loops.
+- Doctor: the semantic pass asks per program (the import graph a root
+  reaches) instead of per file, so a cold scan no longer re-typechecks the
+  same closure for every file it contains.
+
 ## 0.1.0-rc.1 (2026-11-21)
 
 The first candidate this repository cuts. The cuts that used to be

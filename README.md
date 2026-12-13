@@ -49,7 +49,7 @@ It is a bet, not a result. No energy saving is claimed until it has been measure
 
 ## Where Orbit is going
 
-- **Native builds for services.** [R6](https://github.com/joacokhzyx/orbit-r6), the native backend, already builds the Orbit compiler without a C compiler. Next is making it accept routes, so a service builds with no C toolchain at all.
+- **Native builds for services.** [R6](https://github.com/joacokhzyx/orbit-r6), the native backend, builds the Orbit compiler and services — routes and database-backed services included — with no C compiler on Windows and Linux x86-64. `orbit cluster` still builds with the C backend.
 - **Budgets written in the source.** Today the compute budget of a request follows the load on the server. The goal is to let a route declare its own limits for time, memory and database work.
 - **Measured against Go and Rust.** Same machine, same workload, same method: CPU time per request, memory, and tail latency under overload. Published whether Orbit wins or loses.
 - **Clusters and tooling.** Multi-host clustering is the largest gap today. The language server exists and publishes diagnostics; completion and navigation do not.
@@ -88,7 +88,7 @@ The [Language Tour](docs/GETTING_STARTED.md#a-thirty-minute-tour) takes about th
 
 **Not yet:** multi-host clustering, completion and navigation in the language server, and a latency percentile split by outcome. There is no `async`: it parses and is refused, because nothing runs behind it.
 
-**Native backend on Windows x64:** it is the default for the programs R6 accepts, and it needs no C compiler. R6 refuses every program that declares a route, so a service build needs `--backend=c`. On other platforms the C backend is the default.
+**Native backend:** it is the default when a runnable `r6` is found, on Windows and Linux x86-64, and needs no C compiler. Route programs and database services are inside the pinned R6 subset — CI builds `examples/blog_api.orb` natively and probes it live on both platforms. `orbit cluster` always uses `--backend=c`. On other platforms the C backend is the default.
 
 Orbit is pre-1.0. Minor releases may include documented breaking changes, so pin your compiler version. The full list of limits, each with a workaround, is in [Known Limitations](docs/SUPPORTED.md#what-is-not-supported-yet). Twenty plain questions are answered in the [FAQ](docs/SUPPORTED.md#frequently-asked-questions).
 

@@ -51,6 +51,7 @@ checking a number does.
 | [`internals/SOVEREIGNTY.md`](internals/SOVEREIGNTY.md) | The root of trust, the fixed point and recovery |
 | [`internals/LIMITATIONS_LOG.md`](internals/LIMITATIONS_LOG.md) | The dated record behind `SUPPORTED.md`, command by command |
 | [`internals/DEFECTS.md`](internals/DEFECTS.md) | Defect and finding index, with the measurement that closed each one |
+| [`internals/REPRESENTATION.md`](internals/REPRESENTATION.md) | Proposed representation change: binary-safe values and an explicit allocation-failure channel |
 
 ## Authority
 
