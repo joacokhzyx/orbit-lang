@@ -1129,7 +1129,7 @@ it (`compiler/ir/builder.orb:3140`), so `val n: int = try digit(c) catch { retur
 over a bare `-> result` lowers and the name loads back `int`. The 34 uses that asked for a
 value type left the class; what remains of `try` is 6 handlers that fall through in
 expression position. A named `catch` reads its message the way the build does:
-`result_unwrap_err`, which `compiler/emit/c_backend.orb:870` types `string`, then the name
+`result_unwrap_err`, which `compiler/emit/c_backend.orb:876` types `string`, then the name
 binds to that read, so the 6 that named their error left the class with the 34. Fourteen of the classes the table first printed turned out not to
 be capability gaps at all, and each was fixed by reading its count.
 
@@ -1326,7 +1326,7 @@ read once with `tag int v0`, because `buildMatchExpr` compares one register agai
 every arm; each arm's test compares that register against the variant's declared
 position -- a number that is not the frontend's to invent, because the emitter
 numbers variants by declaration index, `tdName` + `_TAG_` + `vName` = `vi` at
-`compiler/emit/c_backend.orb:2093`;
+`compiler/emit/c_backend.orb:2099`;
 `== bool` and `branch` split the arm from the next test; an arm that returns writes
 no jump and an arm that falls through jumps to the merge block; a wildcard writes no
 test and takes the block the last test fell through to, so no empty block is printed
