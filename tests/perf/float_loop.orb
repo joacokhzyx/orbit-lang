@@ -1,0 +1,15 @@
+// Dependent float chain: each iteration consumes the previous result.
+// Separate statements (no fused expression) keep every rounding step
+// IEEE-exact on both backends, so C and native print the same digits.
+fn main() -> int {
+    var x = 1.0
+    var i = 0
+    while i < 50000000 {
+        val t = x * 3.0
+        val u = t + 1.0
+        x = u / 7.0
+        i = i + 1
+    }
+    print("x=${x}")
+    return 0
+}

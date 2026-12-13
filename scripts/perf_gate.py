@@ -50,7 +50,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "scripts" / "baselines" / "perf.json"
-KERNELS = ["divmod_loop", "fib", "string_build", "module_chain", "mainlike_funcs"]
+KERNELS = ["divmod_loop", "fib", "string_build", "module_chain", "mainlike_funcs",
+           "float_loop", "string_eq", "module_flat", "large_function"]
 BACKENDS = ["c", "native"]
 TOLERANCE = 2.0
 RATIO_TOLERANCE_BUILD = 1.25

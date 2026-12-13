@@ -1,0 +1,20 @@
+// String equality in a hot loop: every element is compared against the
+// target, so the cost is strcmp work over short strings, identical on
+// both backends (same runtime), plus each backend's loop overhead.
+fn main() -> int {
+    val xs = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta"]
+    var hits = 0
+    var i = 0
+    while i < 2000000 {
+        var j = 0
+        while j < xs.len() {
+            if xs.get(j) == "gamma" {
+                hits = hits + 1
+            }
+            j = j + 1
+        }
+        i = i + 1
+    }
+    print("hits=${hits}")
+    return 0
+}
