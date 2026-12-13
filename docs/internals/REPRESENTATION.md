@@ -12,7 +12,12 @@ one byte of the value), the upload boundary round-trips a part holding
 NULs through disk and back, and a DB TEXT holding a NUL round-trips
 through its row JSON into the same bytes. Upload-part and database
 *write* paths still answer `orbit_string`, and phases 2 and 3 are not
-implemented yet.
+implemented yet. Phase B has begun with the first result variants
+(`orbit_string_slice_result`, `orbit_string_concat_result`,
+`orbit_int_to_string_result`): they allocate with `orbit_alloc_try`, so
+exhaustion answers `Err(OUT_OF_MEMORY)` instead of aborting, pinned by
+injection tests against a ceiling-exhausted arena. Phase 3 (the language
+surface) is not implemented.
 
 ## Context
 
