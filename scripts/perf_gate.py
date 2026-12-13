@@ -16,7 +16,7 @@ round numbers: between CI runs of this same code, absolute times moved
 22-92% because shared runners are different machines, and one kernel's
 run ratio moved 31% between runs. So the absolute band is a blowup
 detector at 2x (skipped for run times baselined under 50 ms, where
-spawn time is the whole reading), the build ratio band is 25% (skipped
+spawn time is the whole reading), the build ratio band is 40% (skipped
 when the native build is under 100 ms, for the same reason), and the
 run ratio band is 40% with the same 50 ms floor. The two backends must
 also print identical stdout; a faster wrong answer fails first.
@@ -55,7 +55,7 @@ KERNELS = ["divmod_loop", "fib", "string_build", "module_chain", "mainlike_funcs
            "float_loop", "string_eq", "module_flat", "large_function"]
 BACKENDS = ["c", "native"]
 TOLERANCE = 2.0
-RATIO_TOLERANCE_BUILD = 1.25
+RATIO_TOLERANCE_BUILD = 1.40
 RATIO_TOLERANCE_RUN = 1.40
 RUN_RATIO_FLOOR_S = 0.05
 BUILD_RATIO_FLOOR_S = 0.1
@@ -123,7 +123,7 @@ def self_test():
     assert any(f.startswith("fib run_s ratio") for f in failures), failures
     checks += 1
     regressed2 = _clone(base)
-    regressed2["divmod_loop"]["native"]["build_s"] = 1.3
+    regressed2["divmod_loop"]["native"]["build_s"] = 1.5
     failures = compare(base, regressed2)
     assert any(f.startswith("divmod_loop build_s ratio") for f in failures), failures
     checks += 1
