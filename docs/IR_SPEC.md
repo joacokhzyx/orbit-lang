@@ -290,14 +290,18 @@ with `escapeString`; `Sym` → raw; `Bool` → `true`/`false`; `Register(n)` →
 - Destination register type: `registerTypeForElemKind` (`compiler/ir/builder.orb:1551-1557`):
   `1→"string"`, `2→"int"`, `3→"float"`, `4→"bool"`, anything else → `"unknown"`.
 
-### 2.3 `IRFunction` (`compiler/ir/ir.orb:188-206`)
+### 2.3 `IRFunction` (`compiler/ir/ir.orb:188-214`)
 
 Fields in order: `name`, `params` (names), `paramTypes` (same length),
 `instructions`, `registerCount`, `registerTypes` (length == `registerCount`),
 `returnType`, `isExtern`, `routeMethod`, `routePath`, `routeHasLimit`,
-`routeLimitRate`, `routeLimitWindowMs`, `routeLimitBurst`.
+`routeLimitRate`, `routeLimitWindowMs`, `routeLimitBurst`, `routeHasBudget`,
+`routeBudgetTimeUs`, `routeBudgetMemBytes`, `routeBudgetDbOps`, `isExport`.
+The four budget keys are emitted only when `routeHasBudget` is true, so a
+budget-less route keeps the previous document shape; loaders that reject
+unknown keys must learn them before such a route can build natively.
 
-- `ir_alloc_register` (`compiler/ir/ir.orb:216-221`): the number is the current counter, and
+- `ir_alloc_register` (`compiler/ir/ir.orb:224-229`): the number is the current counter, and
   it appends the typeName to `registerTypes`. Observed type vocabulary (open, not
   restricted): `"int"`, `"bool"`, `"string"`, `"float"`, `"unknown"`, `"void"`,
   `"void*"`, `"result"`/`"Result"`/`"OrbitResult"`, `"response"`, `"map"`,
@@ -356,7 +360,7 @@ Fields in order: `name`, `params` (names), `paramTypes` (same length),
   (`compiler/emit/c_backend.orb:167` and `268`): the symbol resolves outside.
   Resolution is `UNSPECIFIED` (U-16).
 - `routeMethod == ""` ⇔ plain function. `initRouteFunction` pins the return
-  type to `"OrbitResponse*"` (`compiler/ir/ir.orb:212-214`). Optional admission route
+  type to `"OrbitResponse*"` (`compiler/ir/ir.orb:220-222`). Optional admission route
   limits are emitted at `compiler/emit/c_backend.orb:217-230`.
 - Parameters additionally live in a flat name-keyed kind registry
   (`listKinds`) restored per scope (`listKindMarks`). Two functions sharing a
@@ -366,26 +370,26 @@ Fields in order: `name`, `params` (names), `paramTypes` (same length),
 
 ### 2.4 `IRModule`, models, types, globals, migrations
 
-- `IRModule` (`compiler/ir/ir.orb:265-282`): `functions`, `globals`, `models`, `types`,
+- `IRModule` (`compiler/ir/ir.orb:273-290`): `functions`, `globals`, `models`, `types`,
   `migrations` (all lists), `sourceName` (string, §1.5), and optional
   `routePort` (the serialized `configPort` for a service).
-- `IRGlobal` (`compiler/ir/ir.orb:284-288`): `name`, `value` (`IRValue`), `typeName`.
-  Observed constructors: `ir_string` value (`compiler/ir/builder.orb:2804,2837`)
-  or `ir_register` value (`compiler/ir/builder.orb:2852`). Top-level `var`/`const` is error
+- `IRGlobal` (`compiler/ir/ir.orb:292-296`): `name`, `value` (`IRValue`), `typeName`.
+  Observed constructors: `ir_string` value (`compiler/ir/builder.orb:2810,2843`)
+  or `ir_register` value (`compiler/ir/builder.orb:2858`). Top-level `var`/`const` is error
   E1007. `val NAME = <int|bool lit>` is a global `#define` emitted by
   `generateRoutePreamble`, not by `route_runtime` (AGENTS.md).
-- `IRModelDecl` (`compiler/ir/ir.orb:232-243`): `name`, `fields` (`IRModelField{name,
+- `IRModelDecl` (`compiler/ir/ir.orb:240-251`): `name`, `fields` (`IRModelField{name,
   typeName}`), `typeParams`. A declaration with non-empty `typeParams` NEVER
   reaches the module: it lives in `builder.genericModels`. Only synthesized
   instances (`Box_int`, fields already substituted) enter `module.models`
   with `typeParams == []` (`compiler/ir/builder.orb:699,729,2458-2467`).
-- `IRTypeDecl` (`compiler/ir/ir.orb:257-263`): `name`, `kind`, `variants` (strings),
+- `IRTypeDecl` (`compiler/ir/ir.orb:265-271`): `name`, `kind`, `variants` (strings),
   `richVariants` (strings), `methods` (strings). Observed
   (`compiler/ir/builder.orb:2482-2537`): `"enum"→"enumeration"`, `"union"→"union_type"`,
   any other `kind` passes through unchanged (`"alias"`, `"trait"` unrenamed);
   `variants` = literal texts; `richVariants` = payload spellings;
   **`methods` is always `[]`** (`IRTypeDecl` construction at `compiler/ir/builder.orb:2545`).
-- `IRVariantDecl`/`IRVariantField` (`compiler/ir/ir.orb:245-255`): declared but with no
+- `IRVariantDecl`/`IRVariantField` (`compiler/ir/ir.orb:253-263`): declared but with no
   constructor site in `compiler/ir/builder.orb` (the one type mention is
   `compiler/ir/builder.orb:1483`). Population is `UNSPECIFIED` (U-03).
 - `migrations`: list of SQL strings (`compiler/ir/builder.orb:2481-2473`, emitted at

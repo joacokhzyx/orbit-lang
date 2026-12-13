@@ -242,7 +242,11 @@ fn irAppendFunctionText(buf: string, f: IRFunction) {
     orbit_cbuf_append_selfhost(buf, "\"routeHasLimit\":" + irJsonBool(f.routeHasLimit) + ",")
     orbit_cbuf_append_selfhost(buf, "\"routeLimitRate\":" + orbit_int_to_string_selfhost(f.routeLimitRate) + ",")
     orbit_cbuf_append_selfhost(buf, "\"routeLimitWindowMs\":" + orbit_int_to_string_selfhost(f.routeLimitWindowMs) + ",")
-    orbit_cbuf_append_selfhost(buf, "\"routeLimitBurst\":" + orbit_int_to_string_selfhost(f.routeLimitBurst) + "}")
+    orbit_cbuf_append_selfhost(buf, "\"routeLimitBurst\":" + orbit_int_to_string_selfhost(f.routeLimitBurst))
+    if f.routeHasBudget {
+        orbit_cbuf_append_selfhost(buf, ",\"routeHasBudget\":true,\"routeBudgetTimeUs\":" + orbit_int_to_string_selfhost(f.routeBudgetTimeUs) + ",\"routeBudgetMemBytes\":" + orbit_int_to_string_selfhost(f.routeBudgetMemBytes) + ",\"routeBudgetDbOps\":" + orbit_int_to_string_selfhost(f.routeBudgetDbOps))
+    }
+    orbit_cbuf_append_selfhost(buf, "}")
 }
 
 fn irAppendModelText(buf: string, m: IRModelDecl) {
