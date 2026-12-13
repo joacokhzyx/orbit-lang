@@ -162,8 +162,10 @@ fn variantEqProto() -> string {
 // One forward declaration, with external linkage: a `static` prototype
 // followed by an external definition is a compile error, so the protos
 // dropped `static` together with the definitions. Route and main functions
-// never carried it.
-fn functionProto(backend: CBackend, func: IRFunction) -> string {
+// never carried it. `skipMainLike` is the caller's module-wide answer (the
+// module has a real main, or it has routes), computed once per generation:
+// asking per function rescans every function for each main-like name.
+fn functionProto(backend: CBackend, func: IRFunction, skipMainLike: bool) -> string {
     if func.isExtern { return "" }
     var fName2 = func.name
     val isMain2 = isMainFuncName(fName2)
@@ -172,7 +174,7 @@ fn functionProto(backend: CBackend, func: IRFunction) -> string {
         fName2 = "orbit_main"
     }
     var isSkipped2 = false
-    if fName2 == "orbit_main" && func.name != "main" && (moduleHasFunction(backend, "main") || moduleHasRoute(backend)) {
+    if fName2 == "orbit_main" && func.name != "main" && skipMainLike {
         isSkipped2 = true
     }
     if isSkipped2 {
@@ -212,6 +214,8 @@ fn functionProto(backend: CBackend, func: IRFunction) -> string {
 
 fn generateC(backend: CBackend) -> string {
     val hasRoutes = moduleHasRoute(backend)
+    val hasMainFunc = moduleHasFunction(backend, "main")
+    val skipMainLike = hasMainFunc || hasRoutes
     var routeLimits = ""
     if hasRoutes {
         if routeHasAnyLimit(backend) {
@@ -256,7 +260,7 @@ fn generateC(backend: CBackend) -> string {
     i = 0
     while i < backend.module.functions.len() {
         val func: IRFunction = backend.module.functions.get(i)
-        orbit_cbuf_append_selfhost(cbTop, functionProto(backend, func))
+        orbit_cbuf_append_selfhost(cbTop, functionProto(backend, func, skipMainLike))
         i = i + 1
     }
     if backend.module.functions.len() > 0 {
@@ -279,7 +283,7 @@ fn generateC(backend: CBackend) -> string {
                 fName3 = "orbit_main"
             }
             var isSkipped3 = false
-            if fName3 == "orbit_main" && func.name != "main" && (moduleHasFunction(backend, "main") || hasRoutes) {
+            if fName3 == "orbit_main" && func.name != "main" && skipMainLike {
                 isSkipped3 = true
             }
             if isSkipped3 == false {
@@ -318,7 +322,7 @@ fn generateC(backend: CBackend) -> string {
         orbit_cbuf_append_selfhost(cbTop, "}\n")
         return orbit_cbuf_build_selfhost(cbTop)
     }
-    if moduleHasFunction(backend, "main") == false {
+    if hasMainFunc == false {
         orbit_cbuf_append_selfhost(cbTop, "int orbit_main(OrbitArena* arena) {\n")
         orbit_cbuf_append_selfhost(cbTop, "    return 0;\n")
         orbit_cbuf_append_selfhost(cbTop, "}\n")
@@ -407,6 +411,8 @@ fn inlineHelperProtos(backend: CBackend, hasRoutes: bool) -> string {
 // that owns the preamble carries the include once.
 fn generateCHeader(backend: CBackend) -> string {
     val hasRoutes = moduleHasRoute(backend)
+    val hasMainFunc = moduleHasFunction(backend, "main")
+    val skipMainLike = hasMainFunc || hasRoutes
     val cbH = orbit_cbuf_create_selfhost()
     orbit_cbuf_append_selfhost(cbH, "#ifndef ORBIT_SHARD_COMMON_H\n")
     orbit_cbuf_append_selfhost(cbH, "#define ORBIT_SHARD_COMMON_H\n")
@@ -447,7 +453,7 @@ fn generateCHeader(backend: CBackend) -> string {
     var pi = 0
     while pi < backend.module.functions.len() {
         val func: IRFunction = backend.module.functions.get(pi)
-        orbit_cbuf_append_selfhost(cbH, functionProto(backend, func))
+        orbit_cbuf_append_selfhost(cbH, functionProto(backend, func, skipMainLike))
         pi = pi + 1
     }
     orbit_cbuf_append_selfhost(cbH, inlineHelperProtos(backend, hasRoutes))
@@ -457,7 +463,7 @@ fn generateCHeader(backend: CBackend) -> string {
         orbit_cbuf_append_selfhost(cbH, serverHelperProtos(routeHasAnyLimit(backend)))
     }
     orbit_cbuf_append_selfhost(cbH, mainProto())
-    if moduleHasFunction(backend, "main") == false {
+    if hasMainFunc == false {
         orbit_cbuf_append_selfhost(cbH, "int orbit_main(OrbitArena* arena);\n")
     }
     // After every prototype it can call: nothing else in this header calls

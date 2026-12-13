@@ -1,0 +1,3210 @@
+// Generated kernel for the perf gate: 800 main-like helper names.
+// A name ending in _main takes the entry-point path in the C backend,
+// where the prototype and definition loops ask whether the module also
+// has a real main (and routes) - once per such function, scanning every
+// function each time. The build is the measurement; the run is trivial.
+
+fn h0_main(x: int) -> int {
+    return x + 1
+}
+
+fn h1_main(x: int) -> int {
+    return x + 1
+}
+
+fn h2_main(x: int) -> int {
+    return x + 1
+}
+
+fn h3_main(x: int) -> int {
+    return x + 1
+}
+
+fn h4_main(x: int) -> int {
+    return x + 1
+}
+
+fn h5_main(x: int) -> int {
+    return x + 1
+}
+
+fn h6_main(x: int) -> int {
+    return x + 1
+}
+
+fn h7_main(x: int) -> int {
+    return x + 1
+}
+
+fn h8_main(x: int) -> int {
+    return x + 1
+}
+
+fn h9_main(x: int) -> int {
+    return x + 1
+}
+
+fn h10_main(x: int) -> int {
+    return x + 1
+}
+
+fn h11_main(x: int) -> int {
+    return x + 1
+}
+
+fn h12_main(x: int) -> int {
+    return x + 1
+}
+
+fn h13_main(x: int) -> int {
+    return x + 1
+}
+
+fn h14_main(x: int) -> int {
+    return x + 1
+}
+
+fn h15_main(x: int) -> int {
+    return x + 1
+}
+
+fn h16_main(x: int) -> int {
+    return x + 1
+}
+
+fn h17_main(x: int) -> int {
+    return x + 1
+}
+
+fn h18_main(x: int) -> int {
+    return x + 1
+}
+
+fn h19_main(x: int) -> int {
+    return x + 1
+}
+
+fn h20_main(x: int) -> int {
+    return x + 1
+}
+
+fn h21_main(x: int) -> int {
+    return x + 1
+}
+
+fn h22_main(x: int) -> int {
+    return x + 1
+}
+
+fn h23_main(x: int) -> int {
+    return x + 1
+}
+
+fn h24_main(x: int) -> int {
+    return x + 1
+}
+
+fn h25_main(x: int) -> int {
+    return x + 1
+}
+
+fn h26_main(x: int) -> int {
+    return x + 1
+}
+
+fn h27_main(x: int) -> int {
+    return x + 1
+}
+
+fn h28_main(x: int) -> int {
+    return x + 1
+}
+
+fn h29_main(x: int) -> int {
+    return x + 1
+}
+
+fn h30_main(x: int) -> int {
+    return x + 1
+}
+
+fn h31_main(x: int) -> int {
+    return x + 1
+}
+
+fn h32_main(x: int) -> int {
+    return x + 1
+}
+
+fn h33_main(x: int) -> int {
+    return x + 1
+}
+
+fn h34_main(x: int) -> int {
+    return x + 1
+}
+
+fn h35_main(x: int) -> int {
+    return x + 1
+}
+
+fn h36_main(x: int) -> int {
+    return x + 1
+}
+
+fn h37_main(x: int) -> int {
+    return x + 1
+}
+
+fn h38_main(x: int) -> int {
+    return x + 1
+}
+
+fn h39_main(x: int) -> int {
+    return x + 1
+}
+
+fn h40_main(x: int) -> int {
+    return x + 1
+}
+
+fn h41_main(x: int) -> int {
+    return x + 1
+}
+
+fn h42_main(x: int) -> int {
+    return x + 1
+}
+
+fn h43_main(x: int) -> int {
+    return x + 1
+}
+
+fn h44_main(x: int) -> int {
+    return x + 1
+}
+
+fn h45_main(x: int) -> int {
+    return x + 1
+}
+
+fn h46_main(x: int) -> int {
+    return x + 1
+}
+
+fn h47_main(x: int) -> int {
+    return x + 1
+}
+
+fn h48_main(x: int) -> int {
+    return x + 1
+}
+
+fn h49_main(x: int) -> int {
+    return x + 1
+}
+
+fn h50_main(x: int) -> int {
+    return x + 1
+}
+
+fn h51_main(x: int) -> int {
+    return x + 1
+}
+
+fn h52_main(x: int) -> int {
+    return x + 1
+}
+
+fn h53_main(x: int) -> int {
+    return x + 1
+}
+
+fn h54_main(x: int) -> int {
+    return x + 1
+}
+
+fn h55_main(x: int) -> int {
+    return x + 1
+}
+
+fn h56_main(x: int) -> int {
+    return x + 1
+}
+
+fn h57_main(x: int) -> int {
+    return x + 1
+}
+
+fn h58_main(x: int) -> int {
+    return x + 1
+}
+
+fn h59_main(x: int) -> int {
+    return x + 1
+}
+
+fn h60_main(x: int) -> int {
+    return x + 1
+}
+
+fn h61_main(x: int) -> int {
+    return x + 1
+}
+
+fn h62_main(x: int) -> int {
+    return x + 1
+}
+
+fn h63_main(x: int) -> int {
+    return x + 1
+}
+
+fn h64_main(x: int) -> int {
+    return x + 1
+}
+
+fn h65_main(x: int) -> int {
+    return x + 1
+}
+
+fn h66_main(x: int) -> int {
+    return x + 1
+}
+
+fn h67_main(x: int) -> int {
+    return x + 1
+}
+
+fn h68_main(x: int) -> int {
+    return x + 1
+}
+
+fn h69_main(x: int) -> int {
+    return x + 1
+}
+
+fn h70_main(x: int) -> int {
+    return x + 1
+}
+
+fn h71_main(x: int) -> int {
+    return x + 1
+}
+
+fn h72_main(x: int) -> int {
+    return x + 1
+}
+
+fn h73_main(x: int) -> int {
+    return x + 1
+}
+
+fn h74_main(x: int) -> int {
+    return x + 1
+}
+
+fn h75_main(x: int) -> int {
+    return x + 1
+}
+
+fn h76_main(x: int) -> int {
+    return x + 1
+}
+
+fn h77_main(x: int) -> int {
+    return x + 1
+}
+
+fn h78_main(x: int) -> int {
+    return x + 1
+}
+
+fn h79_main(x: int) -> int {
+    return x + 1
+}
+
+fn h80_main(x: int) -> int {
+    return x + 1
+}
+
+fn h81_main(x: int) -> int {
+    return x + 1
+}
+
+fn h82_main(x: int) -> int {
+    return x + 1
+}
+
+fn h83_main(x: int) -> int {
+    return x + 1
+}
+
+fn h84_main(x: int) -> int {
+    return x + 1
+}
+
+fn h85_main(x: int) -> int {
+    return x + 1
+}
+
+fn h86_main(x: int) -> int {
+    return x + 1
+}
+
+fn h87_main(x: int) -> int {
+    return x + 1
+}
+
+fn h88_main(x: int) -> int {
+    return x + 1
+}
+
+fn h89_main(x: int) -> int {
+    return x + 1
+}
+
+fn h90_main(x: int) -> int {
+    return x + 1
+}
+
+fn h91_main(x: int) -> int {
+    return x + 1
+}
+
+fn h92_main(x: int) -> int {
+    return x + 1
+}
+
+fn h93_main(x: int) -> int {
+    return x + 1
+}
+
+fn h94_main(x: int) -> int {
+    return x + 1
+}
+
+fn h95_main(x: int) -> int {
+    return x + 1
+}
+
+fn h96_main(x: int) -> int {
+    return x + 1
+}
+
+fn h97_main(x: int) -> int {
+    return x + 1
+}
+
+fn h98_main(x: int) -> int {
+    return x + 1
+}
+
+fn h99_main(x: int) -> int {
+    return x + 1
+}
+
+fn h100_main(x: int) -> int {
+    return x + 1
+}
+
+fn h101_main(x: int) -> int {
+    return x + 1
+}
+
+fn h102_main(x: int) -> int {
+    return x + 1
+}
+
+fn h103_main(x: int) -> int {
+    return x + 1
+}
+
+fn h104_main(x: int) -> int {
+    return x + 1
+}
+
+fn h105_main(x: int) -> int {
+    return x + 1
+}
+
+fn h106_main(x: int) -> int {
+    return x + 1
+}
+
+fn h107_main(x: int) -> int {
+    return x + 1
+}
+
+fn h108_main(x: int) -> int {
+    return x + 1
+}
+
+fn h109_main(x: int) -> int {
+    return x + 1
+}
+
+fn h110_main(x: int) -> int {
+    return x + 1
+}
+
+fn h111_main(x: int) -> int {
+    return x + 1
+}
+
+fn h112_main(x: int) -> int {
+    return x + 1
+}
+
+fn h113_main(x: int) -> int {
+    return x + 1
+}
+
+fn h114_main(x: int) -> int {
+    return x + 1
+}
+
+fn h115_main(x: int) -> int {
+    return x + 1
+}
+
+fn h116_main(x: int) -> int {
+    return x + 1
+}
+
+fn h117_main(x: int) -> int {
+    return x + 1
+}
+
+fn h118_main(x: int) -> int {
+    return x + 1
+}
+
+fn h119_main(x: int) -> int {
+    return x + 1
+}
+
+fn h120_main(x: int) -> int {
+    return x + 1
+}
+
+fn h121_main(x: int) -> int {
+    return x + 1
+}
+
+fn h122_main(x: int) -> int {
+    return x + 1
+}
+
+fn h123_main(x: int) -> int {
+    return x + 1
+}
+
+fn h124_main(x: int) -> int {
+    return x + 1
+}
+
+fn h125_main(x: int) -> int {
+    return x + 1
+}
+
+fn h126_main(x: int) -> int {
+    return x + 1
+}
+
+fn h127_main(x: int) -> int {
+    return x + 1
+}
+
+fn h128_main(x: int) -> int {
+    return x + 1
+}
+
+fn h129_main(x: int) -> int {
+    return x + 1
+}
+
+fn h130_main(x: int) -> int {
+    return x + 1
+}
+
+fn h131_main(x: int) -> int {
+    return x + 1
+}
+
+fn h132_main(x: int) -> int {
+    return x + 1
+}
+
+fn h133_main(x: int) -> int {
+    return x + 1
+}
+
+fn h134_main(x: int) -> int {
+    return x + 1
+}
+
+fn h135_main(x: int) -> int {
+    return x + 1
+}
+
+fn h136_main(x: int) -> int {
+    return x + 1
+}
+
+fn h137_main(x: int) -> int {
+    return x + 1
+}
+
+fn h138_main(x: int) -> int {
+    return x + 1
+}
+
+fn h139_main(x: int) -> int {
+    return x + 1
+}
+
+fn h140_main(x: int) -> int {
+    return x + 1
+}
+
+fn h141_main(x: int) -> int {
+    return x + 1
+}
+
+fn h142_main(x: int) -> int {
+    return x + 1
+}
+
+fn h143_main(x: int) -> int {
+    return x + 1
+}
+
+fn h144_main(x: int) -> int {
+    return x + 1
+}
+
+fn h145_main(x: int) -> int {
+    return x + 1
+}
+
+fn h146_main(x: int) -> int {
+    return x + 1
+}
+
+fn h147_main(x: int) -> int {
+    return x + 1
+}
+
+fn h148_main(x: int) -> int {
+    return x + 1
+}
+
+fn h149_main(x: int) -> int {
+    return x + 1
+}
+
+fn h150_main(x: int) -> int {
+    return x + 1
+}
+
+fn h151_main(x: int) -> int {
+    return x + 1
+}
+
+fn h152_main(x: int) -> int {
+    return x + 1
+}
+
+fn h153_main(x: int) -> int {
+    return x + 1
+}
+
+fn h154_main(x: int) -> int {
+    return x + 1
+}
+
+fn h155_main(x: int) -> int {
+    return x + 1
+}
+
+fn h156_main(x: int) -> int {
+    return x + 1
+}
+
+fn h157_main(x: int) -> int {
+    return x + 1
+}
+
+fn h158_main(x: int) -> int {
+    return x + 1
+}
+
+fn h159_main(x: int) -> int {
+    return x + 1
+}
+
+fn h160_main(x: int) -> int {
+    return x + 1
+}
+
+fn h161_main(x: int) -> int {
+    return x + 1
+}
+
+fn h162_main(x: int) -> int {
+    return x + 1
+}
+
+fn h163_main(x: int) -> int {
+    return x + 1
+}
+
+fn h164_main(x: int) -> int {
+    return x + 1
+}
+
+fn h165_main(x: int) -> int {
+    return x + 1
+}
+
+fn h166_main(x: int) -> int {
+    return x + 1
+}
+
+fn h167_main(x: int) -> int {
+    return x + 1
+}
+
+fn h168_main(x: int) -> int {
+    return x + 1
+}
+
+fn h169_main(x: int) -> int {
+    return x + 1
+}
+
+fn h170_main(x: int) -> int {
+    return x + 1
+}
+
+fn h171_main(x: int) -> int {
+    return x + 1
+}
+
+fn h172_main(x: int) -> int {
+    return x + 1
+}
+
+fn h173_main(x: int) -> int {
+    return x + 1
+}
+
+fn h174_main(x: int) -> int {
+    return x + 1
+}
+
+fn h175_main(x: int) -> int {
+    return x + 1
+}
+
+fn h176_main(x: int) -> int {
+    return x + 1
+}
+
+fn h177_main(x: int) -> int {
+    return x + 1
+}
+
+fn h178_main(x: int) -> int {
+    return x + 1
+}
+
+fn h179_main(x: int) -> int {
+    return x + 1
+}
+
+fn h180_main(x: int) -> int {
+    return x + 1
+}
+
+fn h181_main(x: int) -> int {
+    return x + 1
+}
+
+fn h182_main(x: int) -> int {
+    return x + 1
+}
+
+fn h183_main(x: int) -> int {
+    return x + 1
+}
+
+fn h184_main(x: int) -> int {
+    return x + 1
+}
+
+fn h185_main(x: int) -> int {
+    return x + 1
+}
+
+fn h186_main(x: int) -> int {
+    return x + 1
+}
+
+fn h187_main(x: int) -> int {
+    return x + 1
+}
+
+fn h188_main(x: int) -> int {
+    return x + 1
+}
+
+fn h189_main(x: int) -> int {
+    return x + 1
+}
+
+fn h190_main(x: int) -> int {
+    return x + 1
+}
+
+fn h191_main(x: int) -> int {
+    return x + 1
+}
+
+fn h192_main(x: int) -> int {
+    return x + 1
+}
+
+fn h193_main(x: int) -> int {
+    return x + 1
+}
+
+fn h194_main(x: int) -> int {
+    return x + 1
+}
+
+fn h195_main(x: int) -> int {
+    return x + 1
+}
+
+fn h196_main(x: int) -> int {
+    return x + 1
+}
+
+fn h197_main(x: int) -> int {
+    return x + 1
+}
+
+fn h198_main(x: int) -> int {
+    return x + 1
+}
+
+fn h199_main(x: int) -> int {
+    return x + 1
+}
+
+fn h200_main(x: int) -> int {
+    return x + 1
+}
+
+fn h201_main(x: int) -> int {
+    return x + 1
+}
+
+fn h202_main(x: int) -> int {
+    return x + 1
+}
+
+fn h203_main(x: int) -> int {
+    return x + 1
+}
+
+fn h204_main(x: int) -> int {
+    return x + 1
+}
+
+fn h205_main(x: int) -> int {
+    return x + 1
+}
+
+fn h206_main(x: int) -> int {
+    return x + 1
+}
+
+fn h207_main(x: int) -> int {
+    return x + 1
+}
+
+fn h208_main(x: int) -> int {
+    return x + 1
+}
+
+fn h209_main(x: int) -> int {
+    return x + 1
+}
+
+fn h210_main(x: int) -> int {
+    return x + 1
+}
+
+fn h211_main(x: int) -> int {
+    return x + 1
+}
+
+fn h212_main(x: int) -> int {
+    return x + 1
+}
+
+fn h213_main(x: int) -> int {
+    return x + 1
+}
+
+fn h214_main(x: int) -> int {
+    return x + 1
+}
+
+fn h215_main(x: int) -> int {
+    return x + 1
+}
+
+fn h216_main(x: int) -> int {
+    return x + 1
+}
+
+fn h217_main(x: int) -> int {
+    return x + 1
+}
+
+fn h218_main(x: int) -> int {
+    return x + 1
+}
+
+fn h219_main(x: int) -> int {
+    return x + 1
+}
+
+fn h220_main(x: int) -> int {
+    return x + 1
+}
+
+fn h221_main(x: int) -> int {
+    return x + 1
+}
+
+fn h222_main(x: int) -> int {
+    return x + 1
+}
+
+fn h223_main(x: int) -> int {
+    return x + 1
+}
+
+fn h224_main(x: int) -> int {
+    return x + 1
+}
+
+fn h225_main(x: int) -> int {
+    return x + 1
+}
+
+fn h226_main(x: int) -> int {
+    return x + 1
+}
+
+fn h227_main(x: int) -> int {
+    return x + 1
+}
+
+fn h228_main(x: int) -> int {
+    return x + 1
+}
+
+fn h229_main(x: int) -> int {
+    return x + 1
+}
+
+fn h230_main(x: int) -> int {
+    return x + 1
+}
+
+fn h231_main(x: int) -> int {
+    return x + 1
+}
+
+fn h232_main(x: int) -> int {
+    return x + 1
+}
+
+fn h233_main(x: int) -> int {
+    return x + 1
+}
+
+fn h234_main(x: int) -> int {
+    return x + 1
+}
+
+fn h235_main(x: int) -> int {
+    return x + 1
+}
+
+fn h236_main(x: int) -> int {
+    return x + 1
+}
+
+fn h237_main(x: int) -> int {
+    return x + 1
+}
+
+fn h238_main(x: int) -> int {
+    return x + 1
+}
+
+fn h239_main(x: int) -> int {
+    return x + 1
+}
+
+fn h240_main(x: int) -> int {
+    return x + 1
+}
+
+fn h241_main(x: int) -> int {
+    return x + 1
+}
+
+fn h242_main(x: int) -> int {
+    return x + 1
+}
+
+fn h243_main(x: int) -> int {
+    return x + 1
+}
+
+fn h244_main(x: int) -> int {
+    return x + 1
+}
+
+fn h245_main(x: int) -> int {
+    return x + 1
+}
+
+fn h246_main(x: int) -> int {
+    return x + 1
+}
+
+fn h247_main(x: int) -> int {
+    return x + 1
+}
+
+fn h248_main(x: int) -> int {
+    return x + 1
+}
+
+fn h249_main(x: int) -> int {
+    return x + 1
+}
+
+fn h250_main(x: int) -> int {
+    return x + 1
+}
+
+fn h251_main(x: int) -> int {
+    return x + 1
+}
+
+fn h252_main(x: int) -> int {
+    return x + 1
+}
+
+fn h253_main(x: int) -> int {
+    return x + 1
+}
+
+fn h254_main(x: int) -> int {
+    return x + 1
+}
+
+fn h255_main(x: int) -> int {
+    return x + 1
+}
+
+fn h256_main(x: int) -> int {
+    return x + 1
+}
+
+fn h257_main(x: int) -> int {
+    return x + 1
+}
+
+fn h258_main(x: int) -> int {
+    return x + 1
+}
+
+fn h259_main(x: int) -> int {
+    return x + 1
+}
+
+fn h260_main(x: int) -> int {
+    return x + 1
+}
+
+fn h261_main(x: int) -> int {
+    return x + 1
+}
+
+fn h262_main(x: int) -> int {
+    return x + 1
+}
+
+fn h263_main(x: int) -> int {
+    return x + 1
+}
+
+fn h264_main(x: int) -> int {
+    return x + 1
+}
+
+fn h265_main(x: int) -> int {
+    return x + 1
+}
+
+fn h266_main(x: int) -> int {
+    return x + 1
+}
+
+fn h267_main(x: int) -> int {
+    return x + 1
+}
+
+fn h268_main(x: int) -> int {
+    return x + 1
+}
+
+fn h269_main(x: int) -> int {
+    return x + 1
+}
+
+fn h270_main(x: int) -> int {
+    return x + 1
+}
+
+fn h271_main(x: int) -> int {
+    return x + 1
+}
+
+fn h272_main(x: int) -> int {
+    return x + 1
+}
+
+fn h273_main(x: int) -> int {
+    return x + 1
+}
+
+fn h274_main(x: int) -> int {
+    return x + 1
+}
+
+fn h275_main(x: int) -> int {
+    return x + 1
+}
+
+fn h276_main(x: int) -> int {
+    return x + 1
+}
+
+fn h277_main(x: int) -> int {
+    return x + 1
+}
+
+fn h278_main(x: int) -> int {
+    return x + 1
+}
+
+fn h279_main(x: int) -> int {
+    return x + 1
+}
+
+fn h280_main(x: int) -> int {
+    return x + 1
+}
+
+fn h281_main(x: int) -> int {
+    return x + 1
+}
+
+fn h282_main(x: int) -> int {
+    return x + 1
+}
+
+fn h283_main(x: int) -> int {
+    return x + 1
+}
+
+fn h284_main(x: int) -> int {
+    return x + 1
+}
+
+fn h285_main(x: int) -> int {
+    return x + 1
+}
+
+fn h286_main(x: int) -> int {
+    return x + 1
+}
+
+fn h287_main(x: int) -> int {
+    return x + 1
+}
+
+fn h288_main(x: int) -> int {
+    return x + 1
+}
+
+fn h289_main(x: int) -> int {
+    return x + 1
+}
+
+fn h290_main(x: int) -> int {
+    return x + 1
+}
+
+fn h291_main(x: int) -> int {
+    return x + 1
+}
+
+fn h292_main(x: int) -> int {
+    return x + 1
+}
+
+fn h293_main(x: int) -> int {
+    return x + 1
+}
+
+fn h294_main(x: int) -> int {
+    return x + 1
+}
+
+fn h295_main(x: int) -> int {
+    return x + 1
+}
+
+fn h296_main(x: int) -> int {
+    return x + 1
+}
+
+fn h297_main(x: int) -> int {
+    return x + 1
+}
+
+fn h298_main(x: int) -> int {
+    return x + 1
+}
+
+fn h299_main(x: int) -> int {
+    return x + 1
+}
+
+fn h300_main(x: int) -> int {
+    return x + 1
+}
+
+fn h301_main(x: int) -> int {
+    return x + 1
+}
+
+fn h302_main(x: int) -> int {
+    return x + 1
+}
+
+fn h303_main(x: int) -> int {
+    return x + 1
+}
+
+fn h304_main(x: int) -> int {
+    return x + 1
+}
+
+fn h305_main(x: int) -> int {
+    return x + 1
+}
+
+fn h306_main(x: int) -> int {
+    return x + 1
+}
+
+fn h307_main(x: int) -> int {
+    return x + 1
+}
+
+fn h308_main(x: int) -> int {
+    return x + 1
+}
+
+fn h309_main(x: int) -> int {
+    return x + 1
+}
+
+fn h310_main(x: int) -> int {
+    return x + 1
+}
+
+fn h311_main(x: int) -> int {
+    return x + 1
+}
+
+fn h312_main(x: int) -> int {
+    return x + 1
+}
+
+fn h313_main(x: int) -> int {
+    return x + 1
+}
+
+fn h314_main(x: int) -> int {
+    return x + 1
+}
+
+fn h315_main(x: int) -> int {
+    return x + 1
+}
+
+fn h316_main(x: int) -> int {
+    return x + 1
+}
+
+fn h317_main(x: int) -> int {
+    return x + 1
+}
+
+fn h318_main(x: int) -> int {
+    return x + 1
+}
+
+fn h319_main(x: int) -> int {
+    return x + 1
+}
+
+fn h320_main(x: int) -> int {
+    return x + 1
+}
+
+fn h321_main(x: int) -> int {
+    return x + 1
+}
+
+fn h322_main(x: int) -> int {
+    return x + 1
+}
+
+fn h323_main(x: int) -> int {
+    return x + 1
+}
+
+fn h324_main(x: int) -> int {
+    return x + 1
+}
+
+fn h325_main(x: int) -> int {
+    return x + 1
+}
+
+fn h326_main(x: int) -> int {
+    return x + 1
+}
+
+fn h327_main(x: int) -> int {
+    return x + 1
+}
+
+fn h328_main(x: int) -> int {
+    return x + 1
+}
+
+fn h329_main(x: int) -> int {
+    return x + 1
+}
+
+fn h330_main(x: int) -> int {
+    return x + 1
+}
+
+fn h331_main(x: int) -> int {
+    return x + 1
+}
+
+fn h332_main(x: int) -> int {
+    return x + 1
+}
+
+fn h333_main(x: int) -> int {
+    return x + 1
+}
+
+fn h334_main(x: int) -> int {
+    return x + 1
+}
+
+fn h335_main(x: int) -> int {
+    return x + 1
+}
+
+fn h336_main(x: int) -> int {
+    return x + 1
+}
+
+fn h337_main(x: int) -> int {
+    return x + 1
+}
+
+fn h338_main(x: int) -> int {
+    return x + 1
+}
+
+fn h339_main(x: int) -> int {
+    return x + 1
+}
+
+fn h340_main(x: int) -> int {
+    return x + 1
+}
+
+fn h341_main(x: int) -> int {
+    return x + 1
+}
+
+fn h342_main(x: int) -> int {
+    return x + 1
+}
+
+fn h343_main(x: int) -> int {
+    return x + 1
+}
+
+fn h344_main(x: int) -> int {
+    return x + 1
+}
+
+fn h345_main(x: int) -> int {
+    return x + 1
+}
+
+fn h346_main(x: int) -> int {
+    return x + 1
+}
+
+fn h347_main(x: int) -> int {
+    return x + 1
+}
+
+fn h348_main(x: int) -> int {
+    return x + 1
+}
+
+fn h349_main(x: int) -> int {
+    return x + 1
+}
+
+fn h350_main(x: int) -> int {
+    return x + 1
+}
+
+fn h351_main(x: int) -> int {
+    return x + 1
+}
+
+fn h352_main(x: int) -> int {
+    return x + 1
+}
+
+fn h353_main(x: int) -> int {
+    return x + 1
+}
+
+fn h354_main(x: int) -> int {
+    return x + 1
+}
+
+fn h355_main(x: int) -> int {
+    return x + 1
+}
+
+fn h356_main(x: int) -> int {
+    return x + 1
+}
+
+fn h357_main(x: int) -> int {
+    return x + 1
+}
+
+fn h358_main(x: int) -> int {
+    return x + 1
+}
+
+fn h359_main(x: int) -> int {
+    return x + 1
+}
+
+fn h360_main(x: int) -> int {
+    return x + 1
+}
+
+fn h361_main(x: int) -> int {
+    return x + 1
+}
+
+fn h362_main(x: int) -> int {
+    return x + 1
+}
+
+fn h363_main(x: int) -> int {
+    return x + 1
+}
+
+fn h364_main(x: int) -> int {
+    return x + 1
+}
+
+fn h365_main(x: int) -> int {
+    return x + 1
+}
+
+fn h366_main(x: int) -> int {
+    return x + 1
+}
+
+fn h367_main(x: int) -> int {
+    return x + 1
+}
+
+fn h368_main(x: int) -> int {
+    return x + 1
+}
+
+fn h369_main(x: int) -> int {
+    return x + 1
+}
+
+fn h370_main(x: int) -> int {
+    return x + 1
+}
+
+fn h371_main(x: int) -> int {
+    return x + 1
+}
+
+fn h372_main(x: int) -> int {
+    return x + 1
+}
+
+fn h373_main(x: int) -> int {
+    return x + 1
+}
+
+fn h374_main(x: int) -> int {
+    return x + 1
+}
+
+fn h375_main(x: int) -> int {
+    return x + 1
+}
+
+fn h376_main(x: int) -> int {
+    return x + 1
+}
+
+fn h377_main(x: int) -> int {
+    return x + 1
+}
+
+fn h378_main(x: int) -> int {
+    return x + 1
+}
+
+fn h379_main(x: int) -> int {
+    return x + 1
+}
+
+fn h380_main(x: int) -> int {
+    return x + 1
+}
+
+fn h381_main(x: int) -> int {
+    return x + 1
+}
+
+fn h382_main(x: int) -> int {
+    return x + 1
+}
+
+fn h383_main(x: int) -> int {
+    return x + 1
+}
+
+fn h384_main(x: int) -> int {
+    return x + 1
+}
+
+fn h385_main(x: int) -> int {
+    return x + 1
+}
+
+fn h386_main(x: int) -> int {
+    return x + 1
+}
+
+fn h387_main(x: int) -> int {
+    return x + 1
+}
+
+fn h388_main(x: int) -> int {
+    return x + 1
+}
+
+fn h389_main(x: int) -> int {
+    return x + 1
+}
+
+fn h390_main(x: int) -> int {
+    return x + 1
+}
+
+fn h391_main(x: int) -> int {
+    return x + 1
+}
+
+fn h392_main(x: int) -> int {
+    return x + 1
+}
+
+fn h393_main(x: int) -> int {
+    return x + 1
+}
+
+fn h394_main(x: int) -> int {
+    return x + 1
+}
+
+fn h395_main(x: int) -> int {
+    return x + 1
+}
+
+fn h396_main(x: int) -> int {
+    return x + 1
+}
+
+fn h397_main(x: int) -> int {
+    return x + 1
+}
+
+fn h398_main(x: int) -> int {
+    return x + 1
+}
+
+fn h399_main(x: int) -> int {
+    return x + 1
+}
+
+fn h400_main(x: int) -> int {
+    return x + 1
+}
+
+fn h401_main(x: int) -> int {
+    return x + 1
+}
+
+fn h402_main(x: int) -> int {
+    return x + 1
+}
+
+fn h403_main(x: int) -> int {
+    return x + 1
+}
+
+fn h404_main(x: int) -> int {
+    return x + 1
+}
+
+fn h405_main(x: int) -> int {
+    return x + 1
+}
+
+fn h406_main(x: int) -> int {
+    return x + 1
+}
+
+fn h407_main(x: int) -> int {
+    return x + 1
+}
+
+fn h408_main(x: int) -> int {
+    return x + 1
+}
+
+fn h409_main(x: int) -> int {
+    return x + 1
+}
+
+fn h410_main(x: int) -> int {
+    return x + 1
+}
+
+fn h411_main(x: int) -> int {
+    return x + 1
+}
+
+fn h412_main(x: int) -> int {
+    return x + 1
+}
+
+fn h413_main(x: int) -> int {
+    return x + 1
+}
+
+fn h414_main(x: int) -> int {
+    return x + 1
+}
+
+fn h415_main(x: int) -> int {
+    return x + 1
+}
+
+fn h416_main(x: int) -> int {
+    return x + 1
+}
+
+fn h417_main(x: int) -> int {
+    return x + 1
+}
+
+fn h418_main(x: int) -> int {
+    return x + 1
+}
+
+fn h419_main(x: int) -> int {
+    return x + 1
+}
+
+fn h420_main(x: int) -> int {
+    return x + 1
+}
+
+fn h421_main(x: int) -> int {
+    return x + 1
+}
+
+fn h422_main(x: int) -> int {
+    return x + 1
+}
+
+fn h423_main(x: int) -> int {
+    return x + 1
+}
+
+fn h424_main(x: int) -> int {
+    return x + 1
+}
+
+fn h425_main(x: int) -> int {
+    return x + 1
+}
+
+fn h426_main(x: int) -> int {
+    return x + 1
+}
+
+fn h427_main(x: int) -> int {
+    return x + 1
+}
+
+fn h428_main(x: int) -> int {
+    return x + 1
+}
+
+fn h429_main(x: int) -> int {
+    return x + 1
+}
+
+fn h430_main(x: int) -> int {
+    return x + 1
+}
+
+fn h431_main(x: int) -> int {
+    return x + 1
+}
+
+fn h432_main(x: int) -> int {
+    return x + 1
+}
+
+fn h433_main(x: int) -> int {
+    return x + 1
+}
+
+fn h434_main(x: int) -> int {
+    return x + 1
+}
+
+fn h435_main(x: int) -> int {
+    return x + 1
+}
+
+fn h436_main(x: int) -> int {
+    return x + 1
+}
+
+fn h437_main(x: int) -> int {
+    return x + 1
+}
+
+fn h438_main(x: int) -> int {
+    return x + 1
+}
+
+fn h439_main(x: int) -> int {
+    return x + 1
+}
+
+fn h440_main(x: int) -> int {
+    return x + 1
+}
+
+fn h441_main(x: int) -> int {
+    return x + 1
+}
+
+fn h442_main(x: int) -> int {
+    return x + 1
+}
+
+fn h443_main(x: int) -> int {
+    return x + 1
+}
+
+fn h444_main(x: int) -> int {
+    return x + 1
+}
+
+fn h445_main(x: int) -> int {
+    return x + 1
+}
+
+fn h446_main(x: int) -> int {
+    return x + 1
+}
+
+fn h447_main(x: int) -> int {
+    return x + 1
+}
+
+fn h448_main(x: int) -> int {
+    return x + 1
+}
+
+fn h449_main(x: int) -> int {
+    return x + 1
+}
+
+fn h450_main(x: int) -> int {
+    return x + 1
+}
+
+fn h451_main(x: int) -> int {
+    return x + 1
+}
+
+fn h452_main(x: int) -> int {
+    return x + 1
+}
+
+fn h453_main(x: int) -> int {
+    return x + 1
+}
+
+fn h454_main(x: int) -> int {
+    return x + 1
+}
+
+fn h455_main(x: int) -> int {
+    return x + 1
+}
+
+fn h456_main(x: int) -> int {
+    return x + 1
+}
+
+fn h457_main(x: int) -> int {
+    return x + 1
+}
+
+fn h458_main(x: int) -> int {
+    return x + 1
+}
+
+fn h459_main(x: int) -> int {
+    return x + 1
+}
+
+fn h460_main(x: int) -> int {
+    return x + 1
+}
+
+fn h461_main(x: int) -> int {
+    return x + 1
+}
+
+fn h462_main(x: int) -> int {
+    return x + 1
+}
+
+fn h463_main(x: int) -> int {
+    return x + 1
+}
+
+fn h464_main(x: int) -> int {
+    return x + 1
+}
+
+fn h465_main(x: int) -> int {
+    return x + 1
+}
+
+fn h466_main(x: int) -> int {
+    return x + 1
+}
+
+fn h467_main(x: int) -> int {
+    return x + 1
+}
+
+fn h468_main(x: int) -> int {
+    return x + 1
+}
+
+fn h469_main(x: int) -> int {
+    return x + 1
+}
+
+fn h470_main(x: int) -> int {
+    return x + 1
+}
+
+fn h471_main(x: int) -> int {
+    return x + 1
+}
+
+fn h472_main(x: int) -> int {
+    return x + 1
+}
+
+fn h473_main(x: int) -> int {
+    return x + 1
+}
+
+fn h474_main(x: int) -> int {
+    return x + 1
+}
+
+fn h475_main(x: int) -> int {
+    return x + 1
+}
+
+fn h476_main(x: int) -> int {
+    return x + 1
+}
+
+fn h477_main(x: int) -> int {
+    return x + 1
+}
+
+fn h478_main(x: int) -> int {
+    return x + 1
+}
+
+fn h479_main(x: int) -> int {
+    return x + 1
+}
+
+fn h480_main(x: int) -> int {
+    return x + 1
+}
+
+fn h481_main(x: int) -> int {
+    return x + 1
+}
+
+fn h482_main(x: int) -> int {
+    return x + 1
+}
+
+fn h483_main(x: int) -> int {
+    return x + 1
+}
+
+fn h484_main(x: int) -> int {
+    return x + 1
+}
+
+fn h485_main(x: int) -> int {
+    return x + 1
+}
+
+fn h486_main(x: int) -> int {
+    return x + 1
+}
+
+fn h487_main(x: int) -> int {
+    return x + 1
+}
+
+fn h488_main(x: int) -> int {
+    return x + 1
+}
+
+fn h489_main(x: int) -> int {
+    return x + 1
+}
+
+fn h490_main(x: int) -> int {
+    return x + 1
+}
+
+fn h491_main(x: int) -> int {
+    return x + 1
+}
+
+fn h492_main(x: int) -> int {
+    return x + 1
+}
+
+fn h493_main(x: int) -> int {
+    return x + 1
+}
+
+fn h494_main(x: int) -> int {
+    return x + 1
+}
+
+fn h495_main(x: int) -> int {
+    return x + 1
+}
+
+fn h496_main(x: int) -> int {
+    return x + 1
+}
+
+fn h497_main(x: int) -> int {
+    return x + 1
+}
+
+fn h498_main(x: int) -> int {
+    return x + 1
+}
+
+fn h499_main(x: int) -> int {
+    return x + 1
+}
+
+fn h500_main(x: int) -> int {
+    return x + 1
+}
+
+fn h501_main(x: int) -> int {
+    return x + 1
+}
+
+fn h502_main(x: int) -> int {
+    return x + 1
+}
+
+fn h503_main(x: int) -> int {
+    return x + 1
+}
+
+fn h504_main(x: int) -> int {
+    return x + 1
+}
+
+fn h505_main(x: int) -> int {
+    return x + 1
+}
+
+fn h506_main(x: int) -> int {
+    return x + 1
+}
+
+fn h507_main(x: int) -> int {
+    return x + 1
+}
+
+fn h508_main(x: int) -> int {
+    return x + 1
+}
+
+fn h509_main(x: int) -> int {
+    return x + 1
+}
+
+fn h510_main(x: int) -> int {
+    return x + 1
+}
+
+fn h511_main(x: int) -> int {
+    return x + 1
+}
+
+fn h512_main(x: int) -> int {
+    return x + 1
+}
+
+fn h513_main(x: int) -> int {
+    return x + 1
+}
+
+fn h514_main(x: int) -> int {
+    return x + 1
+}
+
+fn h515_main(x: int) -> int {
+    return x + 1
+}
+
+fn h516_main(x: int) -> int {
+    return x + 1
+}
+
+fn h517_main(x: int) -> int {
+    return x + 1
+}
+
+fn h518_main(x: int) -> int {
+    return x + 1
+}
+
+fn h519_main(x: int) -> int {
+    return x + 1
+}
+
+fn h520_main(x: int) -> int {
+    return x + 1
+}
+
+fn h521_main(x: int) -> int {
+    return x + 1
+}
+
+fn h522_main(x: int) -> int {
+    return x + 1
+}
+
+fn h523_main(x: int) -> int {
+    return x + 1
+}
+
+fn h524_main(x: int) -> int {
+    return x + 1
+}
+
+fn h525_main(x: int) -> int {
+    return x + 1
+}
+
+fn h526_main(x: int) -> int {
+    return x + 1
+}
+
+fn h527_main(x: int) -> int {
+    return x + 1
+}
+
+fn h528_main(x: int) -> int {
+    return x + 1
+}
+
+fn h529_main(x: int) -> int {
+    return x + 1
+}
+
+fn h530_main(x: int) -> int {
+    return x + 1
+}
+
+fn h531_main(x: int) -> int {
+    return x + 1
+}
+
+fn h532_main(x: int) -> int {
+    return x + 1
+}
+
+fn h533_main(x: int) -> int {
+    return x + 1
+}
+
+fn h534_main(x: int) -> int {
+    return x + 1
+}
+
+fn h535_main(x: int) -> int {
+    return x + 1
+}
+
+fn h536_main(x: int) -> int {
+    return x + 1
+}
+
+fn h537_main(x: int) -> int {
+    return x + 1
+}
+
+fn h538_main(x: int) -> int {
+    return x + 1
+}
+
+fn h539_main(x: int) -> int {
+    return x + 1
+}
+
+fn h540_main(x: int) -> int {
+    return x + 1
+}
+
+fn h541_main(x: int) -> int {
+    return x + 1
+}
+
+fn h542_main(x: int) -> int {
+    return x + 1
+}
+
+fn h543_main(x: int) -> int {
+    return x + 1
+}
+
+fn h544_main(x: int) -> int {
+    return x + 1
+}
+
+fn h545_main(x: int) -> int {
+    return x + 1
+}
+
+fn h546_main(x: int) -> int {
+    return x + 1
+}
+
+fn h547_main(x: int) -> int {
+    return x + 1
+}
+
+fn h548_main(x: int) -> int {
+    return x + 1
+}
+
+fn h549_main(x: int) -> int {
+    return x + 1
+}
+
+fn h550_main(x: int) -> int {
+    return x + 1
+}
+
+fn h551_main(x: int) -> int {
+    return x + 1
+}
+
+fn h552_main(x: int) -> int {
+    return x + 1
+}
+
+fn h553_main(x: int) -> int {
+    return x + 1
+}
+
+fn h554_main(x: int) -> int {
+    return x + 1
+}
+
+fn h555_main(x: int) -> int {
+    return x + 1
+}
+
+fn h556_main(x: int) -> int {
+    return x + 1
+}
+
+fn h557_main(x: int) -> int {
+    return x + 1
+}
+
+fn h558_main(x: int) -> int {
+    return x + 1
+}
+
+fn h559_main(x: int) -> int {
+    return x + 1
+}
+
+fn h560_main(x: int) -> int {
+    return x + 1
+}
+
+fn h561_main(x: int) -> int {
+    return x + 1
+}
+
+fn h562_main(x: int) -> int {
+    return x + 1
+}
+
+fn h563_main(x: int) -> int {
+    return x + 1
+}
+
+fn h564_main(x: int) -> int {
+    return x + 1
+}
+
+fn h565_main(x: int) -> int {
+    return x + 1
+}
+
+fn h566_main(x: int) -> int {
+    return x + 1
+}
+
+fn h567_main(x: int) -> int {
+    return x + 1
+}
+
+fn h568_main(x: int) -> int {
+    return x + 1
+}
+
+fn h569_main(x: int) -> int {
+    return x + 1
+}
+
+fn h570_main(x: int) -> int {
+    return x + 1
+}
+
+fn h571_main(x: int) -> int {
+    return x + 1
+}
+
+fn h572_main(x: int) -> int {
+    return x + 1
+}
+
+fn h573_main(x: int) -> int {
+    return x + 1
+}
+
+fn h574_main(x: int) -> int {
+    return x + 1
+}
+
+fn h575_main(x: int) -> int {
+    return x + 1
+}
+
+fn h576_main(x: int) -> int {
+    return x + 1
+}
+
+fn h577_main(x: int) -> int {
+    return x + 1
+}
+
+fn h578_main(x: int) -> int {
+    return x + 1
+}
+
+fn h579_main(x: int) -> int {
+    return x + 1
+}
+
+fn h580_main(x: int) -> int {
+    return x + 1
+}
+
+fn h581_main(x: int) -> int {
+    return x + 1
+}
+
+fn h582_main(x: int) -> int {
+    return x + 1
+}
+
+fn h583_main(x: int) -> int {
+    return x + 1
+}
+
+fn h584_main(x: int) -> int {
+    return x + 1
+}
+
+fn h585_main(x: int) -> int {
+    return x + 1
+}
+
+fn h586_main(x: int) -> int {
+    return x + 1
+}
+
+fn h587_main(x: int) -> int {
+    return x + 1
+}
+
+fn h588_main(x: int) -> int {
+    return x + 1
+}
+
+fn h589_main(x: int) -> int {
+    return x + 1
+}
+
+fn h590_main(x: int) -> int {
+    return x + 1
+}
+
+fn h591_main(x: int) -> int {
+    return x + 1
+}
+
+fn h592_main(x: int) -> int {
+    return x + 1
+}
+
+fn h593_main(x: int) -> int {
+    return x + 1
+}
+
+fn h594_main(x: int) -> int {
+    return x + 1
+}
+
+fn h595_main(x: int) -> int {
+    return x + 1
+}
+
+fn h596_main(x: int) -> int {
+    return x + 1
+}
+
+fn h597_main(x: int) -> int {
+    return x + 1
+}
+
+fn h598_main(x: int) -> int {
+    return x + 1
+}
+
+fn h599_main(x: int) -> int {
+    return x + 1
+}
+
+fn h600_main(x: int) -> int {
+    return x + 1
+}
+
+fn h601_main(x: int) -> int {
+    return x + 1
+}
+
+fn h602_main(x: int) -> int {
+    return x + 1
+}
+
+fn h603_main(x: int) -> int {
+    return x + 1
+}
+
+fn h604_main(x: int) -> int {
+    return x + 1
+}
+
+fn h605_main(x: int) -> int {
+    return x + 1
+}
+
+fn h606_main(x: int) -> int {
+    return x + 1
+}
+
+fn h607_main(x: int) -> int {
+    return x + 1
+}
+
+fn h608_main(x: int) -> int {
+    return x + 1
+}
+
+fn h609_main(x: int) -> int {
+    return x + 1
+}
+
+fn h610_main(x: int) -> int {
+    return x + 1
+}
+
+fn h611_main(x: int) -> int {
+    return x + 1
+}
+
+fn h612_main(x: int) -> int {
+    return x + 1
+}
+
+fn h613_main(x: int) -> int {
+    return x + 1
+}
+
+fn h614_main(x: int) -> int {
+    return x + 1
+}
+
+fn h615_main(x: int) -> int {
+    return x + 1
+}
+
+fn h616_main(x: int) -> int {
+    return x + 1
+}
+
+fn h617_main(x: int) -> int {
+    return x + 1
+}
+
+fn h618_main(x: int) -> int {
+    return x + 1
+}
+
+fn h619_main(x: int) -> int {
+    return x + 1
+}
+
+fn h620_main(x: int) -> int {
+    return x + 1
+}
+
+fn h621_main(x: int) -> int {
+    return x + 1
+}
+
+fn h622_main(x: int) -> int {
+    return x + 1
+}
+
+fn h623_main(x: int) -> int {
+    return x + 1
+}
+
+fn h624_main(x: int) -> int {
+    return x + 1
+}
+
+fn h625_main(x: int) -> int {
+    return x + 1
+}
+
+fn h626_main(x: int) -> int {
+    return x + 1
+}
+
+fn h627_main(x: int) -> int {
+    return x + 1
+}
+
+fn h628_main(x: int) -> int {
+    return x + 1
+}
+
+fn h629_main(x: int) -> int {
+    return x + 1
+}
+
+fn h630_main(x: int) -> int {
+    return x + 1
+}
+
+fn h631_main(x: int) -> int {
+    return x + 1
+}
+
+fn h632_main(x: int) -> int {
+    return x + 1
+}
+
+fn h633_main(x: int) -> int {
+    return x + 1
+}
+
+fn h634_main(x: int) -> int {
+    return x + 1
+}
+
+fn h635_main(x: int) -> int {
+    return x + 1
+}
+
+fn h636_main(x: int) -> int {
+    return x + 1
+}
+
+fn h637_main(x: int) -> int {
+    return x + 1
+}
+
+fn h638_main(x: int) -> int {
+    return x + 1
+}
+
+fn h639_main(x: int) -> int {
+    return x + 1
+}
+
+fn h640_main(x: int) -> int {
+    return x + 1
+}
+
+fn h641_main(x: int) -> int {
+    return x + 1
+}
+
+fn h642_main(x: int) -> int {
+    return x + 1
+}
+
+fn h643_main(x: int) -> int {
+    return x + 1
+}
+
+fn h644_main(x: int) -> int {
+    return x + 1
+}
+
+fn h645_main(x: int) -> int {
+    return x + 1
+}
+
+fn h646_main(x: int) -> int {
+    return x + 1
+}
+
+fn h647_main(x: int) -> int {
+    return x + 1
+}
+
+fn h648_main(x: int) -> int {
+    return x + 1
+}
+
+fn h649_main(x: int) -> int {
+    return x + 1
+}
+
+fn h650_main(x: int) -> int {
+    return x + 1
+}
+
+fn h651_main(x: int) -> int {
+    return x + 1
+}
+
+fn h652_main(x: int) -> int {
+    return x + 1
+}
+
+fn h653_main(x: int) -> int {
+    return x + 1
+}
+
+fn h654_main(x: int) -> int {
+    return x + 1
+}
+
+fn h655_main(x: int) -> int {
+    return x + 1
+}
+
+fn h656_main(x: int) -> int {
+    return x + 1
+}
+
+fn h657_main(x: int) -> int {
+    return x + 1
+}
+
+fn h658_main(x: int) -> int {
+    return x + 1
+}
+
+fn h659_main(x: int) -> int {
+    return x + 1
+}
+
+fn h660_main(x: int) -> int {
+    return x + 1
+}
+
+fn h661_main(x: int) -> int {
+    return x + 1
+}
+
+fn h662_main(x: int) -> int {
+    return x + 1
+}
+
+fn h663_main(x: int) -> int {
+    return x + 1
+}
+
+fn h664_main(x: int) -> int {
+    return x + 1
+}
+
+fn h665_main(x: int) -> int {
+    return x + 1
+}
+
+fn h666_main(x: int) -> int {
+    return x + 1
+}
+
+fn h667_main(x: int) -> int {
+    return x + 1
+}
+
+fn h668_main(x: int) -> int {
+    return x + 1
+}
+
+fn h669_main(x: int) -> int {
+    return x + 1
+}
+
+fn h670_main(x: int) -> int {
+    return x + 1
+}
+
+fn h671_main(x: int) -> int {
+    return x + 1
+}
+
+fn h672_main(x: int) -> int {
+    return x + 1
+}
+
+fn h673_main(x: int) -> int {
+    return x + 1
+}
+
+fn h674_main(x: int) -> int {
+    return x + 1
+}
+
+fn h675_main(x: int) -> int {
+    return x + 1
+}
+
+fn h676_main(x: int) -> int {
+    return x + 1
+}
+
+fn h677_main(x: int) -> int {
+    return x + 1
+}
+
+fn h678_main(x: int) -> int {
+    return x + 1
+}
+
+fn h679_main(x: int) -> int {
+    return x + 1
+}
+
+fn h680_main(x: int) -> int {
+    return x + 1
+}
+
+fn h681_main(x: int) -> int {
+    return x + 1
+}
+
+fn h682_main(x: int) -> int {
+    return x + 1
+}
+
+fn h683_main(x: int) -> int {
+    return x + 1
+}
+
+fn h684_main(x: int) -> int {
+    return x + 1
+}
+
+fn h685_main(x: int) -> int {
+    return x + 1
+}
+
+fn h686_main(x: int) -> int {
+    return x + 1
+}
+
+fn h687_main(x: int) -> int {
+    return x + 1
+}
+
+fn h688_main(x: int) -> int {
+    return x + 1
+}
+
+fn h689_main(x: int) -> int {
+    return x + 1
+}
+
+fn h690_main(x: int) -> int {
+    return x + 1
+}
+
+fn h691_main(x: int) -> int {
+    return x + 1
+}
+
+fn h692_main(x: int) -> int {
+    return x + 1
+}
+
+fn h693_main(x: int) -> int {
+    return x + 1
+}
+
+fn h694_main(x: int) -> int {
+    return x + 1
+}
+
+fn h695_main(x: int) -> int {
+    return x + 1
+}
+
+fn h696_main(x: int) -> int {
+    return x + 1
+}
+
+fn h697_main(x: int) -> int {
+    return x + 1
+}
+
+fn h698_main(x: int) -> int {
+    return x + 1
+}
+
+fn h699_main(x: int) -> int {
+    return x + 1
+}
+
+fn h700_main(x: int) -> int {
+    return x + 1
+}
+
+fn h701_main(x: int) -> int {
+    return x + 1
+}
+
+fn h702_main(x: int) -> int {
+    return x + 1
+}
+
+fn h703_main(x: int) -> int {
+    return x + 1
+}
+
+fn h704_main(x: int) -> int {
+    return x + 1
+}
+
+fn h705_main(x: int) -> int {
+    return x + 1
+}
+
+fn h706_main(x: int) -> int {
+    return x + 1
+}
+
+fn h707_main(x: int) -> int {
+    return x + 1
+}
+
+fn h708_main(x: int) -> int {
+    return x + 1
+}
+
+fn h709_main(x: int) -> int {
+    return x + 1
+}
+
+fn h710_main(x: int) -> int {
+    return x + 1
+}
+
+fn h711_main(x: int) -> int {
+    return x + 1
+}
+
+fn h712_main(x: int) -> int {
+    return x + 1
+}
+
+fn h713_main(x: int) -> int {
+    return x + 1
+}
+
+fn h714_main(x: int) -> int {
+    return x + 1
+}
+
+fn h715_main(x: int) -> int {
+    return x + 1
+}
+
+fn h716_main(x: int) -> int {
+    return x + 1
+}
+
+fn h717_main(x: int) -> int {
+    return x + 1
+}
+
+fn h718_main(x: int) -> int {
+    return x + 1
+}
+
+fn h719_main(x: int) -> int {
+    return x + 1
+}
+
+fn h720_main(x: int) -> int {
+    return x + 1
+}
+
+fn h721_main(x: int) -> int {
+    return x + 1
+}
+
+fn h722_main(x: int) -> int {
+    return x + 1
+}
+
+fn h723_main(x: int) -> int {
+    return x + 1
+}
+
+fn h724_main(x: int) -> int {
+    return x + 1
+}
+
+fn h725_main(x: int) -> int {
+    return x + 1
+}
+
+fn h726_main(x: int) -> int {
+    return x + 1
+}
+
+fn h727_main(x: int) -> int {
+    return x + 1
+}
+
+fn h728_main(x: int) -> int {
+    return x + 1
+}
+
+fn h729_main(x: int) -> int {
+    return x + 1
+}
+
+fn h730_main(x: int) -> int {
+    return x + 1
+}
+
+fn h731_main(x: int) -> int {
+    return x + 1
+}
+
+fn h732_main(x: int) -> int {
+    return x + 1
+}
+
+fn h733_main(x: int) -> int {
+    return x + 1
+}
+
+fn h734_main(x: int) -> int {
+    return x + 1
+}
+
+fn h735_main(x: int) -> int {
+    return x + 1
+}
+
+fn h736_main(x: int) -> int {
+    return x + 1
+}
+
+fn h737_main(x: int) -> int {
+    return x + 1
+}
+
+fn h738_main(x: int) -> int {
+    return x + 1
+}
+
+fn h739_main(x: int) -> int {
+    return x + 1
+}
+
+fn h740_main(x: int) -> int {
+    return x + 1
+}
+
+fn h741_main(x: int) -> int {
+    return x + 1
+}
+
+fn h742_main(x: int) -> int {
+    return x + 1
+}
+
+fn h743_main(x: int) -> int {
+    return x + 1
+}
+
+fn h744_main(x: int) -> int {
+    return x + 1
+}
+
+fn h745_main(x: int) -> int {
+    return x + 1
+}
+
+fn h746_main(x: int) -> int {
+    return x + 1
+}
+
+fn h747_main(x: int) -> int {
+    return x + 1
+}
+
+fn h748_main(x: int) -> int {
+    return x + 1
+}
+
+fn h749_main(x: int) -> int {
+    return x + 1
+}
+
+fn h750_main(x: int) -> int {
+    return x + 1
+}
+
+fn h751_main(x: int) -> int {
+    return x + 1
+}
+
+fn h752_main(x: int) -> int {
+    return x + 1
+}
+
+fn h753_main(x: int) -> int {
+    return x + 1
+}
+
+fn h754_main(x: int) -> int {
+    return x + 1
+}
+
+fn h755_main(x: int) -> int {
+    return x + 1
+}
+
+fn h756_main(x: int) -> int {
+    return x + 1
+}
+
+fn h757_main(x: int) -> int {
+    return x + 1
+}
+
+fn h758_main(x: int) -> int {
+    return x + 1
+}
+
+fn h759_main(x: int) -> int {
+    return x + 1
+}
+
+fn h760_main(x: int) -> int {
+    return x + 1
+}
+
+fn h761_main(x: int) -> int {
+    return x + 1
+}
+
+fn h762_main(x: int) -> int {
+    return x + 1
+}
+
+fn h763_main(x: int) -> int {
+    return x + 1
+}
+
+fn h764_main(x: int) -> int {
+    return x + 1
+}
+
+fn h765_main(x: int) -> int {
+    return x + 1
+}
+
+fn h766_main(x: int) -> int {
+    return x + 1
+}
+
+fn h767_main(x: int) -> int {
+    return x + 1
+}
+
+fn h768_main(x: int) -> int {
+    return x + 1
+}
+
+fn h769_main(x: int) -> int {
+    return x + 1
+}
+
+fn h770_main(x: int) -> int {
+    return x + 1
+}
+
+fn h771_main(x: int) -> int {
+    return x + 1
+}
+
+fn h772_main(x: int) -> int {
+    return x + 1
+}
+
+fn h773_main(x: int) -> int {
+    return x + 1
+}
+
+fn h774_main(x: int) -> int {
+    return x + 1
+}
+
+fn h775_main(x: int) -> int {
+    return x + 1
+}
+
+fn h776_main(x: int) -> int {
+    return x + 1
+}
+
+fn h777_main(x: int) -> int {
+    return x + 1
+}
+
+fn h778_main(x: int) -> int {
+    return x + 1
+}
+
+fn h779_main(x: int) -> int {
+    return x + 1
+}
+
+fn h780_main(x: int) -> int {
+    return x + 1
+}
+
+fn h781_main(x: int) -> int {
+    return x + 1
+}
+
+fn h782_main(x: int) -> int {
+    return x + 1
+}
+
+fn h783_main(x: int) -> int {
+    return x + 1
+}
+
+fn h784_main(x: int) -> int {
+    return x + 1
+}
+
+fn h785_main(x: int) -> int {
+    return x + 1
+}
+
+fn h786_main(x: int) -> int {
+    return x + 1
+}
+
+fn h787_main(x: int) -> int {
+    return x + 1
+}
+
+fn h788_main(x: int) -> int {
+    return x + 1
+}
+
+fn h789_main(x: int) -> int {
+    return x + 1
+}
+
+fn h790_main(x: int) -> int {
+    return x + 1
+}
+
+fn h791_main(x: int) -> int {
+    return x + 1
+}
+
+fn h792_main(x: int) -> int {
+    return x + 1
+}
+
+fn h793_main(x: int) -> int {
+    return x + 1
+}
+
+fn h794_main(x: int) -> int {
+    return x + 1
+}
+
+fn h795_main(x: int) -> int {
+    return x + 1
+}
+
+fn h796_main(x: int) -> int {
+    return x + 1
+}
+
+fn h797_main(x: int) -> int {
+    return x + 1
+}
+
+fn h798_main(x: int) -> int {
+    return x + 1
+}
+
+fn h799_main(x: int) -> int {
+    return x + 1
+}
+
+fn main() -> int {
+    print("mainlike=0")
+    return 0
+}
