@@ -521,6 +521,13 @@ def registry(compiler, cc, work):
              "passes a clean run without a compiler",
              lambda: _script("perf_gate.py", "--self-test"),
              r"Finished perf-gate self-test: \d+/\d+", 60, needs=()),
+        Tool("load_lane.py", "measurement",
+             "the report-tier CI load lane: a 64-route service measured "
+             "with admission_gate's load generator in logs-on and "
+             "logs-off arms; --self-test proves the aggregation without "
+             "a compiler",
+             lambda: _script("load_lane.py", "--self-test"),
+             r"Finished load-lane self-test: \d+/\d+", 60, needs=()),
         Tool("tcc_setup.py", "measurement",
              "the pinned tcc 0.9.27 acquisition; --check proves the pin "
              "without installing. Exit 2 is SKIP (no tcc here), not death, "
