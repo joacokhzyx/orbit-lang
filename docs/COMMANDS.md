@@ -164,10 +164,11 @@ followed by one `orbit build:` line with R6's exit code and the command that
 builds the program with the C backend. There is no fallback to C. Route
 programs are inside the subset the pinned R6 lowers: measured on the release
 pin, a service with a `:param` route and a POST body built natively and
-answered 200 and 201. Database services are outside it: R6 refuses a
-program with models (`error[CGEN]: database services are outside the
-native subset`), so programs with models build with `--backend=c`, and
-`orbit cluster` always uses it.
+answered 200 and 201. Database services are inside it too: measured on
+the pin, `examples/blog_api.orb` builds natively and answers `/health`,
+create and search against its SQLite tables, and the CI native job
+probes it live on both platforms. `orbit cluster` always uses
+`--backend=c`.
 
 `ORBIT_SKIP_CC` means "emit the intermediate C and stop". It forces the C
 backend whatever was requested, because the bootstrap reads that C. `--emit-ir
