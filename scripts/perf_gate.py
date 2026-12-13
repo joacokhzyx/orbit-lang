@@ -20,6 +20,13 @@ spawn time is the whole reading), the build ratio band is 25%, and the
 run ratio band is 40% with the same 50 ms floor. The two backends must
 also print identical stdout; a faster wrong answer fails first.
 
+Two report-first fields ride along without bands yet: `bytes` (the built
+executable's size, deterministic across runners) and, for the C backend
+only, `emit_s` (min-of-3 build time with ORBIT_SKIP_CC=1: frontend +
+emission with no C compiler, the lane that separates compiler work from
+gcc work). Bands for them are set only after their variance is measured
+in CI artifacts, like the timing bands were.
+
 Adoption is two steps: with no baseline entry for this OS the gate
 reports and passes, and the CI job uploads the measured numbers as an
 artifact. Committing those numbers under the OS key turns the ratchet
@@ -96,7 +103,7 @@ def _clone(row):
 
 def self_test():
     checks = 0
-    total = 6
+    total = 7
     base = {k: {b: {"build_s": 1.0, "run_s": 1.0} for b in BACKENDS} for k in KERNELS}
     clean = {k: {b: {"build_s": 1.05, "run_s": 1.02} for b in BACKENDS} for k in KERNELS}
     assert compare(base, clean) == [], "a within-tolerance run must pass"
@@ -125,6 +132,11 @@ def self_test():
     tiny_got["fib"]["native"]["run_s"] = 0.08
     assert compare(tiny_base, tiny_got) == [], "sub-50ms run times carry no signal"
     checks += 1
+    report_only = _clone(clean)
+    report_only["fib"]["native"]["bytes"] = 10 ** 9
+    report_only["fib"]["c"]["emit_s"] = 99.0
+    assert compare(base, report_only) == [], "bytes/emit_s are report-first, no bands yet"
+    checks += 1
     print("Finished perf-gate self-test: %d/%d" % (checks, total))
     return 0 if checks == total else 1
 
@@ -144,20 +156,30 @@ def resolve_compiler(explicit):
     raise SystemExit("perf_gate: dev.py fp printed no fixed-point path:\n" + out.stdout[-500:])
 
 
-def timed_build(compiler, src, backend, out_path):
+def timed_build(compiler, src, backend, out_path, env_extra=None):
     exe = out_path + (".exe" if platform.system() == "Windows" else "")
+    env = dict(os.environ)
+    if env_extra:
+        env.update(env_extra)
     best = None
     for _ in range(3):
         start = time.perf_counter()
         proc = subprocess.run(
             [compiler, "build", str(src), "--backend=" + backend, "-o", exe, "--quiet"],
-            capture_output=True, text=True, cwd=str(ROOT), timeout=RUN_TIMEOUT_S)
+            capture_output=True, text=True, cwd=str(ROOT), timeout=RUN_TIMEOUT_S, env=env)
         elapsed = time.perf_counter() - start
         if proc.returncode != 0:
             raise SystemExit("perf_gate: %s build failed for %s:\n%s\n%s"
                              % (backend, src.name, proc.stdout[-500:], proc.stderr[-500:]))
         best = elapsed if best is None else min(best, elapsed)
     return exe, best
+
+
+def timed_emit(compiler, src, out_path):
+    """Frontend+emission time with no C compiler (ORBIT_SKIP_CC=1)."""
+    _, best = timed_build(compiler, src, "c", out_path,
+                          env_extra={"ORBIT_SKIP_CC": "1"})
+    return best
 
 
 def measure(compiler, runs):
@@ -171,8 +193,13 @@ def measure(compiler, runs):
                 exe, build_s = timed_build(compiler, src, backend,
                                            str(Path(tmp) / ("%s-%s" % (kernel, backend))))
                 exes[backend] = exe
-                measured[kernel][backend] = {"build_s": round(build_s, 3), "run_s": 0.0,
-                                              "_times": []}
+                entry = {"build_s": round(build_s, 3),
+                         "bytes": Path(exe).stat().st_size, "run_s": 0.0, "_times": []}
+                if backend == "c":
+                    emit_s = timed_emit(compiler, src,
+                                        str(Path(tmp) / ("%s-emit" % kernel)))
+                    entry["emit_s"] = round(emit_s, 3)
+                measured[kernel][backend] = entry
             outputs = {}
             for r in range(runs):
                 order = BACKENDS if r % 2 == 0 else list(reversed(BACKENDS))
@@ -217,8 +244,10 @@ def main():
     for kernel in KERNELS:
         for backend in BACKENDS:
             m = measured[kernel][backend]
-            print("%s/%s build=%.3fs run_min=%.3fs runs=%s"
-                  % (kernel, backend, m["build_s"], m["run_s"], m["runs_s"]))
+            print("%s/%s build=%.3fs emit=%s bytes=%d run_min=%.3fs runs=%s"
+                  % (kernel, backend, m["build_s"],
+                     ("%.3fs" % m["emit_s"]) if "emit_s" in m else "-",
+                     m.get("bytes", 0), m["run_s"], m["runs_s"]))
 
     if args.out:
         Path(args.out).write_text(json.dumps({key: measured}, indent=1) + "\n", encoding="utf-8")
