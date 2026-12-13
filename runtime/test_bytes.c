@@ -160,6 +160,50 @@ static void test_upload_part_nul_roundtrip(void) {
     remove(saved);
 }
 
+/* An arena whose allocation now fails through alloc_try: a low ceiling
+ * makes the next segment commit fail, so the result variants answer
+ * Err(OUT_OF_MEMORY) instead of aborting through the OOM handler. */
+static OrbitArena* exhausted_arena(void) {
+    OrbitArena* a = orbit_arena_create(1024);
+    assert(a != NULL);
+    a->max_rule = 8192;
+    while (orbit_alloc_try(a, 64) != NULL) {
+    }
+    return a;
+}
+
+static void test_result_variants_ok_and_guards(void) {
+    OrbitArena* arena = orbit_arena_create(65536);
+    OrbitResult r;
+    assert(arena != NULL);
+    r = orbit_string_slice_result(arena, "hello", 1, 4);
+    assert(r.ok && strcmp((const char*)r.value, "ell") == 0);
+    r = orbit_string_slice_result(arena, "hello", 2, 2);
+    assert(r.ok && strcmp((const char*)r.value, "") == 0);
+    r = orbit_string_slice_result(arena, NULL, 0, 1);
+    assert(!r.ok && r.error_code == ORBIT_ERR_NULL_PTR);
+    r = orbit_string_concat_result(arena, "ab", "cd");
+    assert(r.ok && strcmp((const char*)r.value, "abcd") == 0);
+    r = orbit_string_concat_result(arena, "ab", NULL);
+    assert(!r.ok && r.error_code == ORBIT_ERR_NULL_PTR);
+    r = orbit_int_to_string_result(arena, 42);
+    assert(r.ok && strcmp((const char*)r.value, "42") == 0);
+    r = orbit_int_to_string_result(NULL, 42);
+    assert(!r.ok && r.error_code == ORBIT_ERR_NULL_PTR);
+}
+
+static void test_result_variants_oom(void) {
+    OrbitArena* a = exhausted_arena();
+    OrbitResult r;
+    r = orbit_string_slice_result(a, "hello world, this is long", 0, 20);
+    assert(!r.ok && r.error_code == ORBIT_ERR_OUT_OF_MEMORY);
+    r = orbit_string_concat_result(a, "hello ", "world");
+    assert(!r.ok && r.error_code == ORBIT_ERR_OUT_OF_MEMORY);
+    r = orbit_int_to_string_result(a, 42);
+    assert(!r.ok && r.error_code == ORBIT_ERR_OUT_OF_MEMORY);
+    orbit_arena_destroy(a);
+}
+
 static void test_file_missing_is_failure(void) {
     OrbitArena* arena = orbit_arena_create(65536);
     OrbitBytes got;
@@ -179,6 +223,8 @@ int main(void) {
     RUN_TEST(test_json_decode_bytes);
     RUN_TEST(test_json_field_bytes);
     RUN_TEST(test_upload_part_nul_roundtrip);
-    printf("All 8 Orbit runtime bytes tests PASSED successfully!\n");
+    RUN_TEST(test_result_variants_ok_and_guards);
+    RUN_TEST(test_result_variants_oom);
+    printf("All 10 Orbit runtime bytes tests PASSED successfully!\n");
     return 0;
 }

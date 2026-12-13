@@ -168,6 +168,17 @@ ORBIT_INLINE orbit_int orbit_string_len(orbit_string s) {
 }
 ORBIT_UNUSED orbit_int orbit_string_at(orbit_string s, orbit_int index);
 ORBIT_UNUSED orbit_string orbit_string_slice(OrbitArena* arena, orbit_string s, orbit_int start, orbit_int end);
+/** @brief Result-returning slice (REPRESENTATION.md Phase B): an empty
+ * range is still ok(""), but a NULL string is Err(NULL_PTR) and an
+ * allocation failure is Err(OUT_OF_MEMORY) -- allocated with
+ * orbit_alloc_try, so exhaustion comes back instead of aborting. */
+ORBIT_UNUSED OrbitResult orbit_string_slice_result(OrbitArena* arena, orbit_string s, orbit_int start, orbit_int end);
+/** @brief Result-returning concat: NULL operands are Err, where the
+ * legacy form coerces them to ""; allocation failure is Err(OOM). */
+ORBIT_UNUSED OrbitResult orbit_string_concat_result(OrbitArena* arena, orbit_string a, orbit_string b);
+/** @brief Result-returning int formatting: NULL arena is Err(NULL_PTR),
+ * formatting failure Err(IO), allocation failure Err(OUT_OF_MEMORY). */
+ORBIT_UNUSED OrbitResult orbit_int_to_string_result(OrbitArena* arena, orbit_int value);
 ORBIT_UNUSED orbit_string orbit_string_slice_known_len(orbit_string s, orbit_int start, orbit_int end, orbit_int totalLen);
 orbit_string orbit_int_to_string(OrbitArena* arena, orbit_int value);
 orbit_string orbit_float_to_string(OrbitArena* arena, orbit_float value);

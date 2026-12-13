@@ -413,6 +413,64 @@ bool orbit_bytes_equal(OrbitBytes a, OrbitBytes b) {
     return memcmp(a.data, b.data, a.len) == 0;
 }
 
+/* Result-returning variants of the string producers below
+ * (REPRESENTATION.md Phase B). They allocate with orbit_alloc_try, so
+ * exhaustion comes back as Err(OUT_OF_MEMORY) instead of aborting
+ * through the OOM handler, and a bad argument is an Err instead of
+ * the legacy "" -- which is also what an empty result looks like.
+ * The legacy forms keep their exact behaviour; these duplicate the
+ * small bodies on purpose until a caller migrates. */
+OrbitResult orbit_string_slice_result(OrbitArena* arena, orbit_string s, orbit_int start, orbit_int end) {
+    OrbitArena* ar;
+    orbit_int len;
+    orbit_int slice_len;
+    char* buf;
+    if (!s) return orbit_result_err(ORBIT_ERR_NULL_PTR, "string_slice: null string");
+    ar = (arena && arena->base) ? arena : orbit_arena_get_global();
+    len = (orbit_int)strlen(s);
+    if (start < 0) start = 0;
+    if (end > len) end = len;
+    if (start >= end) return orbit_result_ok("");
+    slice_len = end - start;
+    buf = (char*)orbit_alloc_try(ar, (size_t)slice_len + 1);
+    if (!buf) return orbit_result_err(ORBIT_ERR_OUT_OF_MEMORY, "string_slice: out of memory");
+    memcpy(buf, s + start, (size_t)slice_len);
+    buf[slice_len] = '\0';
+    return orbit_result_ok(buf);
+}
+
+OrbitResult orbit_string_concat_result(OrbitArena* arena, orbit_string a, orbit_string b) {
+    OrbitArena* ar;
+    orbit_int a_len;
+    orbit_int b_len;
+    orbit_int total_len;
+    char* buf;
+    if (!a || !b) return orbit_result_err(ORBIT_ERR_NULL_PTR, "string_concat: null operand");
+    ar = (arena && arena->base) ? arena : orbit_arena_get_global();
+    a_len = (orbit_int)strlen(a);
+    b_len = (orbit_int)strlen(b);
+    total_len = a_len + b_len;
+    buf = (char*)orbit_alloc_try(ar, (size_t)total_len + 1);
+    if (!buf) return orbit_result_err(ORBIT_ERR_OUT_OF_MEMORY, "string_concat: out of memory");
+    if (a_len > 0) memcpy(buf, a, (size_t)a_len);
+    if (b_len > 0) memcpy(buf + a_len, b, (size_t)b_len);
+    buf[total_len] = '\0';
+    return orbit_result_ok(buf);
+}
+
+OrbitResult orbit_int_to_string_result(OrbitArena* arena, orbit_int value) {
+    char tmp[32];
+    int n;
+    char* buf;
+    if (!arena) return orbit_result_err(ORBIT_ERR_NULL_PTR, "int_to_string: null arena");
+    n = snprintf(tmp, sizeof(tmp), "%lld", (long long)value);
+    if (n <= 0) return orbit_result_err(ORBIT_ERR_IO, "int_to_string: formatting failed");
+    buf = (char*)orbit_alloc_try(arena, (size_t)n + 1);
+    if (!buf) return orbit_result_err(ORBIT_ERR_OUT_OF_MEMORY, "int_to_string: out of memory");
+    memcpy(buf, tmp, (size_t)n + 1);
+    return orbit_result_ok(buf);
+}
+
 orbit_string orbit_int_to_string(OrbitArena* arena, orbit_int value) {
     if (!arena) return "";
 
