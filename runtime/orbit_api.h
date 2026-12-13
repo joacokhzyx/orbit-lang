@@ -691,6 +691,8 @@ OrbitList* orbit_http_query_get_all(OrbitArena* arena, OrbitRequest* req, orbit_
 orbit_string orbit_http_param_get(OrbitArena* arena, OrbitRequest* req, orbit_string param_name);
 orbit_string orbit_http_body_get(OrbitArena* arena, OrbitRequest* req);
 orbit_string orbit_json_field(OrbitArena* arena, orbit_string json, orbit_string key);
+bool orbit_json_decode_string_bytes(OrbitArena* arena, const char* text, OrbitBytes* out);
+bool orbit_json_field_bytes(OrbitArena* arena, const char* json, const char* key, OrbitBytes* out);
 orbit_string orbit_cache_get(OrbitArena* arena, orbit_string key);
 bool orbit_cache_set(orbit_string key, orbit_string val, int64_t ttl);
 orbit_string orbit_file_upload_save(OrbitArena* arena, OrbitRequest* req, orbit_string field_name, orbit_string dest_dir);

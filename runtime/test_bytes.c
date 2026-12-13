@@ -89,6 +89,77 @@ static void test_file_empty_is_success(void) {
     remove(TEST_PATH);
 }
 
+static void test_json_decode_bytes(void) {
+    OrbitArena* arena = orbit_arena_create(65536);
+    OrbitBytes out;
+    static const unsigned char want_nul[] = { 'a', 0, 'b' };
+    static const unsigned char want_e9[] = { 'c', 'a', 'f', 0xC3, 0xA9, '!' };
+    static const unsigned char want_emoji[] = { 'x', 0xF0, 0x9F, 0x98, 0x80, 'y' };
+    assert(arena != NULL);
+    assert(orbit_json_decode_string_bytes(arena, "\"a\\u0000b\"", &out));
+    assert(out.len == sizeof(want_nul));
+    assert(memcmp(out.data, want_nul, sizeof(want_nul)) == 0);
+    assert(orbit_json_decode_string_bytes(arena, "\"caf\\u00e9!\"", &out));
+    assert(out.len == sizeof(want_e9));
+    assert(memcmp(out.data, want_e9, sizeof(want_e9)) == 0);
+    assert(orbit_json_decode_string_bytes(arena, "\"x\\ud83d\\ude00y\"", &out));
+    assert(out.len == sizeof(want_emoji));
+    assert(memcmp(out.data, want_emoji, sizeof(want_emoji)) == 0);
+    assert(!orbit_json_decode_string_bytes(arena, "\"a\\u00xz\"", &out));
+    assert(out.len == 0);
+    assert(!orbit_json_decode_string_bytes(arena, "\"abc", &out));
+    assert(!orbit_json_decode_string_bytes(arena, "\"a\" junk", &out));
+}
+
+static void test_json_field_bytes(void) {
+    OrbitArena* arena = orbit_arena_create(65536);
+    static const char* json = "{\"v\":\"a\\u0000b\",\"n\":1}";
+    static const unsigned char want[] = { 'a', 0, 'b' };
+    OrbitBytes out;
+    assert(arena != NULL);
+    assert(orbit_json_field_bytes(arena, json, "v", &out));
+    assert(out.len == sizeof(want));
+    assert(memcmp(out.data, want, sizeof(want)) == 0);
+    assert(!orbit_json_field_bytes(arena, json, "n", &out));
+    assert(!orbit_json_field_bytes(arena, json, "absent", &out));
+}
+
+static void test_upload_part_nul_roundtrip(void) {
+    static const char* headers =
+        "Content-Type: multipart/form-data; boundary=----orbitest123\r\n";
+    static const unsigned char payload[] = { 'a', 0, 'b', 0xFF };
+    char body[512];
+    size_t blen = 0;
+    int n;
+    OrbitArena* arena = orbit_arena_create(65536);
+    OrbitRequest req;
+    const char* saved;
+    OrbitBytes got;
+    assert(arena != NULL);
+    n = snprintf(body + blen, sizeof(body) - blen,
+                 "--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"blob.bin\"\r\n\r\n",
+                 "----orbitest123");
+    assert(n > 0);
+    blen += (size_t)n;
+    memcpy(body + blen, payload, sizeof(payload));
+    blen += sizeof(payload);
+    n = snprintf(body + blen, sizeof(body) - blen, "\r\n--%s--\r\n", "----orbitest123");
+    assert(n > 0);
+    blen += (size_t)n;
+    memset(&req, 0, sizeof(req));
+    req.headers = (char*)headers;
+    req.headers_len = strlen(headers);
+    req.body = body;
+    req.body_len = blen;
+    remove("./blob.bin");
+    saved = orbit_file_upload_save(arena, &req, "file", ".");
+    assert(saved != NULL && *saved != '\0');
+    assert(orbit_file_read_bytes(arena, saved, &got));
+    assert(got.len == sizeof(payload));
+    assert(memcmp(got.data, payload, sizeof(payload)) == 0);
+    remove(saved);
+}
+
 static void test_file_missing_is_failure(void) {
     OrbitArena* arena = orbit_arena_create(65536);
     OrbitBytes got;
@@ -105,6 +176,9 @@ int main(void) {
     RUN_TEST(test_file_roundtrip_nuls);
     RUN_TEST(test_file_empty_is_success);
     RUN_TEST(test_file_missing_is_failure);
-    printf("All 5 Orbit runtime bytes tests PASSED successfully!\n");
+    RUN_TEST(test_json_decode_bytes);
+    RUN_TEST(test_json_field_bytes);
+    RUN_TEST(test_upload_part_nul_roundtrip);
+    printf("All 8 Orbit runtime bytes tests PASSED successfully!\n");
     return 0;
 }
