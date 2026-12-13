@@ -213,12 +213,22 @@ model Sema {
     // `orbit build --runtime-module`: `export fn` and the rt_* builtins are
     // admitted, and `main` is not. Set by the pipeline after initSema.
     runtimeModule: bool
+    // Sorted index of one root scope's symbols by name (first declaration
+    // wins), built lazily by semaBuildRootIndex. Inner scopes stay linear
+    // scans -- they hold a function's locals -- but the root scope grows
+    // with the module, so a linear scan there made every resolved
+    // reference cost the whole module. idxBuiltFor is the root's symbol
+    // count when the index was built; a changed count rebuilds it.
+    idxNames: list < string >
+    idxSyms: list < Symbol >
+    idxRoot: int
+    idxBuiltFor: int
 }
 
 fn initSema() -> Sema {
     val initialScopes = []
     initialScopes.push(Scope([], -1))
-    return Sema(initialScopes, 0, [], [], [], "", "", [], [], [], [], [], [], [], [], [], [], [], 0, 0, [], [], [], [], [], [], [], [], [], "", false)
+    return Sema(initialScopes, 0, [], [], [], "", "", [], [], [], [], [], [], [], [], [], [], [], 0, 0, [], [], [], [], [], [], [], [], [], "", false, [], [], -1, -1)
 }
 
 // The model a bound variable was built from, or "" when it was not built
@@ -1514,6 +1524,74 @@ fn resolveSymbol(sema: Sema, name: string) -> string {
     return ""
 }
 
+// Byte-wise name order for the root index below. Names compare equal
+// exactly when the strings do, so index hits answer what the linear scan
+// answered; the order only has to be consistent within one build.
+fn semaNameLess(a: string, b: string) -> bool {
+    val la = a.len()
+    val lb = b.len()
+    var i = 0
+    while i < la && i < lb {
+        val ca = orbit_string_char_at_selfhost(a, i)
+        val cb = orbit_string_char_at_selfhost(b, i)
+        if ca != cb { return ca < cb }
+        i = i + 1
+    }
+    return la < lb
+}
+
+fn semaIdxFind(sema: Sema, name: string) -> int {
+    var lo = 0
+    var hi = sema.idxNames.len()
+    while lo < hi {
+        val mid = (lo + hi) / 2
+        val midName = sema.idxNames.get(mid)
+        if midName == name { return mid }
+        if semaNameLess(midName, name) {
+            lo = mid + 1
+        } else {
+            hi = mid
+        }
+    }
+    return -1
+}
+
+// The root scope's first symbol per name, sorted by name. Rebuilt only
+// when the root changes or gains symbols since the last build, so the
+// common case -- declarations registered, then bodies checked -- pays
+// one sort per program instead of one scan per reference.
+fn semaBuildRootIndex(sema: Sema, rootId: int) {
+    val scope = sema.scopes.get(rootId)
+    if sema.idxRoot == rootId && sema.idxBuiltFor == scope.symbols.len() { return }
+    sema.idxNames = []
+    sema.idxSyms = []
+    var i = 0
+    while i < scope.symbols.len() {
+        val sym: Symbol = scope.symbols.get(i)
+        if semaIdxFind(sema, sym.name) < 0 {
+            sema.idxNames.push(sym.name)
+            sema.idxSyms.push(sym)
+        }
+        i = i + 1
+    }
+    var a = 1
+    while a < sema.idxNames.len() {
+        var b = a
+        while b > 0 && semaNameLess(sema.idxNames.get(b), sema.idxNames.get(b - 1)) {
+            val tmpName = sema.idxNames.get(b)
+            sema.idxNames.set(b, sema.idxNames.get(b - 1))
+            sema.idxNames.set(b - 1, tmpName)
+            val tmpSym: Symbol = sema.idxSyms.get(b)
+            sema.idxSyms.set(b, sema.idxSyms.get(b - 1))
+            sema.idxSyms.set(b - 1, tmpSym)
+            b = b - 1
+        }
+        a = a + 1
+    }
+    sema.idxRoot = rootId
+    sema.idxBuiltFor = scope.symbols.len()
+}
+
 // The nearest declaration of a name in the scope chain, function or not, or
 // NULL when nothing declares it. resolveSymbol answers with the TYPE and
 // resolveFunctionSymbol with the FUNCTION, so neither can say which one a
@@ -1523,6 +1601,12 @@ fn nearestSymbol(sema: Sema, name: string) -> Symbol {
     var scopeId = sema.currentScope
     while scopeId >= 0 {
         val scope = sema.scopes.get(scopeId)
+        if scope.parentId == -1 {
+            semaBuildRootIndex(sema, scopeId)
+            val hit = semaIdxFind(sema, name)
+            if hit >= 0 { return sema.idxSyms.get(hit) }
+            return NULL
+        }
         var i = 0
         while i < scope.symbols.len() {
             val sym: Symbol = scope.symbols.get(i)
