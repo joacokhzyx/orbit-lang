@@ -414,6 +414,138 @@ static const char* json_parse_string(JsonParse* j, const char** p) {
     }
 }
 
+/* The bytes twin of json_parse_string: decode one JSON string token
+ * into length-delimited bytes. Same validation and escapes, except a
+ * decoded NUL is data here (one byte), not a refusal -- an OrbitBytes
+ * can hold it, which is the whole point of the type. `text` is a
+ * NUL-terminated JSON text; decoding stops at the closing quote and
+ * *after (when given) is set just past it. False on malformed input
+ * or allocation failure, with *out left as the empty view. */
+static bool json_decode_string_token(OrbitArena* arena, const char* s, const char* limit, OrbitBytes* out, const char** after) {
+    const char* q;
+    size_t decoded = 0;
+    char* buf;
+    char* w;
+    const char* r;
+    if (!out) return false;
+    *out = orbit_bytes_from(NULL, 0);
+    if (!arena || !s || s >= limit || *s != '"') return false;
+    q = s + 1;
+    while (q < limit && *q != '"') {
+        unsigned char c = (unsigned char)*q;
+        if (c < 0x20) return false;
+        if (c != '\\') {
+            decoded++;
+            q++;
+            continue;
+        }
+        q++;
+        if (q >= limit) return false;
+        if (*q == '"' || *q == '\\' || *q == '/') {
+            decoded++;
+            q++;
+        } else if (*q == 'b' || *q == 'f' || *q == 'n' || *q == 'r' || *q == 't') {
+            decoded++;
+            q++;
+        } else if (*q == 'u') {
+            int cp;
+            if (limit - q < 6) return false;
+            cp = json_unicode_unit(q + 1);
+            if (cp < 0) return false;
+            if (cp >= 0xD800 && cp <= 0xDBFF) {
+                int lo;
+                if (limit - q < 12 || q[5] != '\\' || q[6] != 'u') return false;
+                lo = json_unicode_unit(q + 7);
+                if (lo < 0xDC00 || lo > 0xDFFF) return false;
+                decoded += 4;
+                q += 11;
+            } else if (cp >= 0xDC00 && cp <= 0xDFFF) {
+                return false;
+            } else {
+                decoded += (size_t)json_utf8_len(cp);
+                q += 5;
+            }
+        } else {
+            return false;
+        }
+    }
+    if (q >= limit || *q != '"') return false;
+    buf = (char*)orbit_alloc(arena, decoded + 1);
+    if (!buf) return false;
+    w = buf;
+    r = s + 1;
+    while (r < q) {
+        if (*r != '\\') {
+            *w++ = *r++;
+            continue;
+        }
+        r++;
+        if (*r == 'u') {
+            int cp = json_unicode_unit(r + 1);
+            if (cp >= 0xD800 && cp <= 0xDBFF) {
+                cp = 0x10000 + ((cp - 0xD800) << 10) + (json_unicode_unit(r + 7) - 0xDC00);
+                json_utf8_emit(w, cp);
+                w += 4;
+                r += 11;
+            } else {
+                json_utf8_emit(w, cp);
+                w += json_utf8_len(cp);
+                r += 5;
+            }
+            continue;
+        }
+        if (*r == 'b') *w++ = '\b';
+        else if (*r == 'f') *w++ = '\f';
+        else if (*r == 'n') *w++ = '\n';
+        else if (*r == 'r') *w++ = '\r';
+        else if (*r == 't') *w++ = '\t';
+        else *w++ = *r;
+        r++;
+    }
+    *w = '\0';
+    out->data = (const unsigned char*)buf;
+    out->len = decoded;
+    if (after) *after = q + 1;
+    return true;
+}
+
+bool orbit_json_decode_string_bytes(OrbitArena* arena, const char* text, OrbitBytes* out) {
+    const char* s;
+    const char* after = NULL;
+    if (!text) return false;
+    s = text;
+    json_ws(&s);
+    if (!json_decode_string_token(arena, s, s + strlen(s), out, &after)) return false;
+    json_ws(&after);
+    return *after == '\0';
+}
+
+/* The string value of `key` in a JSON object text, as bytes -- the
+ * length-carrying sibling of orbit_json_field (builtins.c), for values
+ * an orbit_string cannot hold. False when the key is absent, its value
+ * is not a string, or the string is malformed. */
+bool orbit_json_field_bytes(OrbitArena* arena, const char* json, const char* key, OrbitBytes* out) {
+    char needle[512];
+    size_t klen;
+    const char* p;
+    const char* limit;
+    if (!out) return false;
+    *out = orbit_bytes_from(NULL, 0);
+    if (!json || !key) return false;
+    klen = strlen(key);
+    if (klen + 3 >= sizeof(needle)) return false;
+    snprintf(needle, sizeof(needle), "\"%s\"", key);
+    p = strstr(json, needle);
+    if (!p) return false;
+    p += strlen(needle);
+    json_ws(&p);
+    if (*p != ':') return false;
+    p++;
+    json_ws(&p);
+    limit = json + strlen(json);
+    return json_decode_string_token(arena, p, limit, out, NULL);
+}
+
 /* 0 not-a-number, 1 int (oi), 2 float (of). Leading zeros, a bare dot or
  * exponent, and a missing integer part are all refused; an integer past
  * int64 and a float past finite are refused too, with the range stated. */

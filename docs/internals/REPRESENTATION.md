@@ -6,7 +6,12 @@ series of local fixes. Landed so far: the `OrbitBytes` type and its
 view/copy/equality helpers in the runtime, the `orbit_file_read_bytes`
 boundary (failure is `false`, an empty file is a success with len 0), and
 `runtime/test_bytes.c` pinning NUL round-trips through that boundary.
-Upload-part and database-column adoption, and phases 2 and 3, are not
+Since then: JSON strings decode into bytes (`orbit_json_decode_string_bytes`
+and `orbit_json_field_bytes` in `runtime/json.c`, where a decoded NUL is
+one byte of the value), the upload boundary round-trips a part holding
+NULs through disk and back, and a DB TEXT holding a NUL round-trips
+through its row JSON into the same bytes. Upload-part and database
+*write* paths still answer `orbit_string`, and phases 2 and 3 are not
 implemented yet.
 
 ## Context

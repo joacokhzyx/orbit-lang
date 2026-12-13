@@ -361,6 +361,15 @@ static void test_nul_in_text_is_escaped(void) {
     orbit_string row = orbit_db_query_first(arena, "nultext");
     assert(row != NULL);
     assert(strcmp(row, "{\"v\":\"a\\u0000b\"}") == 0);
+    /* The escape is not the end of the trip: decoding the field as bytes
+     * gives the stored value back, NUL included (REPRESENTATION.md). */
+    {
+        static const unsigned char want[] = { 'a', 0, 'b' };
+        OrbitBytes back;
+        assert(orbit_json_field_bytes(arena, row, "v", &back));
+        assert(back.len == sizeof(want));
+        assert(memcmp(back.data, want, sizeof(want)) == 0);
+    }
     /* Control: the same escape path still writes an ordinary value whole. */
     assert(orbit_db_exec_ddl("INSERT INTO nultext (v) VALUES ('ab');"));
     orbit_string both = orbit_db_query_where_v(arena, "nultext", "v = ?", 1, "ab");

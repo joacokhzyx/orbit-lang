@@ -103,6 +103,10 @@ typedef struct {
     const char* err;
 } JsonParse;
 ORBIT_UNUSED OrbitResult orbit_json_parse(OrbitArena* arena, const char* text);
+/* Length-delimited JSON string decoding (REPRESENTATION.md Phase A):
+   a decoded NUL is one byte of the value, not a parse refusal. */
+ORBIT_UNUSED bool orbit_json_decode_string_bytes(OrbitArena* arena, const char* text, OrbitBytes* out);
+ORBIT_UNUSED bool orbit_json_field_bytes(OrbitArena* arena, const char* json, const char* key, OrbitBytes* out);
 ORBIT_UNUSED orbit_int orbit_json_array_len(OrbitObject* o, const char* key);
 ORBIT_UNUSED orbit_int orbit_json_array_get_int(OrbitObject* o, const char* key, orbit_int idx);
 ORBIT_UNUSED orbit_float orbit_json_array_get_float(OrbitObject* o, const char* key, orbit_int idx);
