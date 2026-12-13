@@ -16,7 +16,8 @@ round numbers: between CI runs of this same code, absolute times moved
 22-92% because shared runners are different machines, and one kernel's
 run ratio moved 31% between runs. So the absolute band is a blowup
 detector at 2x (skipped for run times baselined under 50 ms, where
-spawn time is the whole reading), the build ratio band is 25%, and the
+spawn time is the whole reading), the build ratio band is 25% (skipped
+when the native build is under 100 ms, for the same reason), and the
 run ratio band is 40% with the same 50 ms floor. The two backends must
 also print identical stdout; a faster wrong answer fails first.
 
@@ -50,12 +51,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "scripts" / "baselines" / "perf.json"
-KERNELS = ["divmod_loop", "fib", "string_build", "module_chain", "mainlike_funcs"]
+KERNELS = ["divmod_loop", "fib", "string_build", "module_chain", "mainlike_funcs",
+           "float_loop", "string_eq", "module_flat", "large_function"]
 BACKENDS = ["c", "native"]
 TOLERANCE = 2.0
 RATIO_TOLERANCE_BUILD = 1.25
 RATIO_TOLERANCE_RUN = 1.40
 RUN_RATIO_FLOOR_S = 0.05
+BUILD_RATIO_FLOOR_S = 0.1
 RUN_TIMEOUT_S = 600
 
 
@@ -87,6 +90,12 @@ def compare(baseline_os, measured):
                 if field == "run_s" and min(got_row["c"][field],
                                             got_row["native"][field]) < RUN_RATIO_FLOOR_S:
                     continue
+                # A native build under 100ms is process-spawn noise: its
+                # ratio to the C build swings on ~15-30ms of jitter, while
+                # the 2x absolute band still catches a real blowup.
+                if field == "build_s" and min(got_row["native"][field],
+                                              base_row["native"][field]) < BUILD_RATIO_FLOOR_S:
+                    continue
                 base_ratio = base_row["native"][field] / base_row["c"][field]
                 got_ratio = got_row["native"][field] / got_row["c"][field]
                 if got_ratio > base_ratio * band:
@@ -103,7 +112,7 @@ def _clone(row):
 
 def self_test():
     checks = 0
-    total = 7
+    total = 8
     base = {k: {b: {"build_s": 1.0, "run_s": 1.0} for b in BACKENDS} for k in KERNELS}
     clean = {k: {b: {"build_s": 1.05, "run_s": 1.02} for b in BACKENDS} for k in KERNELS}
     assert compare(base, clean) == [], "a within-tolerance run must pass"
@@ -136,6 +145,12 @@ def self_test():
     report_only["fib"]["native"]["bytes"] = 10 ** 9
     report_only["fib"]["c"]["emit_s"] = 99.0
     assert compare(base, report_only) == [], "bytes/emit_s are report-first, no bands yet"
+    checks += 1
+    tiny_build_base = _clone(base)
+    tiny_build_base["fib"]["native"]["build_s"] = 0.03
+    tiny_build_got = _clone(tiny_build_base)
+    tiny_build_got["fib"]["native"]["build_s"] = 0.055
+    assert compare(tiny_build_base, tiny_build_got) == [], "sub-50ms native builds carry no ratio signal"
     checks += 1
     print("Finished perf-gate self-test: %d/%d" % (checks, total))
     return 0 if checks == total else 1

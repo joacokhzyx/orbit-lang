@@ -1,0 +1,3209 @@
+// Generated kernel for the perf gate: 800 flat functions, no calls
+// between them (main calls f0 only). The flat counterpart of
+// module_chain: same declarations, no call chain, so the pair
+// separates per-call resolution cost from plain module size.
+
+fn f0(x: int) -> int {
+    return x + 1
+}
+
+fn f1(x: int) -> int {
+    return x + 1
+}
+
+fn f2(x: int) -> int {
+    return x + 1
+}
+
+fn f3(x: int) -> int {
+    return x + 1
+}
+
+fn f4(x: int) -> int {
+    return x + 1
+}
+
+fn f5(x: int) -> int {
+    return x + 1
+}
+
+fn f6(x: int) -> int {
+    return x + 1
+}
+
+fn f7(x: int) -> int {
+    return x + 1
+}
+
+fn f8(x: int) -> int {
+    return x + 1
+}
+
+fn f9(x: int) -> int {
+    return x + 1
+}
+
+fn f10(x: int) -> int {
+    return x + 1
+}
+
+fn f11(x: int) -> int {
+    return x + 1
+}
+
+fn f12(x: int) -> int {
+    return x + 1
+}
+
+fn f13(x: int) -> int {
+    return x + 1
+}
+
+fn f14(x: int) -> int {
+    return x + 1
+}
+
+fn f15(x: int) -> int {
+    return x + 1
+}
+
+fn f16(x: int) -> int {
+    return x + 1
+}
+
+fn f17(x: int) -> int {
+    return x + 1
+}
+
+fn f18(x: int) -> int {
+    return x + 1
+}
+
+fn f19(x: int) -> int {
+    return x + 1
+}
+
+fn f20(x: int) -> int {
+    return x + 1
+}
+
+fn f21(x: int) -> int {
+    return x + 1
+}
+
+fn f22(x: int) -> int {
+    return x + 1
+}
+
+fn f23(x: int) -> int {
+    return x + 1
+}
+
+fn f24(x: int) -> int {
+    return x + 1
+}
+
+fn f25(x: int) -> int {
+    return x + 1
+}
+
+fn f26(x: int) -> int {
+    return x + 1
+}
+
+fn f27(x: int) -> int {
+    return x + 1
+}
+
+fn f28(x: int) -> int {
+    return x + 1
+}
+
+fn f29(x: int) -> int {
+    return x + 1
+}
+
+fn f30(x: int) -> int {
+    return x + 1
+}
+
+fn f31(x: int) -> int {
+    return x + 1
+}
+
+fn f32(x: int) -> int {
+    return x + 1
+}
+
+fn f33(x: int) -> int {
+    return x + 1
+}
+
+fn f34(x: int) -> int {
+    return x + 1
+}
+
+fn f35(x: int) -> int {
+    return x + 1
+}
+
+fn f36(x: int) -> int {
+    return x + 1
+}
+
+fn f37(x: int) -> int {
+    return x + 1
+}
+
+fn f38(x: int) -> int {
+    return x + 1
+}
+
+fn f39(x: int) -> int {
+    return x + 1
+}
+
+fn f40(x: int) -> int {
+    return x + 1
+}
+
+fn f41(x: int) -> int {
+    return x + 1
+}
+
+fn f42(x: int) -> int {
+    return x + 1
+}
+
+fn f43(x: int) -> int {
+    return x + 1
+}
+
+fn f44(x: int) -> int {
+    return x + 1
+}
+
+fn f45(x: int) -> int {
+    return x + 1
+}
+
+fn f46(x: int) -> int {
+    return x + 1
+}
+
+fn f47(x: int) -> int {
+    return x + 1
+}
+
+fn f48(x: int) -> int {
+    return x + 1
+}
+
+fn f49(x: int) -> int {
+    return x + 1
+}
+
+fn f50(x: int) -> int {
+    return x + 1
+}
+
+fn f51(x: int) -> int {
+    return x + 1
+}
+
+fn f52(x: int) -> int {
+    return x + 1
+}
+
+fn f53(x: int) -> int {
+    return x + 1
+}
+
+fn f54(x: int) -> int {
+    return x + 1
+}
+
+fn f55(x: int) -> int {
+    return x + 1
+}
+
+fn f56(x: int) -> int {
+    return x + 1
+}
+
+fn f57(x: int) -> int {
+    return x + 1
+}
+
+fn f58(x: int) -> int {
+    return x + 1
+}
+
+fn f59(x: int) -> int {
+    return x + 1
+}
+
+fn f60(x: int) -> int {
+    return x + 1
+}
+
+fn f61(x: int) -> int {
+    return x + 1
+}
+
+fn f62(x: int) -> int {
+    return x + 1
+}
+
+fn f63(x: int) -> int {
+    return x + 1
+}
+
+fn f64(x: int) -> int {
+    return x + 1
+}
+
+fn f65(x: int) -> int {
+    return x + 1
+}
+
+fn f66(x: int) -> int {
+    return x + 1
+}
+
+fn f67(x: int) -> int {
+    return x + 1
+}
+
+fn f68(x: int) -> int {
+    return x + 1
+}
+
+fn f69(x: int) -> int {
+    return x + 1
+}
+
+fn f70(x: int) -> int {
+    return x + 1
+}
+
+fn f71(x: int) -> int {
+    return x + 1
+}
+
+fn f72(x: int) -> int {
+    return x + 1
+}
+
+fn f73(x: int) -> int {
+    return x + 1
+}
+
+fn f74(x: int) -> int {
+    return x + 1
+}
+
+fn f75(x: int) -> int {
+    return x + 1
+}
+
+fn f76(x: int) -> int {
+    return x + 1
+}
+
+fn f77(x: int) -> int {
+    return x + 1
+}
+
+fn f78(x: int) -> int {
+    return x + 1
+}
+
+fn f79(x: int) -> int {
+    return x + 1
+}
+
+fn f80(x: int) -> int {
+    return x + 1
+}
+
+fn f81(x: int) -> int {
+    return x + 1
+}
+
+fn f82(x: int) -> int {
+    return x + 1
+}
+
+fn f83(x: int) -> int {
+    return x + 1
+}
+
+fn f84(x: int) -> int {
+    return x + 1
+}
+
+fn f85(x: int) -> int {
+    return x + 1
+}
+
+fn f86(x: int) -> int {
+    return x + 1
+}
+
+fn f87(x: int) -> int {
+    return x + 1
+}
+
+fn f88(x: int) -> int {
+    return x + 1
+}
+
+fn f89(x: int) -> int {
+    return x + 1
+}
+
+fn f90(x: int) -> int {
+    return x + 1
+}
+
+fn f91(x: int) -> int {
+    return x + 1
+}
+
+fn f92(x: int) -> int {
+    return x + 1
+}
+
+fn f93(x: int) -> int {
+    return x + 1
+}
+
+fn f94(x: int) -> int {
+    return x + 1
+}
+
+fn f95(x: int) -> int {
+    return x + 1
+}
+
+fn f96(x: int) -> int {
+    return x + 1
+}
+
+fn f97(x: int) -> int {
+    return x + 1
+}
+
+fn f98(x: int) -> int {
+    return x + 1
+}
+
+fn f99(x: int) -> int {
+    return x + 1
+}
+
+fn f100(x: int) -> int {
+    return x + 1
+}
+
+fn f101(x: int) -> int {
+    return x + 1
+}
+
+fn f102(x: int) -> int {
+    return x + 1
+}
+
+fn f103(x: int) -> int {
+    return x + 1
+}
+
+fn f104(x: int) -> int {
+    return x + 1
+}
+
+fn f105(x: int) -> int {
+    return x + 1
+}
+
+fn f106(x: int) -> int {
+    return x + 1
+}
+
+fn f107(x: int) -> int {
+    return x + 1
+}
+
+fn f108(x: int) -> int {
+    return x + 1
+}
+
+fn f109(x: int) -> int {
+    return x + 1
+}
+
+fn f110(x: int) -> int {
+    return x + 1
+}
+
+fn f111(x: int) -> int {
+    return x + 1
+}
+
+fn f112(x: int) -> int {
+    return x + 1
+}
+
+fn f113(x: int) -> int {
+    return x + 1
+}
+
+fn f114(x: int) -> int {
+    return x + 1
+}
+
+fn f115(x: int) -> int {
+    return x + 1
+}
+
+fn f116(x: int) -> int {
+    return x + 1
+}
+
+fn f117(x: int) -> int {
+    return x + 1
+}
+
+fn f118(x: int) -> int {
+    return x + 1
+}
+
+fn f119(x: int) -> int {
+    return x + 1
+}
+
+fn f120(x: int) -> int {
+    return x + 1
+}
+
+fn f121(x: int) -> int {
+    return x + 1
+}
+
+fn f122(x: int) -> int {
+    return x + 1
+}
+
+fn f123(x: int) -> int {
+    return x + 1
+}
+
+fn f124(x: int) -> int {
+    return x + 1
+}
+
+fn f125(x: int) -> int {
+    return x + 1
+}
+
+fn f126(x: int) -> int {
+    return x + 1
+}
+
+fn f127(x: int) -> int {
+    return x + 1
+}
+
+fn f128(x: int) -> int {
+    return x + 1
+}
+
+fn f129(x: int) -> int {
+    return x + 1
+}
+
+fn f130(x: int) -> int {
+    return x + 1
+}
+
+fn f131(x: int) -> int {
+    return x + 1
+}
+
+fn f132(x: int) -> int {
+    return x + 1
+}
+
+fn f133(x: int) -> int {
+    return x + 1
+}
+
+fn f134(x: int) -> int {
+    return x + 1
+}
+
+fn f135(x: int) -> int {
+    return x + 1
+}
+
+fn f136(x: int) -> int {
+    return x + 1
+}
+
+fn f137(x: int) -> int {
+    return x + 1
+}
+
+fn f138(x: int) -> int {
+    return x + 1
+}
+
+fn f139(x: int) -> int {
+    return x + 1
+}
+
+fn f140(x: int) -> int {
+    return x + 1
+}
+
+fn f141(x: int) -> int {
+    return x + 1
+}
+
+fn f142(x: int) -> int {
+    return x + 1
+}
+
+fn f143(x: int) -> int {
+    return x + 1
+}
+
+fn f144(x: int) -> int {
+    return x + 1
+}
+
+fn f145(x: int) -> int {
+    return x + 1
+}
+
+fn f146(x: int) -> int {
+    return x + 1
+}
+
+fn f147(x: int) -> int {
+    return x + 1
+}
+
+fn f148(x: int) -> int {
+    return x + 1
+}
+
+fn f149(x: int) -> int {
+    return x + 1
+}
+
+fn f150(x: int) -> int {
+    return x + 1
+}
+
+fn f151(x: int) -> int {
+    return x + 1
+}
+
+fn f152(x: int) -> int {
+    return x + 1
+}
+
+fn f153(x: int) -> int {
+    return x + 1
+}
+
+fn f154(x: int) -> int {
+    return x + 1
+}
+
+fn f155(x: int) -> int {
+    return x + 1
+}
+
+fn f156(x: int) -> int {
+    return x + 1
+}
+
+fn f157(x: int) -> int {
+    return x + 1
+}
+
+fn f158(x: int) -> int {
+    return x + 1
+}
+
+fn f159(x: int) -> int {
+    return x + 1
+}
+
+fn f160(x: int) -> int {
+    return x + 1
+}
+
+fn f161(x: int) -> int {
+    return x + 1
+}
+
+fn f162(x: int) -> int {
+    return x + 1
+}
+
+fn f163(x: int) -> int {
+    return x + 1
+}
+
+fn f164(x: int) -> int {
+    return x + 1
+}
+
+fn f165(x: int) -> int {
+    return x + 1
+}
+
+fn f166(x: int) -> int {
+    return x + 1
+}
+
+fn f167(x: int) -> int {
+    return x + 1
+}
+
+fn f168(x: int) -> int {
+    return x + 1
+}
+
+fn f169(x: int) -> int {
+    return x + 1
+}
+
+fn f170(x: int) -> int {
+    return x + 1
+}
+
+fn f171(x: int) -> int {
+    return x + 1
+}
+
+fn f172(x: int) -> int {
+    return x + 1
+}
+
+fn f173(x: int) -> int {
+    return x + 1
+}
+
+fn f174(x: int) -> int {
+    return x + 1
+}
+
+fn f175(x: int) -> int {
+    return x + 1
+}
+
+fn f176(x: int) -> int {
+    return x + 1
+}
+
+fn f177(x: int) -> int {
+    return x + 1
+}
+
+fn f178(x: int) -> int {
+    return x + 1
+}
+
+fn f179(x: int) -> int {
+    return x + 1
+}
+
+fn f180(x: int) -> int {
+    return x + 1
+}
+
+fn f181(x: int) -> int {
+    return x + 1
+}
+
+fn f182(x: int) -> int {
+    return x + 1
+}
+
+fn f183(x: int) -> int {
+    return x + 1
+}
+
+fn f184(x: int) -> int {
+    return x + 1
+}
+
+fn f185(x: int) -> int {
+    return x + 1
+}
+
+fn f186(x: int) -> int {
+    return x + 1
+}
+
+fn f187(x: int) -> int {
+    return x + 1
+}
+
+fn f188(x: int) -> int {
+    return x + 1
+}
+
+fn f189(x: int) -> int {
+    return x + 1
+}
+
+fn f190(x: int) -> int {
+    return x + 1
+}
+
+fn f191(x: int) -> int {
+    return x + 1
+}
+
+fn f192(x: int) -> int {
+    return x + 1
+}
+
+fn f193(x: int) -> int {
+    return x + 1
+}
+
+fn f194(x: int) -> int {
+    return x + 1
+}
+
+fn f195(x: int) -> int {
+    return x + 1
+}
+
+fn f196(x: int) -> int {
+    return x + 1
+}
+
+fn f197(x: int) -> int {
+    return x + 1
+}
+
+fn f198(x: int) -> int {
+    return x + 1
+}
+
+fn f199(x: int) -> int {
+    return x + 1
+}
+
+fn f200(x: int) -> int {
+    return x + 1
+}
+
+fn f201(x: int) -> int {
+    return x + 1
+}
+
+fn f202(x: int) -> int {
+    return x + 1
+}
+
+fn f203(x: int) -> int {
+    return x + 1
+}
+
+fn f204(x: int) -> int {
+    return x + 1
+}
+
+fn f205(x: int) -> int {
+    return x + 1
+}
+
+fn f206(x: int) -> int {
+    return x + 1
+}
+
+fn f207(x: int) -> int {
+    return x + 1
+}
+
+fn f208(x: int) -> int {
+    return x + 1
+}
+
+fn f209(x: int) -> int {
+    return x + 1
+}
+
+fn f210(x: int) -> int {
+    return x + 1
+}
+
+fn f211(x: int) -> int {
+    return x + 1
+}
+
+fn f212(x: int) -> int {
+    return x + 1
+}
+
+fn f213(x: int) -> int {
+    return x + 1
+}
+
+fn f214(x: int) -> int {
+    return x + 1
+}
+
+fn f215(x: int) -> int {
+    return x + 1
+}
+
+fn f216(x: int) -> int {
+    return x + 1
+}
+
+fn f217(x: int) -> int {
+    return x + 1
+}
+
+fn f218(x: int) -> int {
+    return x + 1
+}
+
+fn f219(x: int) -> int {
+    return x + 1
+}
+
+fn f220(x: int) -> int {
+    return x + 1
+}
+
+fn f221(x: int) -> int {
+    return x + 1
+}
+
+fn f222(x: int) -> int {
+    return x + 1
+}
+
+fn f223(x: int) -> int {
+    return x + 1
+}
+
+fn f224(x: int) -> int {
+    return x + 1
+}
+
+fn f225(x: int) -> int {
+    return x + 1
+}
+
+fn f226(x: int) -> int {
+    return x + 1
+}
+
+fn f227(x: int) -> int {
+    return x + 1
+}
+
+fn f228(x: int) -> int {
+    return x + 1
+}
+
+fn f229(x: int) -> int {
+    return x + 1
+}
+
+fn f230(x: int) -> int {
+    return x + 1
+}
+
+fn f231(x: int) -> int {
+    return x + 1
+}
+
+fn f232(x: int) -> int {
+    return x + 1
+}
+
+fn f233(x: int) -> int {
+    return x + 1
+}
+
+fn f234(x: int) -> int {
+    return x + 1
+}
+
+fn f235(x: int) -> int {
+    return x + 1
+}
+
+fn f236(x: int) -> int {
+    return x + 1
+}
+
+fn f237(x: int) -> int {
+    return x + 1
+}
+
+fn f238(x: int) -> int {
+    return x + 1
+}
+
+fn f239(x: int) -> int {
+    return x + 1
+}
+
+fn f240(x: int) -> int {
+    return x + 1
+}
+
+fn f241(x: int) -> int {
+    return x + 1
+}
+
+fn f242(x: int) -> int {
+    return x + 1
+}
+
+fn f243(x: int) -> int {
+    return x + 1
+}
+
+fn f244(x: int) -> int {
+    return x + 1
+}
+
+fn f245(x: int) -> int {
+    return x + 1
+}
+
+fn f246(x: int) -> int {
+    return x + 1
+}
+
+fn f247(x: int) -> int {
+    return x + 1
+}
+
+fn f248(x: int) -> int {
+    return x + 1
+}
+
+fn f249(x: int) -> int {
+    return x + 1
+}
+
+fn f250(x: int) -> int {
+    return x + 1
+}
+
+fn f251(x: int) -> int {
+    return x + 1
+}
+
+fn f252(x: int) -> int {
+    return x + 1
+}
+
+fn f253(x: int) -> int {
+    return x + 1
+}
+
+fn f254(x: int) -> int {
+    return x + 1
+}
+
+fn f255(x: int) -> int {
+    return x + 1
+}
+
+fn f256(x: int) -> int {
+    return x + 1
+}
+
+fn f257(x: int) -> int {
+    return x + 1
+}
+
+fn f258(x: int) -> int {
+    return x + 1
+}
+
+fn f259(x: int) -> int {
+    return x + 1
+}
+
+fn f260(x: int) -> int {
+    return x + 1
+}
+
+fn f261(x: int) -> int {
+    return x + 1
+}
+
+fn f262(x: int) -> int {
+    return x + 1
+}
+
+fn f263(x: int) -> int {
+    return x + 1
+}
+
+fn f264(x: int) -> int {
+    return x + 1
+}
+
+fn f265(x: int) -> int {
+    return x + 1
+}
+
+fn f266(x: int) -> int {
+    return x + 1
+}
+
+fn f267(x: int) -> int {
+    return x + 1
+}
+
+fn f268(x: int) -> int {
+    return x + 1
+}
+
+fn f269(x: int) -> int {
+    return x + 1
+}
+
+fn f270(x: int) -> int {
+    return x + 1
+}
+
+fn f271(x: int) -> int {
+    return x + 1
+}
+
+fn f272(x: int) -> int {
+    return x + 1
+}
+
+fn f273(x: int) -> int {
+    return x + 1
+}
+
+fn f274(x: int) -> int {
+    return x + 1
+}
+
+fn f275(x: int) -> int {
+    return x + 1
+}
+
+fn f276(x: int) -> int {
+    return x + 1
+}
+
+fn f277(x: int) -> int {
+    return x + 1
+}
+
+fn f278(x: int) -> int {
+    return x + 1
+}
+
+fn f279(x: int) -> int {
+    return x + 1
+}
+
+fn f280(x: int) -> int {
+    return x + 1
+}
+
+fn f281(x: int) -> int {
+    return x + 1
+}
+
+fn f282(x: int) -> int {
+    return x + 1
+}
+
+fn f283(x: int) -> int {
+    return x + 1
+}
+
+fn f284(x: int) -> int {
+    return x + 1
+}
+
+fn f285(x: int) -> int {
+    return x + 1
+}
+
+fn f286(x: int) -> int {
+    return x + 1
+}
+
+fn f287(x: int) -> int {
+    return x + 1
+}
+
+fn f288(x: int) -> int {
+    return x + 1
+}
+
+fn f289(x: int) -> int {
+    return x + 1
+}
+
+fn f290(x: int) -> int {
+    return x + 1
+}
+
+fn f291(x: int) -> int {
+    return x + 1
+}
+
+fn f292(x: int) -> int {
+    return x + 1
+}
+
+fn f293(x: int) -> int {
+    return x + 1
+}
+
+fn f294(x: int) -> int {
+    return x + 1
+}
+
+fn f295(x: int) -> int {
+    return x + 1
+}
+
+fn f296(x: int) -> int {
+    return x + 1
+}
+
+fn f297(x: int) -> int {
+    return x + 1
+}
+
+fn f298(x: int) -> int {
+    return x + 1
+}
+
+fn f299(x: int) -> int {
+    return x + 1
+}
+
+fn f300(x: int) -> int {
+    return x + 1
+}
+
+fn f301(x: int) -> int {
+    return x + 1
+}
+
+fn f302(x: int) -> int {
+    return x + 1
+}
+
+fn f303(x: int) -> int {
+    return x + 1
+}
+
+fn f304(x: int) -> int {
+    return x + 1
+}
+
+fn f305(x: int) -> int {
+    return x + 1
+}
+
+fn f306(x: int) -> int {
+    return x + 1
+}
+
+fn f307(x: int) -> int {
+    return x + 1
+}
+
+fn f308(x: int) -> int {
+    return x + 1
+}
+
+fn f309(x: int) -> int {
+    return x + 1
+}
+
+fn f310(x: int) -> int {
+    return x + 1
+}
+
+fn f311(x: int) -> int {
+    return x + 1
+}
+
+fn f312(x: int) -> int {
+    return x + 1
+}
+
+fn f313(x: int) -> int {
+    return x + 1
+}
+
+fn f314(x: int) -> int {
+    return x + 1
+}
+
+fn f315(x: int) -> int {
+    return x + 1
+}
+
+fn f316(x: int) -> int {
+    return x + 1
+}
+
+fn f317(x: int) -> int {
+    return x + 1
+}
+
+fn f318(x: int) -> int {
+    return x + 1
+}
+
+fn f319(x: int) -> int {
+    return x + 1
+}
+
+fn f320(x: int) -> int {
+    return x + 1
+}
+
+fn f321(x: int) -> int {
+    return x + 1
+}
+
+fn f322(x: int) -> int {
+    return x + 1
+}
+
+fn f323(x: int) -> int {
+    return x + 1
+}
+
+fn f324(x: int) -> int {
+    return x + 1
+}
+
+fn f325(x: int) -> int {
+    return x + 1
+}
+
+fn f326(x: int) -> int {
+    return x + 1
+}
+
+fn f327(x: int) -> int {
+    return x + 1
+}
+
+fn f328(x: int) -> int {
+    return x + 1
+}
+
+fn f329(x: int) -> int {
+    return x + 1
+}
+
+fn f330(x: int) -> int {
+    return x + 1
+}
+
+fn f331(x: int) -> int {
+    return x + 1
+}
+
+fn f332(x: int) -> int {
+    return x + 1
+}
+
+fn f333(x: int) -> int {
+    return x + 1
+}
+
+fn f334(x: int) -> int {
+    return x + 1
+}
+
+fn f335(x: int) -> int {
+    return x + 1
+}
+
+fn f336(x: int) -> int {
+    return x + 1
+}
+
+fn f337(x: int) -> int {
+    return x + 1
+}
+
+fn f338(x: int) -> int {
+    return x + 1
+}
+
+fn f339(x: int) -> int {
+    return x + 1
+}
+
+fn f340(x: int) -> int {
+    return x + 1
+}
+
+fn f341(x: int) -> int {
+    return x + 1
+}
+
+fn f342(x: int) -> int {
+    return x + 1
+}
+
+fn f343(x: int) -> int {
+    return x + 1
+}
+
+fn f344(x: int) -> int {
+    return x + 1
+}
+
+fn f345(x: int) -> int {
+    return x + 1
+}
+
+fn f346(x: int) -> int {
+    return x + 1
+}
+
+fn f347(x: int) -> int {
+    return x + 1
+}
+
+fn f348(x: int) -> int {
+    return x + 1
+}
+
+fn f349(x: int) -> int {
+    return x + 1
+}
+
+fn f350(x: int) -> int {
+    return x + 1
+}
+
+fn f351(x: int) -> int {
+    return x + 1
+}
+
+fn f352(x: int) -> int {
+    return x + 1
+}
+
+fn f353(x: int) -> int {
+    return x + 1
+}
+
+fn f354(x: int) -> int {
+    return x + 1
+}
+
+fn f355(x: int) -> int {
+    return x + 1
+}
+
+fn f356(x: int) -> int {
+    return x + 1
+}
+
+fn f357(x: int) -> int {
+    return x + 1
+}
+
+fn f358(x: int) -> int {
+    return x + 1
+}
+
+fn f359(x: int) -> int {
+    return x + 1
+}
+
+fn f360(x: int) -> int {
+    return x + 1
+}
+
+fn f361(x: int) -> int {
+    return x + 1
+}
+
+fn f362(x: int) -> int {
+    return x + 1
+}
+
+fn f363(x: int) -> int {
+    return x + 1
+}
+
+fn f364(x: int) -> int {
+    return x + 1
+}
+
+fn f365(x: int) -> int {
+    return x + 1
+}
+
+fn f366(x: int) -> int {
+    return x + 1
+}
+
+fn f367(x: int) -> int {
+    return x + 1
+}
+
+fn f368(x: int) -> int {
+    return x + 1
+}
+
+fn f369(x: int) -> int {
+    return x + 1
+}
+
+fn f370(x: int) -> int {
+    return x + 1
+}
+
+fn f371(x: int) -> int {
+    return x + 1
+}
+
+fn f372(x: int) -> int {
+    return x + 1
+}
+
+fn f373(x: int) -> int {
+    return x + 1
+}
+
+fn f374(x: int) -> int {
+    return x + 1
+}
+
+fn f375(x: int) -> int {
+    return x + 1
+}
+
+fn f376(x: int) -> int {
+    return x + 1
+}
+
+fn f377(x: int) -> int {
+    return x + 1
+}
+
+fn f378(x: int) -> int {
+    return x + 1
+}
+
+fn f379(x: int) -> int {
+    return x + 1
+}
+
+fn f380(x: int) -> int {
+    return x + 1
+}
+
+fn f381(x: int) -> int {
+    return x + 1
+}
+
+fn f382(x: int) -> int {
+    return x + 1
+}
+
+fn f383(x: int) -> int {
+    return x + 1
+}
+
+fn f384(x: int) -> int {
+    return x + 1
+}
+
+fn f385(x: int) -> int {
+    return x + 1
+}
+
+fn f386(x: int) -> int {
+    return x + 1
+}
+
+fn f387(x: int) -> int {
+    return x + 1
+}
+
+fn f388(x: int) -> int {
+    return x + 1
+}
+
+fn f389(x: int) -> int {
+    return x + 1
+}
+
+fn f390(x: int) -> int {
+    return x + 1
+}
+
+fn f391(x: int) -> int {
+    return x + 1
+}
+
+fn f392(x: int) -> int {
+    return x + 1
+}
+
+fn f393(x: int) -> int {
+    return x + 1
+}
+
+fn f394(x: int) -> int {
+    return x + 1
+}
+
+fn f395(x: int) -> int {
+    return x + 1
+}
+
+fn f396(x: int) -> int {
+    return x + 1
+}
+
+fn f397(x: int) -> int {
+    return x + 1
+}
+
+fn f398(x: int) -> int {
+    return x + 1
+}
+
+fn f399(x: int) -> int {
+    return x + 1
+}
+
+fn f400(x: int) -> int {
+    return x + 1
+}
+
+fn f401(x: int) -> int {
+    return x + 1
+}
+
+fn f402(x: int) -> int {
+    return x + 1
+}
+
+fn f403(x: int) -> int {
+    return x + 1
+}
+
+fn f404(x: int) -> int {
+    return x + 1
+}
+
+fn f405(x: int) -> int {
+    return x + 1
+}
+
+fn f406(x: int) -> int {
+    return x + 1
+}
+
+fn f407(x: int) -> int {
+    return x + 1
+}
+
+fn f408(x: int) -> int {
+    return x + 1
+}
+
+fn f409(x: int) -> int {
+    return x + 1
+}
+
+fn f410(x: int) -> int {
+    return x + 1
+}
+
+fn f411(x: int) -> int {
+    return x + 1
+}
+
+fn f412(x: int) -> int {
+    return x + 1
+}
+
+fn f413(x: int) -> int {
+    return x + 1
+}
+
+fn f414(x: int) -> int {
+    return x + 1
+}
+
+fn f415(x: int) -> int {
+    return x + 1
+}
+
+fn f416(x: int) -> int {
+    return x + 1
+}
+
+fn f417(x: int) -> int {
+    return x + 1
+}
+
+fn f418(x: int) -> int {
+    return x + 1
+}
+
+fn f419(x: int) -> int {
+    return x + 1
+}
+
+fn f420(x: int) -> int {
+    return x + 1
+}
+
+fn f421(x: int) -> int {
+    return x + 1
+}
+
+fn f422(x: int) -> int {
+    return x + 1
+}
+
+fn f423(x: int) -> int {
+    return x + 1
+}
+
+fn f424(x: int) -> int {
+    return x + 1
+}
+
+fn f425(x: int) -> int {
+    return x + 1
+}
+
+fn f426(x: int) -> int {
+    return x + 1
+}
+
+fn f427(x: int) -> int {
+    return x + 1
+}
+
+fn f428(x: int) -> int {
+    return x + 1
+}
+
+fn f429(x: int) -> int {
+    return x + 1
+}
+
+fn f430(x: int) -> int {
+    return x + 1
+}
+
+fn f431(x: int) -> int {
+    return x + 1
+}
+
+fn f432(x: int) -> int {
+    return x + 1
+}
+
+fn f433(x: int) -> int {
+    return x + 1
+}
+
+fn f434(x: int) -> int {
+    return x + 1
+}
+
+fn f435(x: int) -> int {
+    return x + 1
+}
+
+fn f436(x: int) -> int {
+    return x + 1
+}
+
+fn f437(x: int) -> int {
+    return x + 1
+}
+
+fn f438(x: int) -> int {
+    return x + 1
+}
+
+fn f439(x: int) -> int {
+    return x + 1
+}
+
+fn f440(x: int) -> int {
+    return x + 1
+}
+
+fn f441(x: int) -> int {
+    return x + 1
+}
+
+fn f442(x: int) -> int {
+    return x + 1
+}
+
+fn f443(x: int) -> int {
+    return x + 1
+}
+
+fn f444(x: int) -> int {
+    return x + 1
+}
+
+fn f445(x: int) -> int {
+    return x + 1
+}
+
+fn f446(x: int) -> int {
+    return x + 1
+}
+
+fn f447(x: int) -> int {
+    return x + 1
+}
+
+fn f448(x: int) -> int {
+    return x + 1
+}
+
+fn f449(x: int) -> int {
+    return x + 1
+}
+
+fn f450(x: int) -> int {
+    return x + 1
+}
+
+fn f451(x: int) -> int {
+    return x + 1
+}
+
+fn f452(x: int) -> int {
+    return x + 1
+}
+
+fn f453(x: int) -> int {
+    return x + 1
+}
+
+fn f454(x: int) -> int {
+    return x + 1
+}
+
+fn f455(x: int) -> int {
+    return x + 1
+}
+
+fn f456(x: int) -> int {
+    return x + 1
+}
+
+fn f457(x: int) -> int {
+    return x + 1
+}
+
+fn f458(x: int) -> int {
+    return x + 1
+}
+
+fn f459(x: int) -> int {
+    return x + 1
+}
+
+fn f460(x: int) -> int {
+    return x + 1
+}
+
+fn f461(x: int) -> int {
+    return x + 1
+}
+
+fn f462(x: int) -> int {
+    return x + 1
+}
+
+fn f463(x: int) -> int {
+    return x + 1
+}
+
+fn f464(x: int) -> int {
+    return x + 1
+}
+
+fn f465(x: int) -> int {
+    return x + 1
+}
+
+fn f466(x: int) -> int {
+    return x + 1
+}
+
+fn f467(x: int) -> int {
+    return x + 1
+}
+
+fn f468(x: int) -> int {
+    return x + 1
+}
+
+fn f469(x: int) -> int {
+    return x + 1
+}
+
+fn f470(x: int) -> int {
+    return x + 1
+}
+
+fn f471(x: int) -> int {
+    return x + 1
+}
+
+fn f472(x: int) -> int {
+    return x + 1
+}
+
+fn f473(x: int) -> int {
+    return x + 1
+}
+
+fn f474(x: int) -> int {
+    return x + 1
+}
+
+fn f475(x: int) -> int {
+    return x + 1
+}
+
+fn f476(x: int) -> int {
+    return x + 1
+}
+
+fn f477(x: int) -> int {
+    return x + 1
+}
+
+fn f478(x: int) -> int {
+    return x + 1
+}
+
+fn f479(x: int) -> int {
+    return x + 1
+}
+
+fn f480(x: int) -> int {
+    return x + 1
+}
+
+fn f481(x: int) -> int {
+    return x + 1
+}
+
+fn f482(x: int) -> int {
+    return x + 1
+}
+
+fn f483(x: int) -> int {
+    return x + 1
+}
+
+fn f484(x: int) -> int {
+    return x + 1
+}
+
+fn f485(x: int) -> int {
+    return x + 1
+}
+
+fn f486(x: int) -> int {
+    return x + 1
+}
+
+fn f487(x: int) -> int {
+    return x + 1
+}
+
+fn f488(x: int) -> int {
+    return x + 1
+}
+
+fn f489(x: int) -> int {
+    return x + 1
+}
+
+fn f490(x: int) -> int {
+    return x + 1
+}
+
+fn f491(x: int) -> int {
+    return x + 1
+}
+
+fn f492(x: int) -> int {
+    return x + 1
+}
+
+fn f493(x: int) -> int {
+    return x + 1
+}
+
+fn f494(x: int) -> int {
+    return x + 1
+}
+
+fn f495(x: int) -> int {
+    return x + 1
+}
+
+fn f496(x: int) -> int {
+    return x + 1
+}
+
+fn f497(x: int) -> int {
+    return x + 1
+}
+
+fn f498(x: int) -> int {
+    return x + 1
+}
+
+fn f499(x: int) -> int {
+    return x + 1
+}
+
+fn f500(x: int) -> int {
+    return x + 1
+}
+
+fn f501(x: int) -> int {
+    return x + 1
+}
+
+fn f502(x: int) -> int {
+    return x + 1
+}
+
+fn f503(x: int) -> int {
+    return x + 1
+}
+
+fn f504(x: int) -> int {
+    return x + 1
+}
+
+fn f505(x: int) -> int {
+    return x + 1
+}
+
+fn f506(x: int) -> int {
+    return x + 1
+}
+
+fn f507(x: int) -> int {
+    return x + 1
+}
+
+fn f508(x: int) -> int {
+    return x + 1
+}
+
+fn f509(x: int) -> int {
+    return x + 1
+}
+
+fn f510(x: int) -> int {
+    return x + 1
+}
+
+fn f511(x: int) -> int {
+    return x + 1
+}
+
+fn f512(x: int) -> int {
+    return x + 1
+}
+
+fn f513(x: int) -> int {
+    return x + 1
+}
+
+fn f514(x: int) -> int {
+    return x + 1
+}
+
+fn f515(x: int) -> int {
+    return x + 1
+}
+
+fn f516(x: int) -> int {
+    return x + 1
+}
+
+fn f517(x: int) -> int {
+    return x + 1
+}
+
+fn f518(x: int) -> int {
+    return x + 1
+}
+
+fn f519(x: int) -> int {
+    return x + 1
+}
+
+fn f520(x: int) -> int {
+    return x + 1
+}
+
+fn f521(x: int) -> int {
+    return x + 1
+}
+
+fn f522(x: int) -> int {
+    return x + 1
+}
+
+fn f523(x: int) -> int {
+    return x + 1
+}
+
+fn f524(x: int) -> int {
+    return x + 1
+}
+
+fn f525(x: int) -> int {
+    return x + 1
+}
+
+fn f526(x: int) -> int {
+    return x + 1
+}
+
+fn f527(x: int) -> int {
+    return x + 1
+}
+
+fn f528(x: int) -> int {
+    return x + 1
+}
+
+fn f529(x: int) -> int {
+    return x + 1
+}
+
+fn f530(x: int) -> int {
+    return x + 1
+}
+
+fn f531(x: int) -> int {
+    return x + 1
+}
+
+fn f532(x: int) -> int {
+    return x + 1
+}
+
+fn f533(x: int) -> int {
+    return x + 1
+}
+
+fn f534(x: int) -> int {
+    return x + 1
+}
+
+fn f535(x: int) -> int {
+    return x + 1
+}
+
+fn f536(x: int) -> int {
+    return x + 1
+}
+
+fn f537(x: int) -> int {
+    return x + 1
+}
+
+fn f538(x: int) -> int {
+    return x + 1
+}
+
+fn f539(x: int) -> int {
+    return x + 1
+}
+
+fn f540(x: int) -> int {
+    return x + 1
+}
+
+fn f541(x: int) -> int {
+    return x + 1
+}
+
+fn f542(x: int) -> int {
+    return x + 1
+}
+
+fn f543(x: int) -> int {
+    return x + 1
+}
+
+fn f544(x: int) -> int {
+    return x + 1
+}
+
+fn f545(x: int) -> int {
+    return x + 1
+}
+
+fn f546(x: int) -> int {
+    return x + 1
+}
+
+fn f547(x: int) -> int {
+    return x + 1
+}
+
+fn f548(x: int) -> int {
+    return x + 1
+}
+
+fn f549(x: int) -> int {
+    return x + 1
+}
+
+fn f550(x: int) -> int {
+    return x + 1
+}
+
+fn f551(x: int) -> int {
+    return x + 1
+}
+
+fn f552(x: int) -> int {
+    return x + 1
+}
+
+fn f553(x: int) -> int {
+    return x + 1
+}
+
+fn f554(x: int) -> int {
+    return x + 1
+}
+
+fn f555(x: int) -> int {
+    return x + 1
+}
+
+fn f556(x: int) -> int {
+    return x + 1
+}
+
+fn f557(x: int) -> int {
+    return x + 1
+}
+
+fn f558(x: int) -> int {
+    return x + 1
+}
+
+fn f559(x: int) -> int {
+    return x + 1
+}
+
+fn f560(x: int) -> int {
+    return x + 1
+}
+
+fn f561(x: int) -> int {
+    return x + 1
+}
+
+fn f562(x: int) -> int {
+    return x + 1
+}
+
+fn f563(x: int) -> int {
+    return x + 1
+}
+
+fn f564(x: int) -> int {
+    return x + 1
+}
+
+fn f565(x: int) -> int {
+    return x + 1
+}
+
+fn f566(x: int) -> int {
+    return x + 1
+}
+
+fn f567(x: int) -> int {
+    return x + 1
+}
+
+fn f568(x: int) -> int {
+    return x + 1
+}
+
+fn f569(x: int) -> int {
+    return x + 1
+}
+
+fn f570(x: int) -> int {
+    return x + 1
+}
+
+fn f571(x: int) -> int {
+    return x + 1
+}
+
+fn f572(x: int) -> int {
+    return x + 1
+}
+
+fn f573(x: int) -> int {
+    return x + 1
+}
+
+fn f574(x: int) -> int {
+    return x + 1
+}
+
+fn f575(x: int) -> int {
+    return x + 1
+}
+
+fn f576(x: int) -> int {
+    return x + 1
+}
+
+fn f577(x: int) -> int {
+    return x + 1
+}
+
+fn f578(x: int) -> int {
+    return x + 1
+}
+
+fn f579(x: int) -> int {
+    return x + 1
+}
+
+fn f580(x: int) -> int {
+    return x + 1
+}
+
+fn f581(x: int) -> int {
+    return x + 1
+}
+
+fn f582(x: int) -> int {
+    return x + 1
+}
+
+fn f583(x: int) -> int {
+    return x + 1
+}
+
+fn f584(x: int) -> int {
+    return x + 1
+}
+
+fn f585(x: int) -> int {
+    return x + 1
+}
+
+fn f586(x: int) -> int {
+    return x + 1
+}
+
+fn f587(x: int) -> int {
+    return x + 1
+}
+
+fn f588(x: int) -> int {
+    return x + 1
+}
+
+fn f589(x: int) -> int {
+    return x + 1
+}
+
+fn f590(x: int) -> int {
+    return x + 1
+}
+
+fn f591(x: int) -> int {
+    return x + 1
+}
+
+fn f592(x: int) -> int {
+    return x + 1
+}
+
+fn f593(x: int) -> int {
+    return x + 1
+}
+
+fn f594(x: int) -> int {
+    return x + 1
+}
+
+fn f595(x: int) -> int {
+    return x + 1
+}
+
+fn f596(x: int) -> int {
+    return x + 1
+}
+
+fn f597(x: int) -> int {
+    return x + 1
+}
+
+fn f598(x: int) -> int {
+    return x + 1
+}
+
+fn f599(x: int) -> int {
+    return x + 1
+}
+
+fn f600(x: int) -> int {
+    return x + 1
+}
+
+fn f601(x: int) -> int {
+    return x + 1
+}
+
+fn f602(x: int) -> int {
+    return x + 1
+}
+
+fn f603(x: int) -> int {
+    return x + 1
+}
+
+fn f604(x: int) -> int {
+    return x + 1
+}
+
+fn f605(x: int) -> int {
+    return x + 1
+}
+
+fn f606(x: int) -> int {
+    return x + 1
+}
+
+fn f607(x: int) -> int {
+    return x + 1
+}
+
+fn f608(x: int) -> int {
+    return x + 1
+}
+
+fn f609(x: int) -> int {
+    return x + 1
+}
+
+fn f610(x: int) -> int {
+    return x + 1
+}
+
+fn f611(x: int) -> int {
+    return x + 1
+}
+
+fn f612(x: int) -> int {
+    return x + 1
+}
+
+fn f613(x: int) -> int {
+    return x + 1
+}
+
+fn f614(x: int) -> int {
+    return x + 1
+}
+
+fn f615(x: int) -> int {
+    return x + 1
+}
+
+fn f616(x: int) -> int {
+    return x + 1
+}
+
+fn f617(x: int) -> int {
+    return x + 1
+}
+
+fn f618(x: int) -> int {
+    return x + 1
+}
+
+fn f619(x: int) -> int {
+    return x + 1
+}
+
+fn f620(x: int) -> int {
+    return x + 1
+}
+
+fn f621(x: int) -> int {
+    return x + 1
+}
+
+fn f622(x: int) -> int {
+    return x + 1
+}
+
+fn f623(x: int) -> int {
+    return x + 1
+}
+
+fn f624(x: int) -> int {
+    return x + 1
+}
+
+fn f625(x: int) -> int {
+    return x + 1
+}
+
+fn f626(x: int) -> int {
+    return x + 1
+}
+
+fn f627(x: int) -> int {
+    return x + 1
+}
+
+fn f628(x: int) -> int {
+    return x + 1
+}
+
+fn f629(x: int) -> int {
+    return x + 1
+}
+
+fn f630(x: int) -> int {
+    return x + 1
+}
+
+fn f631(x: int) -> int {
+    return x + 1
+}
+
+fn f632(x: int) -> int {
+    return x + 1
+}
+
+fn f633(x: int) -> int {
+    return x + 1
+}
+
+fn f634(x: int) -> int {
+    return x + 1
+}
+
+fn f635(x: int) -> int {
+    return x + 1
+}
+
+fn f636(x: int) -> int {
+    return x + 1
+}
+
+fn f637(x: int) -> int {
+    return x + 1
+}
+
+fn f638(x: int) -> int {
+    return x + 1
+}
+
+fn f639(x: int) -> int {
+    return x + 1
+}
+
+fn f640(x: int) -> int {
+    return x + 1
+}
+
+fn f641(x: int) -> int {
+    return x + 1
+}
+
+fn f642(x: int) -> int {
+    return x + 1
+}
+
+fn f643(x: int) -> int {
+    return x + 1
+}
+
+fn f644(x: int) -> int {
+    return x + 1
+}
+
+fn f645(x: int) -> int {
+    return x + 1
+}
+
+fn f646(x: int) -> int {
+    return x + 1
+}
+
+fn f647(x: int) -> int {
+    return x + 1
+}
+
+fn f648(x: int) -> int {
+    return x + 1
+}
+
+fn f649(x: int) -> int {
+    return x + 1
+}
+
+fn f650(x: int) -> int {
+    return x + 1
+}
+
+fn f651(x: int) -> int {
+    return x + 1
+}
+
+fn f652(x: int) -> int {
+    return x + 1
+}
+
+fn f653(x: int) -> int {
+    return x + 1
+}
+
+fn f654(x: int) -> int {
+    return x + 1
+}
+
+fn f655(x: int) -> int {
+    return x + 1
+}
+
+fn f656(x: int) -> int {
+    return x + 1
+}
+
+fn f657(x: int) -> int {
+    return x + 1
+}
+
+fn f658(x: int) -> int {
+    return x + 1
+}
+
+fn f659(x: int) -> int {
+    return x + 1
+}
+
+fn f660(x: int) -> int {
+    return x + 1
+}
+
+fn f661(x: int) -> int {
+    return x + 1
+}
+
+fn f662(x: int) -> int {
+    return x + 1
+}
+
+fn f663(x: int) -> int {
+    return x + 1
+}
+
+fn f664(x: int) -> int {
+    return x + 1
+}
+
+fn f665(x: int) -> int {
+    return x + 1
+}
+
+fn f666(x: int) -> int {
+    return x + 1
+}
+
+fn f667(x: int) -> int {
+    return x + 1
+}
+
+fn f668(x: int) -> int {
+    return x + 1
+}
+
+fn f669(x: int) -> int {
+    return x + 1
+}
+
+fn f670(x: int) -> int {
+    return x + 1
+}
+
+fn f671(x: int) -> int {
+    return x + 1
+}
+
+fn f672(x: int) -> int {
+    return x + 1
+}
+
+fn f673(x: int) -> int {
+    return x + 1
+}
+
+fn f674(x: int) -> int {
+    return x + 1
+}
+
+fn f675(x: int) -> int {
+    return x + 1
+}
+
+fn f676(x: int) -> int {
+    return x + 1
+}
+
+fn f677(x: int) -> int {
+    return x + 1
+}
+
+fn f678(x: int) -> int {
+    return x + 1
+}
+
+fn f679(x: int) -> int {
+    return x + 1
+}
+
+fn f680(x: int) -> int {
+    return x + 1
+}
+
+fn f681(x: int) -> int {
+    return x + 1
+}
+
+fn f682(x: int) -> int {
+    return x + 1
+}
+
+fn f683(x: int) -> int {
+    return x + 1
+}
+
+fn f684(x: int) -> int {
+    return x + 1
+}
+
+fn f685(x: int) -> int {
+    return x + 1
+}
+
+fn f686(x: int) -> int {
+    return x + 1
+}
+
+fn f687(x: int) -> int {
+    return x + 1
+}
+
+fn f688(x: int) -> int {
+    return x + 1
+}
+
+fn f689(x: int) -> int {
+    return x + 1
+}
+
+fn f690(x: int) -> int {
+    return x + 1
+}
+
+fn f691(x: int) -> int {
+    return x + 1
+}
+
+fn f692(x: int) -> int {
+    return x + 1
+}
+
+fn f693(x: int) -> int {
+    return x + 1
+}
+
+fn f694(x: int) -> int {
+    return x + 1
+}
+
+fn f695(x: int) -> int {
+    return x + 1
+}
+
+fn f696(x: int) -> int {
+    return x + 1
+}
+
+fn f697(x: int) -> int {
+    return x + 1
+}
+
+fn f698(x: int) -> int {
+    return x + 1
+}
+
+fn f699(x: int) -> int {
+    return x + 1
+}
+
+fn f700(x: int) -> int {
+    return x + 1
+}
+
+fn f701(x: int) -> int {
+    return x + 1
+}
+
+fn f702(x: int) -> int {
+    return x + 1
+}
+
+fn f703(x: int) -> int {
+    return x + 1
+}
+
+fn f704(x: int) -> int {
+    return x + 1
+}
+
+fn f705(x: int) -> int {
+    return x + 1
+}
+
+fn f706(x: int) -> int {
+    return x + 1
+}
+
+fn f707(x: int) -> int {
+    return x + 1
+}
+
+fn f708(x: int) -> int {
+    return x + 1
+}
+
+fn f709(x: int) -> int {
+    return x + 1
+}
+
+fn f710(x: int) -> int {
+    return x + 1
+}
+
+fn f711(x: int) -> int {
+    return x + 1
+}
+
+fn f712(x: int) -> int {
+    return x + 1
+}
+
+fn f713(x: int) -> int {
+    return x + 1
+}
+
+fn f714(x: int) -> int {
+    return x + 1
+}
+
+fn f715(x: int) -> int {
+    return x + 1
+}
+
+fn f716(x: int) -> int {
+    return x + 1
+}
+
+fn f717(x: int) -> int {
+    return x + 1
+}
+
+fn f718(x: int) -> int {
+    return x + 1
+}
+
+fn f719(x: int) -> int {
+    return x + 1
+}
+
+fn f720(x: int) -> int {
+    return x + 1
+}
+
+fn f721(x: int) -> int {
+    return x + 1
+}
+
+fn f722(x: int) -> int {
+    return x + 1
+}
+
+fn f723(x: int) -> int {
+    return x + 1
+}
+
+fn f724(x: int) -> int {
+    return x + 1
+}
+
+fn f725(x: int) -> int {
+    return x + 1
+}
+
+fn f726(x: int) -> int {
+    return x + 1
+}
+
+fn f727(x: int) -> int {
+    return x + 1
+}
+
+fn f728(x: int) -> int {
+    return x + 1
+}
+
+fn f729(x: int) -> int {
+    return x + 1
+}
+
+fn f730(x: int) -> int {
+    return x + 1
+}
+
+fn f731(x: int) -> int {
+    return x + 1
+}
+
+fn f732(x: int) -> int {
+    return x + 1
+}
+
+fn f733(x: int) -> int {
+    return x + 1
+}
+
+fn f734(x: int) -> int {
+    return x + 1
+}
+
+fn f735(x: int) -> int {
+    return x + 1
+}
+
+fn f736(x: int) -> int {
+    return x + 1
+}
+
+fn f737(x: int) -> int {
+    return x + 1
+}
+
+fn f738(x: int) -> int {
+    return x + 1
+}
+
+fn f739(x: int) -> int {
+    return x + 1
+}
+
+fn f740(x: int) -> int {
+    return x + 1
+}
+
+fn f741(x: int) -> int {
+    return x + 1
+}
+
+fn f742(x: int) -> int {
+    return x + 1
+}
+
+fn f743(x: int) -> int {
+    return x + 1
+}
+
+fn f744(x: int) -> int {
+    return x + 1
+}
+
+fn f745(x: int) -> int {
+    return x + 1
+}
+
+fn f746(x: int) -> int {
+    return x + 1
+}
+
+fn f747(x: int) -> int {
+    return x + 1
+}
+
+fn f748(x: int) -> int {
+    return x + 1
+}
+
+fn f749(x: int) -> int {
+    return x + 1
+}
+
+fn f750(x: int) -> int {
+    return x + 1
+}
+
+fn f751(x: int) -> int {
+    return x + 1
+}
+
+fn f752(x: int) -> int {
+    return x + 1
+}
+
+fn f753(x: int) -> int {
+    return x + 1
+}
+
+fn f754(x: int) -> int {
+    return x + 1
+}
+
+fn f755(x: int) -> int {
+    return x + 1
+}
+
+fn f756(x: int) -> int {
+    return x + 1
+}
+
+fn f757(x: int) -> int {
+    return x + 1
+}
+
+fn f758(x: int) -> int {
+    return x + 1
+}
+
+fn f759(x: int) -> int {
+    return x + 1
+}
+
+fn f760(x: int) -> int {
+    return x + 1
+}
+
+fn f761(x: int) -> int {
+    return x + 1
+}
+
+fn f762(x: int) -> int {
+    return x + 1
+}
+
+fn f763(x: int) -> int {
+    return x + 1
+}
+
+fn f764(x: int) -> int {
+    return x + 1
+}
+
+fn f765(x: int) -> int {
+    return x + 1
+}
+
+fn f766(x: int) -> int {
+    return x + 1
+}
+
+fn f767(x: int) -> int {
+    return x + 1
+}
+
+fn f768(x: int) -> int {
+    return x + 1
+}
+
+fn f769(x: int) -> int {
+    return x + 1
+}
+
+fn f770(x: int) -> int {
+    return x + 1
+}
+
+fn f771(x: int) -> int {
+    return x + 1
+}
+
+fn f772(x: int) -> int {
+    return x + 1
+}
+
+fn f773(x: int) -> int {
+    return x + 1
+}
+
+fn f774(x: int) -> int {
+    return x + 1
+}
+
+fn f775(x: int) -> int {
+    return x + 1
+}
+
+fn f776(x: int) -> int {
+    return x + 1
+}
+
+fn f777(x: int) -> int {
+    return x + 1
+}
+
+fn f778(x: int) -> int {
+    return x + 1
+}
+
+fn f779(x: int) -> int {
+    return x + 1
+}
+
+fn f780(x: int) -> int {
+    return x + 1
+}
+
+fn f781(x: int) -> int {
+    return x + 1
+}
+
+fn f782(x: int) -> int {
+    return x + 1
+}
+
+fn f783(x: int) -> int {
+    return x + 1
+}
+
+fn f784(x: int) -> int {
+    return x + 1
+}
+
+fn f785(x: int) -> int {
+    return x + 1
+}
+
+fn f786(x: int) -> int {
+    return x + 1
+}
+
+fn f787(x: int) -> int {
+    return x + 1
+}
+
+fn f788(x: int) -> int {
+    return x + 1
+}
+
+fn f789(x: int) -> int {
+    return x + 1
+}
+
+fn f790(x: int) -> int {
+    return x + 1
+}
+
+fn f791(x: int) -> int {
+    return x + 1
+}
+
+fn f792(x: int) -> int {
+    return x + 1
+}
+
+fn f793(x: int) -> int {
+    return x + 1
+}
+
+fn f794(x: int) -> int {
+    return x + 1
+}
+
+fn f795(x: int) -> int {
+    return x + 1
+}
+
+fn f796(x: int) -> int {
+    return x + 1
+}
+
+fn f797(x: int) -> int {
+    return x + 1
+}
+
+fn f798(x: int) -> int {
+    return x + 1
+}
+
+fn f799(x: int) -> int {
+    return x + 1
+}
+
+fn main() -> int {
+    print("flat=${f0(0)}")
+    return 0
+}

@@ -1,0 +1,5014 @@
+// Generated kernel for the perf gate: one function, ~3000 statements.
+// The run is one call; the build is the measurement. Per-function
+// scans in codegen and emission scale with this single body, which
+// the many-small-functions kernels cannot expose.
+
+fn work(x: int) -> int {
+    var acc = x
+    acc = acc * 3 + 1
+    acc = acc % 1000003
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000004
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000005
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000006
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000007
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000008
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000009
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000010
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000011
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000012
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000013
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000014
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000015
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000016
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000017
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000018
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000019
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000020
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000021
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000022
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000023
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000024
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000025
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000026
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000027
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000028
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000029
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000030
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000031
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000032
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000033
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000034
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000035
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000036
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000037
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000038
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000039
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000040
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000041
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000042
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000043
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000044
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000045
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000046
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000047
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000048
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000049
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000050
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000051
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000052
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000053
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000054
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000055
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000056
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000057
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000058
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000059
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000060
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000061
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000062
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000063
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000064
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000065
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000066
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000067
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000068
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000069
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000070
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000071
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000072
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000073
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000074
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000075
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000076
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000077
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000078
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000079
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000080
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000081
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000082
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000083
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000084
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000085
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000086
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000087
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000088
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000089
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000090
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000091
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000092
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000093
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000094
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000095
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000096
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000097
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000098
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000099
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000100
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000101
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000102
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000103
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000104
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000105
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000106
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000107
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000108
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000109
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000110
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000111
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000112
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000113
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000114
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000115
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000116
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000117
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000118
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000119
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000120
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000121
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000122
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000123
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000124
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000125
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000126
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000127
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000128
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000129
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000130
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000131
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000132
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000133
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000134
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000135
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000136
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000137
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000138
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000139
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000140
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000141
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000142
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000143
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000144
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000145
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000146
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000147
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000148
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000149
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000150
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000151
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000152
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000153
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000154
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000155
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000156
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000157
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000158
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000159
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000160
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000161
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000162
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000163
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000164
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000165
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000166
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000167
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000168
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000169
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000170
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000171
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000172
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000173
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000174
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000175
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000176
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000177
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000178
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000179
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000180
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000181
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000182
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000183
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000184
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000185
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000186
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000187
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000188
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000189
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000190
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000191
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000192
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000193
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000194
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000195
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000196
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000197
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000198
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000199
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000200
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000201
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000202
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000203
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000204
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000205
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000206
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000207
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000208
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000209
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000210
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000211
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000212
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000213
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000214
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000215
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000216
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000217
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000218
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000219
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000220
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000221
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000222
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000223
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000224
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000225
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000226
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000227
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000228
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000229
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000230
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000231
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000232
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000233
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000234
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000235
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000236
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000237
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000238
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000239
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000240
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000241
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000242
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000243
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000244
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000245
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000246
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000247
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000248
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000249
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000250
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000251
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000252
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000253
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000254
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000255
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000256
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000257
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000258
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000259
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000260
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000261
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000262
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000263
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000264
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000265
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000266
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000267
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000268
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000269
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000270
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000271
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000272
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000273
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000274
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000275
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000276
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000277
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000278
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000279
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000280
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000281
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000282
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000283
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000284
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000285
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000286
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000287
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000288
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000289
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000290
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000291
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000292
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000293
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000294
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000295
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000296
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000297
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000298
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000299
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000300
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000301
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000302
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000303
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000304
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000305
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000306
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000307
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000308
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000309
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000310
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000311
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000312
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000313
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000314
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000315
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000316
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000317
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000318
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000319
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000320
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000321
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000322
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000323
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000324
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000325
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000326
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000327
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000328
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000329
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000330
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000331
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000332
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000333
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000334
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000335
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000336
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000337
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000338
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000339
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000340
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000341
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000342
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000343
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000344
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000345
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000346
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000347
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000348
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000349
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000350
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000351
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000352
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000353
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000354
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000355
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000356
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000357
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000358
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000359
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000360
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000361
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000362
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000363
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000364
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000365
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000366
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000367
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000368
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000369
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000370
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000371
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000372
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000373
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000374
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000375
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000376
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000377
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000378
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000379
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000380
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000381
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000382
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000383
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000384
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000385
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000386
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000387
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000388
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000389
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000390
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000391
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000392
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000393
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000394
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000395
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000396
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000397
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000398
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000399
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000400
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000401
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000402
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000403
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000404
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000405
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000406
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000407
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000408
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000409
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000410
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000411
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000412
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000413
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000414
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000415
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000416
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000417
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000418
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000419
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000420
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000421
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000422
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000423
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000424
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000425
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000426
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000427
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000428
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000429
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000430
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000431
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000432
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000433
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000434
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000435
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000436
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000437
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000438
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000439
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000440
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000441
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000442
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000443
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000444
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000445
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000446
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000447
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000448
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000449
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000450
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000451
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000452
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000453
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000454
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000455
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000456
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000457
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000458
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000459
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000460
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000461
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000462
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000463
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000464
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000465
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000466
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000467
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000468
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000469
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000470
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000471
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000472
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000473
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000474
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000475
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000476
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000477
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000478
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000479
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000480
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000481
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000482
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000483
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000484
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000485
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000486
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000487
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000488
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000489
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000490
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000491
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000492
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000493
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000494
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000495
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000496
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000497
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000498
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000499
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000500
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000501
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000502
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000503
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000504
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000505
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000506
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000507
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000508
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000509
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000510
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000511
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000512
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000513
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000514
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000515
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000516
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000517
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000518
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000519
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000520
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000521
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000522
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000523
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000524
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000525
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000526
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000527
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000528
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000529
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000530
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000531
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000532
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000533
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000534
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000535
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000536
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000537
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000538
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000539
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000540
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000541
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000542
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000543
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000544
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000545
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000546
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000547
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000548
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000549
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000550
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000551
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000552
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000553
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000554
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000555
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000556
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000557
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000558
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000559
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000560
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000561
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000562
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000563
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000564
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000565
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000566
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000567
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000568
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000569
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000570
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000571
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000572
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000573
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000574
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000575
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000576
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000577
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000578
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000579
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000580
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000581
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000582
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000583
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000584
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000585
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000586
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000587
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000588
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000589
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000590
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000591
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000592
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000593
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000594
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000595
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000596
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000597
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000598
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000599
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000600
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000601
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000602
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000603
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000604
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000605
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000606
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000607
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000608
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000609
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000610
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000611
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000612
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000613
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000614
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000615
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000616
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000617
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000618
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000619
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000620
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000621
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000622
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000623
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000624
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000625
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000626
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000627
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000628
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000629
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000630
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000631
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000632
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000633
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000634
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000635
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000636
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000637
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000638
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000639
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000640
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000641
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000642
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000643
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000644
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000645
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000646
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000647
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000648
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000649
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000650
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000651
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000652
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000653
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000654
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000655
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000656
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000657
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000658
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000659
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000660
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000661
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000662
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000663
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000664
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000665
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000666
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000667
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000668
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000669
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000670
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000671
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000672
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000673
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000674
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000675
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000676
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000677
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000678
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000679
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000680
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000681
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000682
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000683
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000684
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000685
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000686
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000687
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000688
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000689
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000690
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000691
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000692
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000693
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000694
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000695
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000696
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000697
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000698
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000699
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000700
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000701
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000702
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000703
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000704
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000705
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000706
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000707
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000708
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000709
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000710
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000711
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000712
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000713
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000714
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000715
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000716
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000717
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000718
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000719
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000720
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000721
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000722
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000723
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000724
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000725
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000726
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000727
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000728
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000729
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000730
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000731
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000732
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000733
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000734
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000735
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000736
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000737
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000738
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000739
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000740
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000741
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000742
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000743
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000744
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000745
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000746
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000747
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000748
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000749
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000750
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000751
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000752
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000753
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000754
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000755
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000756
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000757
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000758
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000759
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000760
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000761
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000762
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000763
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000764
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000765
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000766
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000767
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000768
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000769
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000770
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000771
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000772
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000773
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000774
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000775
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000776
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000777
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000778
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000779
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000780
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000781
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000782
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000783
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000784
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000785
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000786
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000787
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000788
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000789
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000790
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000791
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000792
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000793
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000794
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000795
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000796
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000797
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000798
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000799
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000800
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000801
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000802
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000803
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000804
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000805
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000806
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000807
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000808
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000809
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000810
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000811
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000812
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000813
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000814
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000815
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000816
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000817
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000818
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000819
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000820
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000821
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000822
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000823
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000824
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000825
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000826
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000827
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000828
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000829
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000830
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000831
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000832
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000833
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000834
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000835
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000836
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000837
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000838
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000839
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000840
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000841
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000842
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000843
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000844
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000845
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000846
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000847
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000848
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000849
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000850
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000851
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000852
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000853
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000854
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000855
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000856
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000857
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000858
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000859
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000860
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000861
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000862
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000863
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000864
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000865
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000866
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000867
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000868
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000869
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000870
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000871
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000872
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000873
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000874
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000875
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000876
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000877
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000878
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000879
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000880
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000881
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000882
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000883
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000884
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000885
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000886
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000887
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000888
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000889
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000890
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000891
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000892
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000893
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000894
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000895
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000896
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000897
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000898
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000899
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000900
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000901
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000902
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000903
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000904
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000905
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000906
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000907
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000908
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000909
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000910
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000911
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000912
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000913
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000914
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000915
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000916
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000917
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000918
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000919
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000920
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000921
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000922
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000923
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000924
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000925
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000926
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000927
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000928
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000929
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000930
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000931
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000932
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000933
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000934
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000935
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000936
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000937
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000938
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000939
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000940
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000941
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000942
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000943
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000944
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000945
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000946
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000947
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000948
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000949
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000950
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000951
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000952
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000953
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000954
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000955
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000956
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000957
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000958
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000959
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000960
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000961
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000962
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000963
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000964
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000965
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000966
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000967
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000968
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000969
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000970
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000971
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000972
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000973
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000974
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000975
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000976
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000977
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000978
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000979
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000980
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000981
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000982
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000983
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000984
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000985
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000986
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000987
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000988
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000989
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000990
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000991
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000992
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000993
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000994
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000995
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000996
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000997
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000998
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1000999
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1001000
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1001001
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    acc = acc * 3 + 1
+    acc = acc % 1001002
+    if acc > 500000 {
+        acc = acc - 7
+    }
+    return acc
+}
+
+fn main() -> int {
+    print("acc=${work(42)}")
+    return 0
+}
