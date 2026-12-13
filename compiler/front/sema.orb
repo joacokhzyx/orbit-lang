@@ -3126,6 +3126,29 @@ fn checkRouteBody(sema: Sema, node: ASTNode) {
                     reportError(sema, "Route limit burst must be >= 0: " + routeKey)
                 }
             }
+            if r.has_budget {
+                if r.budget_bad_kind != "" {
+                    reportError(sema, "Route budget kind '" + r.budget_bad_kind + "' is not one of time, mem, db: " + routeKey)
+                }
+                if r.budget_bad_unit != "" {
+                    reportError(sema, "Route budget unit '" + r.budget_bad_unit + "' does not belong to its kind: " + routeKey)
+                }
+                if r.budget_dup {
+                    reportError(sema, "Route budget repeats a kind: " + routeKey)
+                }
+                if r.budget_time_set && r.budget_time_us <= 0 && r.budget_bad_unit == "" {
+                    reportError(sema, "Route budget time must be > 0: " + routeKey)
+                }
+                if r.budget_mem_set && r.budget_mem_bytes <= 0 && r.budget_bad_unit == "" {
+                    reportError(sema, "Route budget mem must be > 0: " + routeKey)
+                }
+                if r.budget_db_set && r.budget_db_ops < 0 {
+                    reportError(sema, "Route budget db must be >= 0: " + routeKey)
+                }
+                if r.budget_time_set == false && r.budget_mem_set == false && r.budget_db_set == false && r.budget_bad_kind == "" {
+                    reportError(sema, "Route budget declares no limits: " + routeKey)
+                }
+            }
             checkRouteMultiCapture(sema, routeKey, r.path)
             val prevReturn = sema.currentReturnType
             sema.currentReturnType = "response"

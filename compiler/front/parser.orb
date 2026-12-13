@@ -1343,8 +1343,59 @@ fn parseRouteDecl(parser: Parser, decorators: list < ASTNode >) -> ASTNode {
         }
         hasLimit = true
     }
+    var hasBudget = false
+    var budgetTimeUs = 0
+    var budgetTimeSet = false
+    var budgetMemBytes = 0
+    var budgetMemSet = false
+    var budgetDbOps = 0
+    var budgetDbSet = false
+    var budgetDup = false
+    var budgetBadKind = ""
+    var budgetBadUnit = ""
+    if check(parser, TokType.Identifier) && parser.currentToken.text == "budget" {
+        advanceParser(parser)
+        hasBudget = true
+        while check(parser, TokType.Identifier) {
+            val kind = parser.currentToken.text
+            advanceParser(parser)
+            if kind != "time" && kind != "mem" && kind != "db" {
+                if budgetBadKind == "" { budgetBadKind = kind }
+                if check(parser, TokType.IntegerLiteral) {
+                    advanceParser(parser)
+                    if check(parser, TokType.Identifier) { advanceParser(parser) }
+                }
+                continue
+            }
+            consume(parser, TokType.IntegerLiteral, "Expected budget value.")
+            val amount = parseIntSelfhost(parser.previousToken.text)
+            if kind == "db" {
+                if budgetDbSet { budgetDup = true }
+                budgetDbSet = true
+                budgetDbOps = amount
+                continue
+            }
+            consume(parser, TokType.Identifier, "Expected budget unit.")
+            val unit = parser.previousToken.text
+            if kind == "time" {
+                if budgetTimeSet { budgetDup = true }
+                budgetTimeSet = true
+                if unit == "us" { budgetTimeUs = amount }
+                if unit == "ms" { budgetTimeUs = amount * 1000 }
+                if unit == "s" { budgetTimeUs = amount * 1000000 }
+                if unit != "us" && unit != "ms" && unit != "s" && budgetBadUnit == "" { budgetBadUnit = unit }
+            } else {
+                if budgetMemSet { budgetDup = true }
+                budgetMemSet = true
+                if unit == "b" { budgetMemBytes = amount }
+                if unit == "kb" { budgetMemBytes = amount * 1024 }
+                if unit == "mb" { budgetMemBytes = amount * 1024 * 1024 }
+                if unit != "b" && unit != "kb" && unit != "mb" && budgetBadUnit == "" { budgetBadUnit = unit }
+            }
+        }
+    }
     val body = parseBlock(parser)
-    return ASTNode.RouteDecl(RouteDeclNode(method, path, decorators, body, hasLimit, limitRate, limitWindow, limitBurst))
+    return ASTNode.RouteDecl(RouteDeclNode(method, path, decorators, body, hasLimit, limitRate, limitWindow, limitBurst, hasBudget, budgetTimeUs, budgetTimeSet, budgetMemBytes, budgetMemSet, budgetDbOps, budgetDbSet, budgetDup, budgetBadKind, budgetBadUnit))
 }
 
 fn parseTraitDecl(parser: Parser, isPrivate: bool) -> ASTNode {

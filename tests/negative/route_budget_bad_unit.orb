@@ -1,0 +1,4 @@
+// expect-error: Route budget unit 'parsecs'
+route GET "/probe" budget time 5 parsecs {
+    return ok 200 "ok"
+}

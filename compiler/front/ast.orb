@@ -93,6 +93,16 @@ model RouteDeclNode {
     limit_rate: int
     limit_window_ms: int
     limit_burst: int
+    has_budget: bool
+    budget_time_us: int
+    budget_time_set: bool
+    budget_mem_bytes: int
+    budget_mem_set: bool
+    budget_db_ops: int
+    budget_db_set: bool
+    budget_dup: bool
+    budget_bad_kind: string
+    budget_bad_unit: string
 }
 
 model TraitDeclNode {
