@@ -16,11 +16,55 @@ string value can never carry an embedded NUL. Two measured consequences:
 - Allocation failure and an empty result are the same value. Measured
   2026-12-13: `grep -c 'return ""' runtime/*.c` totals 105 sites in nine
   files (`auth.c`, `builtins.c`, `collections.c`, `crypto.c`,
-  `database.c`, `http.c`, `json.c`, `os.c`, `selfhost.c`). A nearby-context
-  classification during preparation found at least 29 within four lines of
-  an allocation-failure guard; the rest are argument guards and legitimate
-  empty answers, and only manual review separates them site by site. That
-  review is step 1 of the work below, not a number this page asserts.
+  `database.c`, `http.c`, `json.c`, `os.c`, `selfhost.c`). Each site was
+  then classified manually from its enclosing function and preceding
+  lines (2026-12-13): **27** answer `""` because an allocation failed
+  and **19** because an operation failed (IO, DB prepare, formatting,
+  exec unavailable) -- 46 sites where a failure wears the empty value.
+  **38** reject a NULL/invalid argument or malformed input, and **21**
+  are sites where `""` is the documented answer (absent key, field,
+  header or env var, empty range, EOF with no bytes, unknown status
+  text). The inventory, line numbers as of the classification:
+
+**Allocation failed** (27 sites):
+
+- `runtime/auth.c`: 65
+- `runtime/builtins.c`: 163, 235, 328, 346, 360, 513
+- `runtime/collections.c`: 349, 371, 385, 470, 486, 502, 555, 622
+- `runtime/crypto.c`: 24
+- `runtime/http.c`: 470
+- `runtime/os.c`: 96, 119, 151, 559, 650, 654, 674
+- `runtime/selfhost.c`: 90, 245, 270
+
+**Operation failed** (19 sites):
+
+- `runtime/builtins.c`: 519, 523
+- `runtime/collections.c`: 382, 400, 407, 467
+- `runtime/database.c`: 373, 624
+- `runtime/json.c`: 214
+- `runtime/os.c`: 89, 92, 130, 140
+- `runtime/selfhost.c`: 127, 176, 179, 183, 190, 201
+
+**Argument or input rejected** (38 sites):
+
+- `runtime/auth.c`: 49
+- `runtime/builtins.c`: 172, 232, 271, 309, 319, 337, 356, 410, 412, 423, 445, 452, 462, 479, 622
+- `runtime/collections.c`: 340, 363, 378, 392, 484, 552
+- `runtime/crypto.c`: 49, 120, 168
+- `runtime/database.c`: 1141, 1150
+- `runtime/http.c`: 458, 460, 463, 939
+- `runtime/os.c`: 111, 127, 555, 648, 672
+- `runtime/selfhost.c`: 255, 266
+
+**`""` is the documented answer** (21 sites):
+
+- `runtime/auth.c`: 74
+- `runtime/builtins.c`: 194, 278, 340, 365, 415, 418, 440, 443, 526
+- `runtime/collections.c`: 345, 367
+- `runtime/http.c`: 666, 959
+- `runtime/json.c`: 212, 239, 757
+- `runtime/os.c`: 115, 664
+- `runtime/selfhost.c`: 97, 210
 
 ## Decision proposed
 
