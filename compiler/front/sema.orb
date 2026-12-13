@@ -221,6 +221,8 @@ model Sema {
     // count when the index was built; a changed count rebuilds it.
     idxNames: list < string >
     idxSyms: list < Symbol >
+    idxFuncSyms: list < Symbol >
+    idxHasFunc: list < bool >
     idxRoot: int
     idxBuiltFor: int
 }
@@ -228,7 +230,7 @@ model Sema {
 fn initSema() -> Sema {
     val initialScopes = []
     initialScopes.push(Scope([], -1))
-    return Sema(initialScopes, 0, [], [], [], "", "", [], [], [], [], [], [], [], [], [], [], [], 0, 0, [], [], [], [], [], [], [], [], [], "", false, [], [], -1, -1)
+    return Sema(initialScopes, 0, [], [], [], "", "", [], [], [], [], [], [], [], [], [], [], [], 0, 0, [], [], [], [], [], [], [], [], [], "", false, [], [], [], [], -1, -1)
 }
 
 // The model a bound variable was built from, or "" when it was not built
@@ -1482,6 +1484,15 @@ fn resolveFunctionSymbol(sema: Sema, name: string) -> Symbol {
     var scopeId = sema.currentScope
     while scopeId >= 0 {
         val scope = sema.scopes.get(scopeId)
+        if scope.parentId == -1 {
+            // Root scope: the index's function slot is the first
+            // FUNCTION declaration of the name, which is what the scan
+            // below found by skipping non-functions in this scope.
+            semaBuildRootIndex(sema, scopeId)
+            val hit = semaIdxFind(sema, name)
+            if hit >= 0 && sema.idxHasFunc.get(hit) { return sema.idxFuncSyms.get(hit) }
+            return NULL
+        }
         var i = 0
         while i < scope.symbols.len() {
             val sym: Symbol = scope.symbols.get(i)
@@ -1508,20 +1519,9 @@ fn resolveFunctionSymbol(sema: Sema, name: string) -> Symbol {
 // live stack address, and nothing downstream could tell it apart from a `val`
 // bound to a list element.
 fn resolveSymbol(sema: Sema, name: string) -> string {
-    var scopeId = sema.currentScope
-    while scopeId >= 0 {
-        val scope = sema.scopes.get(scopeId)
-        var i = 0
-        while i < scope.symbols.len() {
-            val sym = scope.symbols.get(i)
-            if sym.name == name {
-                return sym.typeName
-            }
-            i = i + 1
-        }
-        scopeId = scope.parentId
-    }
-    return ""
+    val sym = nearestSymbol(sema, name)
+    if sym == NULL { return "" }
+    return sym.typeName
 }
 
 // Byte-wise name order for the root index below. Names compare equal
@@ -1556,38 +1556,124 @@ fn semaIdxFind(sema: Sema, name: string) -> int {
     return -1
 }
 
-// The root scope's first symbol per name, sorted by name. Rebuilt only
-// when the root changes or gains symbols since the last build, so the
-// common case -- declarations registered, then bodies checked -- pays
-// one sort per program instead of one scan per reference.
+// Stable bottom-up merge sort of the four parallel index lists by
+// name. Stability is the semantics: among equal names the declaration
+// order survives, so compression below keeps the first declaration
+// (and the first function declaration) exactly as a linear scan did.
+fn semaIdxMergeSort(sema: Sema) {
+    val n = sema.idxNames.len()
+    var width = 1
+    while width < n {
+        var lo = 0
+        while lo < n {
+            var mid = lo + width
+            if mid > n { mid = n }
+            var hi = lo + width * 2
+            if hi > n { hi = n }
+            val tnames: list < string > = []
+            val tsyms: list < Symbol > = []
+            val tfuncs: list < Symbol > = []
+            val thas: list < bool > = []
+            var i = lo
+            var j = mid
+            while i < mid && j < hi {
+                val takeRight = semaNameLess(sema.idxNames.get(j), sema.idxNames.get(i))
+                if takeRight {
+                    tnames.push(sema.idxNames.get(j))
+                    tsyms.push(sema.idxSyms.get(j))
+                    tfuncs.push(sema.idxFuncSyms.get(j))
+                    thas.push(sema.idxHasFunc.get(j))
+                    j = j + 1
+                } else {
+                    tnames.push(sema.idxNames.get(i))
+                    tsyms.push(sema.idxSyms.get(i))
+                    tfuncs.push(sema.idxFuncSyms.get(i))
+                    thas.push(sema.idxHasFunc.get(i))
+                    i = i + 1
+                }
+            }
+            while i < mid {
+                tnames.push(sema.idxNames.get(i))
+                tsyms.push(sema.idxSyms.get(i))
+                tfuncs.push(sema.idxFuncSyms.get(i))
+                thas.push(sema.idxHasFunc.get(i))
+                i = i + 1
+            }
+            while j < hi {
+                tnames.push(sema.idxNames.get(j))
+                tsyms.push(sema.idxSyms.get(j))
+                tfuncs.push(sema.idxFuncSyms.get(j))
+                thas.push(sema.idxHasFunc.get(j))
+                j = j + 1
+            }
+            var k = lo
+            var t = 0
+            while k < hi {
+                sema.idxNames.set(k, tnames.get(t))
+                sema.idxSyms.set(k, tsyms.get(t))
+                sema.idxFuncSyms.set(k, tfuncs.get(t))
+                sema.idxHasFunc.set(k, thas.get(t))
+                k = k + 1
+                t = t + 1
+            }
+            lo = lo + width * 2
+        }
+        width = width * 2
+    }
+}
+
+// The root scope indexed by name: the first symbol per name plus the
+// first FUNCTION symbol per name, sorted. Rebuilt only when the root
+// changes or gains symbols since the last build, so the common case
+// -- declarations registered, then bodies checked -- pays one sort
+// per program instead of one scan per reference.
 fn semaBuildRootIndex(sema: Sema, rootId: int) {
     val scope = sema.scopes.get(rootId)
     if sema.idxRoot == rootId && sema.idxBuiltFor == scope.symbols.len() { return }
     sema.idxNames = []
     sema.idxSyms = []
+    sema.idxFuncSyms = []
+    sema.idxHasFunc = []
     var i = 0
     while i < scope.symbols.len() {
         val sym: Symbol = scope.symbols.get(i)
-        if semaIdxFind(sema, sym.name) < 0 {
-            sema.idxNames.push(sym.name)
-            sema.idxSyms.push(sym)
+        sema.idxNames.push(sym.name)
+        sema.idxSyms.push(sym)
+        if sym.isFunction {
+            sema.idxFuncSyms.push(sym)
+            sema.idxHasFunc.push(true)
+        } else {
+            sema.idxFuncSyms.push(Symbol("", "", false, false, []))
+            sema.idxHasFunc.push(false)
         }
         i = i + 1
     }
-    var a = 1
-    while a < sema.idxNames.len() {
-        var b = a
-        while b > 0 && semaNameLess(sema.idxNames.get(b), sema.idxNames.get(b - 1)) {
-            val tmpName = sema.idxNames.get(b)
-            sema.idxNames.set(b, sema.idxNames.get(b - 1))
-            sema.idxNames.set(b - 1, tmpName)
-            val tmpSym: Symbol = sema.idxSyms.get(b)
-            sema.idxSyms.set(b, sema.idxSyms.get(b - 1))
-            sema.idxSyms.set(b - 1, tmpSym)
-            b = b - 1
+    semaIdxMergeSort(sema)
+    val cnames: list < string > = []
+    val csyms: list < Symbol > = []
+    val cfuncs: list < Symbol > = []
+    val chas: list < bool > = []
+    var r = 0
+    while r < sema.idxNames.len() {
+        val nm = sema.idxNames.get(r)
+        if cnames.len() > 0 && cnames.get(cnames.len() - 1) == nm {
+            val last = cnames.len() - 1
+            if chas.get(last) == false && sema.idxHasFunc.get(r) {
+                cfuncs.set(last, sema.idxFuncSyms.get(r))
+                chas.set(last, true)
+            }
+        } else {
+            cnames.push(nm)
+            csyms.push(sema.idxSyms.get(r))
+            cfuncs.push(sema.idxFuncSyms.get(r))
+            chas.push(sema.idxHasFunc.get(r))
         }
-        a = a + 1
+        r = r + 1
     }
+    sema.idxNames = cnames
+    sema.idxSyms = csyms
+    sema.idxFuncSyms = cfuncs
+    sema.idxHasFunc = chas
     sema.idxRoot = rootId
     sema.idxBuiltFor = scope.symbols.len()
 }
