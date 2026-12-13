@@ -294,6 +294,32 @@ jobs:
           name: perf-results-${{ matrix.os }}
           path: perf-results.json
 
+      # The database-service probe: blog_api (models, migrations, auth by
+      # key) built with the native backend, started, and exercised over
+      # HTTP. This is the user-facing shape the native subset exists for.
+      - name: "Live probe: blog_api on the native backend"
+        shell: bash
+        env:
+          ORBIT_R6: ${{ github.workspace }}/${{ matrix.r6_bin }}
+          ORBIT_R6_RUNTIME: ${{ github.workspace }}/${{ matrix.runtime_dir }}
+          ORBIT_CC: ${{ matrix.cc }}
+        run: |
+          set -euo pipefail
+          PY="python3"; command -v python3 >/dev/null 2>&1 || PY=python
+          FP=$("$PY" scripts/dev.py fp | sed -n 's/^fixed point: \([^ ]*\).*/\1/p')
+          test -n "$FP"
+          mkdir -p .probe
+          if [ -f runtime/vendor/win-x64/sqlite3.dll ]; then cp runtime/vendor/win-x64/sqlite3.dll .probe/; fi
+          "$FP" build examples/blog_api.orb --backend=native -o .probe/blog_api
+          BIN=.probe/blog_api; [ -f .probe/blog_api.exe ] && BIN=.probe/blog_api.exe
+          (cd .probe && "./$(basename "$BIN")" 4199 >server.log 2>&1 & echo $! > server.pid)
+          trap 'kill "$(cat .probe/server.pid)" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4199/health >/dev/null 2>&1 && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4199/health | grep -q '"status":"UP"'
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{"id":"1","title":"t","body":"b"}' 'http://127.0.0.1:4199/posts?key=dev-key-1' | grep -q '"title":"t"'
+          curl -fsS 'http://127.0.0.1:4199/posts/search?author=x' | grep -q '^\[\]'
+          echo "native live probe OK"
+
   # The tier-0 checks: what compiler/front/ast.orb declares against the code
   # that builds nodes, what each AST walk in the compiler declares about the
   # fields it skips, and whether the documents' counted claims about the corpus
