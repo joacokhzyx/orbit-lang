@@ -328,20 +328,20 @@ argument, not open work.
 
 - **Duplicate `match` arm.** (Record, shipped as `D022`.) The original argument
   was that it is not a doctor check: `patternVariantName`
-  (`compiler/front/sema.orb:3473`) and `qualifiedVariantName`
-  (`compiler/front/sema.orb:3498`) need a `Sema`, and doctor's only door to it is
+  (`compiler/front/sema.orb:3619`) and `qualifiedVariantName`
+  (`compiler/front/sema.orb:3644`) need a `Sema`, and doctor's only door to it is
   `checkSourceWithFile(...) -> bool` (`compiler/host/pipeline.orb:185`). It would
-  belong beside `checkMatchExhaustive` (`compiler/front/sema.orb:3517`) as a
+  belong beside `checkMatchExhaustive` (`compiler/front/sema.orb:3663`) as a
   second E-code.
-  `covered` (`compiler/front/sema.orb:3522`) accumulates variant names and never
+  `covered` (`compiler/front/sema.orb:3668`) accumulates variant names and never
   checks for a repeat. Note the wildcard bails first
   (`compiler/front/sema.orb:3342`, `:3353`), so a check placed after that bail
   would skip exactly the dead arms.
 - **Shadowing.** (Record, shipped as `D023`.) Shadowing is intended:
   `variableSymbol` (`compiler/ir/builder.orb:289`) and `resolveSymbol`
-  (`compiler/front/sema.orb:1521`) both resolve innermost-first on purpose, and
+  (`compiler/front/sema.orb:1667`) both resolve innermost-first on purpose, and
   same-scope re-declaration is already a hard error in `declareSymbolWithParams`
-  (`compiler/front/sema.orb:1440`).
+  (`compiler/front/sema.orb:1588`).
   The only useful form -- "this name shadows an outer one that is used
   afterwards" -- is the most expensive candidate here. `LiteralNode`
   (`compiler/front/ast.orb:183`) has no `line`/`col`, so a *use* has no position
