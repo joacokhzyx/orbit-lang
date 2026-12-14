@@ -270,7 +270,7 @@ reaching the C backend with an int where a string pointer belongs. The fix there
 named a receiver type; this site has no receiver to name, because the payload is
 written nowhere, and `tests/negative/n123_try_annotation_payload.orb` keeps the refusal.
 Before 2026-11-05 the same arm answered `unknown` for every `try`, and the compatibility
-rules accept `unknown` for anything, at `compiler/front/sema.orb:1173` and `:2230`: the
+rules accept `unknown` for anything, at `compiler/front/sema.orb:1319` and `:2230`: the
 probe above built, and `print(n)` read a string pointer as an integer.
 Two counts of this sentence have been wrong and both are dated rather than hidden: the
 first said 51 in 31 files, counting the spelling wherever it appeared, and the second
@@ -704,7 +704,7 @@ Both directions are pinned. `tests/suite/union_shared_variant_name.orb` declares
 `Packet.Body(int)` and `Signal.Body(string)`, constructs each qualified, matches
 each with a qualified pattern and with a bare pattern under its own scrutinee,
 and exits 0. The checker reads a payload from the owner the program wrote --
-`variantPayloadAt(sema, owner, variantName, idx)` (`compiler/front/sema.orb:790`)
+`variantPayloadAt(sema, owner, variantName, idx)` (`compiler/front/sema.orb:803`)
 -- and a bare pattern resolves through the scrutinee's type in `bareVariantOwner`
 (`compiler/ir/builder.orb:2431`). The constructor macro carries both names:
 `val mvMacro = cUserName(mvType.name + "_" + mvName)`

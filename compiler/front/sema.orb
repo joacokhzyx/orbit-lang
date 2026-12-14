@@ -225,12 +225,25 @@ model Sema {
     idxHasFunc: list < bool >
     idxRoot: int
     idxBuiltFor: int
+    // Owner index over the model-field registries: sorted unique owners
+    // beside their field blocks (start/count runs into the parallel
+    // lists, grouped by owner). Fields register contiguously per model,
+    // and a duplicate declaration appends a second block for its owner;
+    // queries walk blocks, preserving declaration order and the
+    // duplicate-concatenation behavior of the linear scans. Built
+    // lazily by semaBuildFieldIndex, rebuilt when the row count moves.
+    mfOwners: list < string >
+    mfBlockStarts: list < int >
+    mfBlockCounts: list < int >
+    mfBlockFirst: list < int >
+    mfBlockNum: list < int >
+    mfBuiltFor: int
 }
 
 fn initSema() -> Sema {
     val initialScopes = []
     initialScopes.push(Scope([], -1))
-    return Sema(initialScopes, 0, [], [], [], "", "", [], [], [], [], [], [], [], [], [], [], [], 0, 0, [], [], [], [], [], [], [], [], [], "", false, [], [], [], [], -1, -1)
+    return Sema(initialScopes, 0, [], [], [], "", "", [], [], [], [], [], [], [], [], [], [], [], 0, 0, [], [], [], [], [], [], [], [], [], "", false, [], [], [], [], -1, -1, [], [], [], [], [], -1)
 }
 
 // The model a bound variable was built from, or "" when it was not built
@@ -1116,27 +1129,149 @@ fn findVariantOwner(sema: Sema, variantName: string) -> string {
     return ""
 }
 
+// Binary search over a sorted name list (semaNameLess order).
+fn semaListFind(names: list < string >, name: string) -> int {
+    var lo = 0
+    var hi = names.len()
+    while lo < hi {
+        val mid = (lo + hi) / 2
+        val midName = names.get(mid)
+        if midName == name { return mid }
+        if semaNameLess(midName, name) {
+            lo = mid + 1
+        } else {
+            hi = mid
+        }
+    }
+    return -1
+}
+
+// Stable merge sort of field blocks by owner (parallel lists).
+fn semaSortFieldBlocks(owners: list < string >, starts: list < int >, counts: list < int >) {
+    val n = owners.len()
+    var width = 1
+    while width < n {
+        var lo = 0
+        while lo < n {
+            var mid = lo + width
+            if mid > n { mid = n }
+            var hi = lo + width * 2
+            if hi > n { hi = n }
+            val towners: list < string > = []
+            val tstarts: list < int > = []
+            val tcounts: list < int > = []
+            var i = lo
+            var j = mid
+            while i < mid && j < hi {
+                if semaNameLess(owners.get(j), owners.get(i)) {
+                    towners.push(owners.get(j))
+                    tstarts.push(starts.get(j))
+                    tcounts.push(counts.get(j))
+                    j = j + 1
+                } else {
+                    towners.push(owners.get(i))
+                    tstarts.push(starts.get(i))
+                    tcounts.push(counts.get(i))
+                    i = i + 1
+                }
+            }
+            while i < mid {
+                towners.push(owners.get(i))
+                tstarts.push(starts.get(i))
+                tcounts.push(counts.get(i))
+                i = i + 1
+            }
+            while j < hi {
+                towners.push(owners.get(j))
+                tstarts.push(starts.get(j))
+                tcounts.push(counts.get(j))
+                j = j + 1
+            }
+            var k = lo
+            var t = 0
+            while k < hi {
+                owners.set(k, towners.get(t))
+                starts.set(k, tstarts.get(t))
+                counts.set(k, tcounts.get(t))
+                k = k + 1
+                t = t + 1
+            }
+            lo = lo + width * 2
+        }
+        width = width * 2
+    }
+}
+
+// The field registries grouped by owner: sorted unique owners beside
+// their contiguous blocks. Declaration order inside a block is the
+// rows' order (positional semantics), and a duplicate declaration's
+// later block queues behind the first, exactly as the linear scans
+// concatenated them. Rebuilt when the row count moves.
+fn semaBuildFieldIndex(sema: Sema) {
+    if sema.mfBuiltFor == sema.modelFieldOwner.len() { return }
+    val bOwners: list < string > = []
+    val bStarts: list < int > = []
+    val bCounts: list < int > = []
+    var i = 0
+    while i < sema.modelFieldOwner.len() {
+        val owner = sema.modelFieldOwner.get(i)
+        var j = i + 1
+        while j < sema.modelFieldOwner.len() && sema.modelFieldOwner.get(j) == owner {
+            j = j + 1
+        }
+        bOwners.push(owner)
+        bStarts.push(i)
+        bCounts.push(j - i)
+        i = j
+    }
+    semaSortFieldBlocks(bOwners, bStarts, bCounts)
+    sema.mfOwners = []
+    sema.mfBlockStarts = []
+    sema.mfBlockCounts = []
+    sema.mfBlockFirst = []
+    sema.mfBlockNum = []
+    var r = 0
+    while r < bOwners.len() {
+        val owner = bOwners.get(r)
+        val firstIdx = sema.mfBlockStarts.len()
+        var num = 0
+        while r < bOwners.len() && bOwners.get(r) == owner {
+            sema.mfBlockStarts.push(bStarts.get(r))
+            sema.mfBlockCounts.push(bCounts.get(r))
+            num = num + 1
+            r = r + 1
+        }
+        sema.mfOwners.push(owner)
+        sema.mfBlockFirst.push(firstIdx)
+        sema.mfBlockNum.push(num)
+    }
+    sema.mfBuiltFor = sema.modelFieldOwner.len()
+}
+
+fn semaFieldOwnerHit(sema: Sema, modelName: string) -> int {
+    semaBuildFieldIndex(sema)
+    return semaListFind(sema.mfOwners, modelName)
+}
+
 // Whether this pass has seen a model by this name. Needed separately from
 // modelFieldCount because a field count of zero is also what a model that
 // declares no fields answers, and "no such model" must not read as one.
 fn isModelName(sema: Sema, name: string) -> bool {
-    var i = 0
-    while i < sema.modelFieldOwner.len() {
-        if sema.modelFieldOwner.get(i) == name { return true }
-        i = i + 1
-    }
-    return false
+    return semaFieldOwnerHit(sema, name) >= 0
 }
 
 // How many fields a model declares. Zero when the name is not a model this
 // pass has seen, which is also the honest answer for a model declared after
 // its use.
 fn modelFieldCount(sema: Sema, modelName: string) -> int {
+    val hit = semaFieldOwnerHit(sema, modelName)
+    if hit < 0 { return 0 }
     var n = 0
-    var i = 0
-    while i < sema.modelFieldOwner.len() {
-        if sema.modelFieldOwner.get(i) == modelName { n = n + 1 }
-        i = i + 1
+    var b = sema.mfBlockFirst.get(hit)
+    val end = b + sema.mfBlockNum.get(hit)
+    while b < end {
+        n = n + sema.mfBlockCounts.get(b)
+        b = b + 1
     }
     return n
 }
@@ -1144,26 +1279,37 @@ fn modelFieldCount(sema: Sema, modelName: string) -> int {
 // The name of the index'th field a model declares, in declaration order, or ""
 // when it declares fewer than that many.
 fn modelFieldNameAt(sema: Sema, modelName: string, index: int) -> string {
-    var seen = 0
-    var i = 0
-    while i < sema.modelFieldOwner.len() {
-        if sema.modelFieldOwner.get(i) == modelName {
-            if seen == index { return sema.modelFieldName.get(i) }
-            seen = seen + 1
-        }
-        i = i + 1
+    val hit = semaFieldOwnerHit(sema, modelName)
+    if hit < 0 { return "" }
+    var rest = index
+    var b = sema.mfBlockFirst.get(hit)
+    val end = b + sema.mfBlockNum.get(hit)
+    while b < end {
+        val count = sema.mfBlockCounts.get(b)
+        if rest < count { return sema.modelFieldName.get(sema.mfBlockStarts.get(b) + rest) }
+        rest = rest - count
+        b = b + 1
     }
     return ""
 }
 
 // The declared type of one field, or "" when the model has no such field.
 fn modelFieldType(sema: Sema, modelName: string, fieldName: string) -> string {
-    var i = 0
-    while i < sema.modelFieldOwner.len() {
-        if sema.modelFieldOwner.get(i) == modelName && sema.modelFieldName.get(i) == fieldName {
-            return sema.modelFieldTypeName.get(i)
+    val hit = semaFieldOwnerHit(sema, modelName)
+    if hit < 0 { return "" }
+    var b = sema.mfBlockFirst.get(hit)
+    val end = b + sema.mfBlockNum.get(hit)
+    while b < end {
+        val start = sema.mfBlockStarts.get(b)
+        var i = start
+        val stop = start + sema.mfBlockCounts.get(b)
+        while i < stop {
+            if sema.modelFieldName.get(i) == fieldName {
+                return sema.modelFieldTypeName.get(i)
+            }
+            i = i + 1
         }
-        i = i + 1
+        b = b + 1
     }
     return ""
 }
@@ -3885,8 +4031,9 @@ fn modelGenericBindings(sema: Sema, modelName: string, node: ASTNode) -> list < 
         bindings.push(params.get(p) + " unknown")
         p = p + 1
     }
+    val fieldTotal = modelFieldCount(sema, modelName)
     var d = 0
-    while d < modelFieldCount(sema, modelName) {
+    while d < fieldTotal {
         val fieldName = modelFieldNameAt(sema, modelName, d)
         val want = modelFieldType(sema, modelName, fieldName)
         val valueNode = objectLiteralFieldValue(node, fieldName)
@@ -4071,8 +4218,9 @@ fn checkGenericModelFields(sema: Sema, modelName: string, node: ASTNode) {
         }
         i = i + 1
     }
+    val fieldTotal = modelFieldCount(sema, modelName)
     var d = 0
-    while d < modelFieldCount(sema, modelName) {
+    while d < fieldTotal {
         val fieldName = modelFieldNameAt(sema, modelName, d)
         val declared = modelFieldType(sema, modelName, fieldName)
         val param = indexInList(modelGenericParamsOf(sema, modelName), declared)
