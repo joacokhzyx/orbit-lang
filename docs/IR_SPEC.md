@@ -287,7 +287,7 @@ with `escapeString`; `Sym` → raw; `Bool` → `true`/`false`; `Register(n)` →
   `void*` destination. Which exact spellings yield `5`
   (`isReferenceKindName`) is not audited here:
   `UNSPECIFIED` (U-01).
-- Destination register type: `registerTypeForElemKind` (`compiler/ir/builder.orb:1551-1557`):
+- Destination register type: `registerTypeForElemKind` (`compiler/ir/builder.orb:1567-1573`):
   `1→"string"`, `2→"int"`, `3→"float"`, `4→"bool"`, anything else → `"unknown"`.
 
 ### 2.3 `IRFunction` (`compiler/ir/ir.orb:188-214`)
@@ -374,25 +374,25 @@ unknown keys must learn them before such a route can build natively.
   `migrations` (all lists), `sourceName` (string, §1.5), and optional
   `routePort` (the serialized `configPort` for a service).
 - `IRGlobal` (`compiler/ir/ir.orb:292-296`): `name`, `value` (`IRValue`), `typeName`.
-  Observed constructors: `ir_string` value (`compiler/ir/builder.orb:2810,2843`)
-  or `ir_register` value (`compiler/ir/builder.orb:2858`). Top-level `var`/`const` is error
+  Observed constructors: `ir_string` value (`compiler/ir/builder.orb:3020,3063`)
+  or `ir_register` value (`compiler/ir/builder.orb:3068`). Top-level `var`/`const` is error
   E1007. `val NAME = <int|bool lit>` is a global `#define` emitted by
   `generateRoutePreamble`, not by `route_runtime` (AGENTS.md).
 - `IRModelDecl` (`compiler/ir/ir.orb:240-251`): `name`, `fields` (`IRModelField{name,
   typeName}`), `typeParams`. A declaration with non-empty `typeParams` NEVER
   reaches the module: it lives in `builder.genericModels`. Only synthesized
   instances (`Box_int`, fields already substituted) enter `module.models`
-  with `typeParams == []` (`compiler/ir/builder.orb:699,729,2458-2467`).
+  with `typeParams == []` (`compiler/ir/builder.orb:715,745,2458-2467`).
 - `IRTypeDecl` (`compiler/ir/ir.orb:265-271`): `name`, `kind`, `variants` (strings),
   `richVariants` (strings), `methods` (strings). Observed
   (`compiler/ir/builder.orb:2482-2537`): `"enum"→"enumeration"`, `"union"→"union_type"`,
   any other `kind` passes through unchanged (`"alias"`, `"trait"` unrenamed);
   `variants` = literal texts; `richVariants` = payload spellings;
-  **`methods` is always `[]`** (`IRTypeDecl` construction at `compiler/ir/builder.orb:2545`).
+  **`methods` is always `[]`** (`IRTypeDecl` construction at `compiler/ir/builder.orb:2561`).
 - `IRVariantDecl`/`IRVariantField` (`compiler/ir/ir.orb:253-263`): declared but with no
   constructor site in `compiler/ir/builder.orb` (the one type mention is
   `compiler/ir/builder.orb:1483`). Population is `UNSPECIFIED` (U-03).
-- `migrations`: list of SQL strings (`compiler/ir/builder.orb:2481-2473`, emitted at
+- `migrations`: list of SQL strings (`compiler/ir/builder.orb:2495-2501`, emitted at
   `compiler/emit/c_backend.orb:2377-2398`). With migrations or DB use, the preamble
   initializes `orbit_db_init(".orbit/data/app.db")`
   (`compiler/emit/route_runtime.orb:362`) and closes with `orbit_db_close()`
@@ -644,7 +644,7 @@ Expected lowering: `orbit_main` returning `int` (`§3.2`), body
 | E-08 | `jump` to an undeclared label number | Reject (V-14) | `refLabels` collection `2085-2089` |
 | E-09 | `isExtern: true` function with a non-empty `instructions` list | Accept but ignore the body (no prototype/definition emitted) | `functionProto` at `compiler/emit/c_backend.orb:166-167` |
 | E-10 | `routeMethod: ""` with non-empty `routePath` (and vice versa) | Reject (V-16); plain vs route is decided by `routeMethod` alone | `compiler/emit/c_backend.orb:170`, §2.3 |
-| E-11 | `IRTypeDecl.methods` non-empty | Reject (V-17); the builder always writes `[]` | `compiler/ir/builder.orb:2545` |
+| E-11 | `IRTypeDecl.methods` non-empty | Reject (V-17); the builder always writes `[]` | `compiler/ir/builder.orb:2561` |
 | E-12 | `db_get`/`db_set`/`db_all`/`db_where` opcode present | Reject (V-19, DB exclusion); no shim, no silent skip | §4, M1 differential |
 
 ### 5.4 Validation rules (20, numbered V-01–V-20)

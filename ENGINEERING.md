@@ -338,7 +338,7 @@ argument, not open work.
   (`compiler/front/sema.orb:3342`, `:3353`), so a check placed after that bail
   would skip exactly the dead arms.
 - **Shadowing.** (Record, shipped as `D023`.) Shadowing is intended:
-  `variableSymbol` (`compiler/ir/builder.orb:279`) and `resolveSymbol`
+  `variableSymbol` (`compiler/ir/builder.orb:289`) and `resolveSymbol`
   (`compiler/front/sema.orb:1521`) both resolve innermost-first on purpose, and
   same-scope re-declaration is already a hard error in `declareSymbolWithParams`
   (`compiler/front/sema.orb:1440`).
@@ -381,7 +381,7 @@ code path that does not run.
 
 The check was "a `var` at module scope, written from a handler". There are no
 module-scope `var`s: E1007 rejects them (`compiler/front/sema.orb:2508-2515`), and
-`compiler/ir/builder.orb:2794` records a surviving top-level `val` as a module
+`compiler/ir/builder.orb:2894` records a surviving top-level `val` as a module
 global. `generateRoutePreamble` (`compiler/emit/c_backend.orb:2038`) emits that
 global as a `#define` of an int or bool literal. `ENGINEERING.md` already said
 as much in its own §3 notes:
