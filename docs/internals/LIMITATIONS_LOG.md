@@ -706,7 +706,7 @@ each with a qualified pattern and with a bare pattern under its own scrutinee,
 and exits 0. The checker reads a payload from the owner the program wrote --
 `variantPayloadAt(sema, owner, variantName, idx)` (`compiler/front/sema.orb:790`)
 -- and a bare pattern resolves through the scrutinee's type in `bareVariantOwner`
-(`compiler/ir/builder.orb:2415`). The constructor macro carries both names:
+(`compiler/ir/builder.orb:2431`). The constructor macro carries both names:
 `val mvMacro = cUserName(mvType.name + "_" + mvName)`
 (`compiler/emit/c_backend.orb:100`) where it read `cUserName(mvName)`. The two
 programs that would have collided link and run, which is what the name is for.
@@ -1246,7 +1246,7 @@ identifier reports, and the canonical text suppressed in every file that used
 one. It emits `list` now and both readers answer `list`. Since 2026-11-05 a
 literal whose elements answer one type emits that text -- `list<int>` for
 `[1, 2]` -- and the kind is read off the elements the way the build IR reads it
-(`listLiteralKindName`, `compiler/ir/builder.orb:1725`). A literal with no
+(`listLiteralKindName`, `compiler/ir/builder.orb:1741`). A literal with no
 elements keeps bare `list`, because there is no element to read a kind off.
 `tests/frontend/list_literal.orb` pins both answers. Over the corpus the count
 fell 393 to 321 and the metric from 4 to 3 per mille: 33 loads, 35 calls and 4
@@ -1311,7 +1311,7 @@ write into it. The `if` half landed on 2026-11-05 with that convention stated in
 `docs/architecture/TYPED_IR.md`: both arms write one name with `bind unit join2 v2`
 and `bind unit join2 v5`, and the block after the branches reads it with
 `load int join2`. The type is the then branch's -- `branchTypeName`
-(`compiler/ir/builder.orb:2134`) reads it that way -- taken only when the else
+(`compiler/ir/builder.orb:2150`) reads it that way -- taken only when the else
 branch answers the same type, because one `instr` line carries one type and a join
 of two different ones is not a statement the text can make. Over the corpus the `If`
 row goes from 30 give-ups to 1 (the refusal above), 21 loads and 2 binary operands

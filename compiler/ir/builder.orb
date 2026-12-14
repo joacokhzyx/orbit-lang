@@ -101,12 +101,24 @@ model IRBuilder {
     // that holds the name is the defect class this language already refused for
     // generic models.
     expectedUnionInstance: string
+    // Sorted name indexes over module.functions (first declaration wins,
+    // as findFunction scans) and returnTypes (last registration wins, as
+    // lookupLastVariableType scans backwards). Built lazily and rebuilt
+    // when the source list grows: function bodies and generic instances
+    // append during pass 3, so a stale index would answer for a module
+    // that no longer exists.
+    fnIdxNames: list < string >
+    fnIdxFuncs: list < IRFunction >
+    fnIdxBuiltFor: int
+    rtIdxNames: list < string >
+    rtIdxTypes: list < string >
+    rtIdxBuiltFor: int
 }
 
 fn initIRBuilder() -> IRBuilder {
     val mod = initIRModule()
     val mainFn = initIRFunction("orbit_main")
-    return IRBuilder(mod, mainFn, 0, [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], 0, [], 0, [], [], [], [], "")
+    return IRBuilder(mod, mainFn, 0, [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], 0, [], 0, [], [], [], [], "", [], [], -1, [], [], -1)
 }
 
 model Variable {
@@ -396,8 +408,12 @@ fn builtinReturnType(name: string) -> string {
 }
 
 fn lookupFunctionReturnType(builder: IRBuilder, name: string) -> string {
-    val fromTable = lookupLastVariableType(builder.returnTypes, name, "unknown")
-    if fromTable != "unknown" { return fromTable }
+    builderBuildReturnIndex(builder)
+    val hit = builderIdxFind(builder.rtIdxNames, name)
+    if hit >= 0 {
+        val fromTable = builder.rtIdxTypes.get(hit)
+        if fromTable != "unknown" { return fromTable }
+    }
     // Builtins live in builtinReturnType, not in a startup table, so there is
     // only one list that can drift. User functions still come from the table.
     val builtin = builtinReturnType(name)
@@ -1232,7 +1248,7 @@ fn ensureFnInstance(builder: IRBuilder, name: string, bindings: list < string >)
     // `f` unchanged without parameters, `f_int` with them, joined the way the
     // models and the unions join theirs: one `instanceName` for all three.
     val inst = instanceName(name, bindings)
-    if findFunction(builder.module, inst) >= 0 { return inst }
+    if builderFindFunction(builder, inst) != NULL { return inst }
     match genericFnByName(builder, name) {
         ASTNode.FunctionDecl(fd) => {
             val params = genericFnParamNames(fd)
@@ -2093,7 +2109,7 @@ fn resolveExprType(builder: IRBuilder, node: ASTNode) -> string {
             // function wins over a shadowing value, the way sema resolves
             // the callee: the value needs its own name to be called.
             if calleeIsMember == false && calleeName != "" {
-                if findFunction(builder.module, calleeName) < 0 {
+                if builderFindFunction(builder, calleeName) == NULL {
                     val vt = lookupVariable(builder, calleeName)
                     if builderIsFnType(vt) { return builderFnTypeReturn(vt) }
                 }
@@ -2101,7 +2117,7 @@ fn resolveExprType(builder: IRBuilder, node: ASTNode) -> string {
             // `Bag(7, xs)` constructs a model, so the call is worth the model's
             // name; without it `val bag = Bag(...)` bound bag to unknown and
             // `bag.names.get(1)` had no field type to read an element kind from.
-            if calleeIsMember == false && calleeName != "" && findFunction(builder.module, calleeName) < 0 {
+            if calleeIsMember == false && calleeName != "" && builderFindFunction(builder, calleeName) == NULL {
                 if modelDeclared(builder, calleeName) { return calleeName }
             }
             return lookupFunctionReturnType(builder, calleeName)
@@ -2618,18 +2634,210 @@ fn registerFunctionSignature(builder: IRBuilder, node: ASTNode) {
 // One entry of a register-type list replaced, the list rebuilt. The other
 // module closure has setStrAt for this, and cross-file names are closed,
 // so this is the local spelling: same shape, distinct global name.
+// In place, deliberately: every caller assigns the result straight
+// back to the same field it passed in, and no reader retains the list
+// across a retype (operandTypeName/unaryResultType borrow it for one
+// immediate read; emission reads the final list). The old copy-per-
+// retype made annotated declarations in large functions quadratic in
+// register count. Callers bounds-check idx before calling.
 fn setRegisterTypeAt(regTypes: list < string >, idx: int, value: string) -> list < string > {
-    val out = []
+    regTypes.set(idx, value)
+    return regTypes
+}
+
+// Byte-wise name order for the builder indexes below (the same order
+// sema's root index uses, duplicated because cross-file names are
+// closed). Equality is the same test the linear scans used.
+fn builderNameLess(a: string, b: string) -> bool {
+    val la = a.len()
+    val lb = b.len()
     var i = 0
-    while i < regTypes.len() {
-        if i == idx {
-            out.push(value)
-        } else {
-            out.push(regTypes.get(i))
-        }
+    while i < la && i < lb {
+        val ca = orbit_string_char_at_selfhost(a, i)
+        val cb = orbit_string_char_at_selfhost(b, i)
+        if ca != cb { return ca < cb }
         i = i + 1
     }
-    return out
+    return la < lb
+}
+
+fn builderIdxFind(names: list < string >, name: string) -> int {
+    var lo = 0
+    var hi = names.len()
+    while lo < hi {
+        val mid = (lo + hi) / 2
+        val midName = names.get(mid)
+        if midName == name { return mid }
+        if builderNameLess(midName, name) {
+            lo = mid + 1
+        } else {
+            hi = mid
+        }
+    }
+    return -1
+}
+
+// Stable bottom-up merge sort of the parallel function-index lists.
+fn builderSortFuncs(builder: IRBuilder) {
+    val n = builder.fnIdxNames.len()
+    var width = 1
+    while width < n {
+        var lo = 0
+        while lo < n {
+            var mid = lo + width
+            if mid > n { mid = n }
+            var hi = lo + width * 2
+            if hi > n { hi = n }
+            val tnames: list < string > = []
+            val tfuncs: list < IRFunction > = []
+            var i = lo
+            var j = mid
+            while i < mid && j < hi {
+                if builderNameLess(builder.fnIdxNames.get(j), builder.fnIdxNames.get(i)) {
+                    tnames.push(builder.fnIdxNames.get(j))
+                    tfuncs.push(builder.fnIdxFuncs.get(j))
+                    j = j + 1
+                } else {
+                    tnames.push(builder.fnIdxNames.get(i))
+                    tfuncs.push(builder.fnIdxFuncs.get(i))
+                    i = i + 1
+                }
+            }
+            while i < mid {
+                tnames.push(builder.fnIdxNames.get(i))
+                tfuncs.push(builder.fnIdxFuncs.get(i))
+                i = i + 1
+            }
+            while j < hi {
+                tnames.push(builder.fnIdxNames.get(j))
+                tfuncs.push(builder.fnIdxFuncs.get(j))
+                j = j + 1
+            }
+            var k = lo
+            var t = 0
+            while k < hi {
+                builder.fnIdxNames.set(k, tnames.get(t))
+                builder.fnIdxFuncs.set(k, tfuncs.get(t))
+                k = k + 1
+                t = t + 1
+            }
+            lo = lo + width * 2
+        }
+        width = width * 2
+    }
+}
+
+fn builderBuildFuncIndex(builder: IRBuilder) {
+    if builder.fnIdxBuiltFor == builder.module.functions.len() { return }
+    builder.fnIdxNames = []
+    builder.fnIdxFuncs = []
+    var i = 0
+    while i < builder.module.functions.len() {
+        val f: IRFunction = builder.module.functions.get(i)
+        builder.fnIdxNames.push(f.name)
+        builder.fnIdxFuncs.push(f)
+        i = i + 1
+    }
+    builderSortFuncs(builder)
+    val cnames: list < string > = []
+    val cfuncs: list < IRFunction > = []
+    var r = 0
+    while r < builder.fnIdxNames.len() {
+        if cnames.len() == 0 || cnames.get(cnames.len() - 1) != builder.fnIdxNames.get(r) {
+            cnames.push(builder.fnIdxNames.get(r))
+            cfuncs.push(builder.fnIdxFuncs.get(r))
+        }
+        r = r + 1
+    }
+    builder.fnIdxNames = cnames
+    builder.fnIdxFuncs = cfuncs
+    builder.fnIdxBuiltFor = builder.module.functions.len()
+}
+
+fn builderFindFunction(builder: IRBuilder, name: string) -> IRFunction {
+    builderBuildFuncIndex(builder)
+    val hit = builderIdxFind(builder.fnIdxNames, name)
+    if hit >= 0 { return builder.fnIdxFuncs.get(hit) }
+    return NULL
+}
+
+// Stable merge sort of the parallel return-type index lists.
+fn builderSortRtypes(builder: IRBuilder) {
+    val n = builder.rtIdxNames.len()
+    var width = 1
+    while width < n {
+        var lo = 0
+        while lo < n {
+            var mid = lo + width
+            if mid > n { mid = n }
+            var hi = lo + width * 2
+            if hi > n { hi = n }
+            val tnames: list < string > = []
+            val ttypes: list < string > = []
+            var i = lo
+            var j = mid
+            while i < mid && j < hi {
+                if builderNameLess(builder.rtIdxNames.get(j), builder.rtIdxNames.get(i)) {
+                    tnames.push(builder.rtIdxNames.get(j))
+                    ttypes.push(builder.rtIdxTypes.get(j))
+                    j = j + 1
+                } else {
+                    tnames.push(builder.rtIdxNames.get(i))
+                    ttypes.push(builder.rtIdxTypes.get(i))
+                    i = i + 1
+                }
+            }
+            while i < mid {
+                tnames.push(builder.rtIdxNames.get(i))
+                ttypes.push(builder.rtIdxTypes.get(i))
+                i = i + 1
+            }
+            while j < hi {
+                tnames.push(builder.rtIdxNames.get(j))
+                ttypes.push(builder.rtIdxTypes.get(j))
+                j = j + 1
+            }
+            var k = lo
+            var t = 0
+            while k < hi {
+                builder.rtIdxNames.set(k, tnames.get(t))
+                builder.rtIdxTypes.set(k, ttypes.get(t))
+                k = k + 1
+                t = t + 1
+            }
+            lo = lo + width * 2
+        }
+        width = width * 2
+    }
+}
+
+fn builderBuildReturnIndex(builder: IRBuilder) {
+    if builder.rtIdxBuiltFor == builder.returnTypes.len() { return }
+    builder.rtIdxNames = []
+    builder.rtIdxTypes = []
+    var i = 0
+    while i < builder.returnTypes.len() {
+        val v: Variable = builder.returnTypes.get(i)
+        builder.rtIdxNames.push(v.name)
+        builder.rtIdxTypes.push(v.typeVal)
+        i = i + 1
+    }
+    builderSortRtypes(builder)
+    val cnames: list < string > = []
+    val ctypes: list < string > = []
+    var r = 0
+    while r < builder.rtIdxNames.len() {
+        if cnames.len() > 0 && cnames.get(cnames.len() - 1) == builder.rtIdxNames.get(r) {
+            ctypes.set(cnames.len() - 1, builder.rtIdxTypes.get(r))
+        } else {
+            cnames.push(builder.rtIdxNames.get(r))
+            ctypes.push(builder.rtIdxTypes.get(r))
+        }
+        r = r + 1
+    }
+    builder.rtIdxNames = cnames
+    builder.rtIdxTypes = ctypes
+    builder.rtIdxBuiltFor = builder.returnTypes.len()
 }
 
 fn findFunction(module: IRModule, name: string) -> int { var i = 0
@@ -2660,9 +2868,9 @@ fn builderFnTypeReturn(t: string) -> string {
 }
 
 fn fnTypeSpellingFor(builder: IRBuilder, name: string) -> string {
-    val idx = findFunction(builder.module, name)
-    if idx < 0 { return "" }
-    val f: IRFunction = builder.module.functions.get(idx)
+    val f0 = builderFindFunction(builder, name)
+    if f0 == NULL { return "" }
+    val f: IRFunction = f0
     var out = "fn("
     var i = 0
     while i < f.paramTypes.len() {
@@ -2726,9 +2934,8 @@ fn buildAST(builder: IRBuilder, rootNode: ASTNode) -> IRModule {
 }
 
 fn getOrCreateFunction(builder: IRBuilder, name: string) -> IRFunction {
-    val idx = findFunction(builder.module, name)
-    if idx >= 0 {
-        val found: IRFunction = builder.module.functions.get(idx)
+    val found = builderFindFunction(builder, name)
+    if found != NULL {
         return found
     }
     val func = initIRFunction(name)
@@ -2955,10 +3162,9 @@ fn unquoteString(s: string) -> string {
 }
 
 fn getOrCreateRouteFunction(builder: IRBuilder, name: string, method: string, path: string) -> IRFunction {
-    val idx = findFunction(builder.module, name)
-    if idx >= 0 {
-        val found: IRFunction = builder.module.functions.get(idx)
-        return found
+    val found0 = builderFindFunction(builder, name)
+    if found0 != NULL {
+        return found0
     }
     val func = initRouteFunction(name, method, path)
     builder.module.functions.push(func)
@@ -4556,7 +4762,7 @@ fn buildResHeaderCall(builder: IRBuilder, c: CallNode, memberName: string) -> in
 fn callResultType(builder: IRBuilder, callName: string) -> string {
     val declared = lookupFunctionReturnType(builder, callName)
     if declared != "unknown" { return declared }
-    if findFunction(builder.module, callName) >= 0 { return "unknown" }
+    if builderFindFunction(builder, callName) != NULL { return "unknown" }
     if callName == "print" { return "void" }
     if modelDeclared(builder, callName) && genericModelByName(builder, callName) == NULL { return callName }
     return "unknown"
@@ -5163,7 +5369,7 @@ fn buildCall(builder: IRBuilder, c: CallNode) -> int {
                         ir_emit(builder.currentFunction, instr)
                         return resReg
                     }
-                    if builder.module.runtimeModule && isRuntimeBuiltinName(lit.text) && findFunction(builder.module, lit.text) < 0 {
+                    if builder.module.runtimeModule && isRuntimeBuiltinName(lit.text) && builderFindFunction(builder, lit.text) == NULL {
                         return buildRuntimeBuiltin(builder, lit.text, c)
                     }
                     // Regular function call. Evaluate every argument first so a
@@ -5188,7 +5394,7 @@ fn buildCall(builder: IRBuilder, c: CallNode) -> int {
                     // direct emission below would call a symbol nothing
                     // declares. A declared function wins, the way sema
                     // resolves the callee.
-                    if findFunction(builder.module, lit.text) < 0 {
+                    if builderFindFunction(builder, lit.text) == NULL {
                         val vsig = lookupVariable(builder, lit.text)
                         if builderIsFnType(vsig) {
                             return buildFnVarCall(builder, c, vsig)
@@ -5196,11 +5402,10 @@ fn buildCall(builder: IRBuilder, c: CallNode) -> int {
                     }
                     // A parameter whose type is written is a position with a type
                     // in it, which is what an argument carrying no payload reads.
-                    val calleeIdx = findFunction(builder.module, callName)
+                    val calleeFn0 = builderFindFunction(builder, callName)
                     var calleeParams: list < string > = []
-                    if calleeIdx >= 0 {
-                        val calleeFn: IRFunction = builder.module.functions.get(calleeIdx)
-                        calleeParams = calleeFn.paramTypes
+                    if calleeFn0 != NULL {
+                        calleeParams = calleeFn0.paramTypes
                     }
                     val argVals: list < IRValue > = []
                     var ai = 0
