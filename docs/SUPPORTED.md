@@ -203,7 +203,8 @@ as a baseline, not "just to see". Three independent reasons:
 
 Instruments that stay on the reference toolchain: `scripts/admission_gate.py
 load`, `scripts/measure.py measure-selfhost`, the `/_ledger` energy columns.
-`docs/internals/PERF.md` and `docs/internals/ENERGY.md` record what those instruments say.
+The instruments themselves are the ledger endpoints named in the commands
+reference; no separate measurement record is published.
 A tcc timing belongs in neither file.
 
 ### Rule 2 — the multithreaded server always builds with gcc
@@ -332,8 +333,8 @@ language server, joules on Windows (no sensor - CPU time plus
 memory is the proxy), and latency percentiles split by outcome (the
 ok/error request counters are split; the percentiles are not).
 Multipart uploads, both migration directions and graceful
-drain on Windows used to be on this list and work now. Full list with workarounds:
-[Known Limitations](internals/LIMITATIONS_LOG.md).
+drain on Windows used to be on this list and work now. The current
+list with workarounds is [below](#what-is-not-supported-yet).
 
 **8. When does `create()` return `false`?**
 When the `id` already exists - it is the primary key - or when
@@ -422,28 +423,23 @@ one focused test per behavior. Start with
 examples help more than feature requests right now.
 ## What is not supported yet
 
-The list below is what a program cannot rely on today. Each item links to the
-measurement, its date and its command in
-[the dated record](internals/LIMITATIONS_LOG.md).
+The list below is what a program cannot rely on today.
 
 - **The language server answers diagnostics and nothing else.** `orbit lsp`
   publishes what `orbit check` answers and has no completion, hover or
   navigation; `editors/vscode/` highlights the language and runs `orbit check`
-  on save ([measured](internals/LIMITATIONS_LOG.md#an-editor-gets-checks-on-save-not-a-language-server)).
+  on save.
 - **`orbit cluster` is single-host.** It starts N copies of one service on this
-  machine: no shared state, no proxy, no failover ([measured](internals/LIMITATIONS_LOG.md#cluster-is-single-host-only)).
+  machine: no shared state, no proxy, no failover.
 - **Energy is measured only where sensors exist.** Joules come from Linux RAPL;
-  on Windows the ledger reports CPU time and memory instead
-  ([measured](internals/LIMITATIONS_LOG.md#no-joules-on-windows)).
-- **Writes cover the measured set.** `Model.create`, `update` and `delete`
+  on Windows the ledger reports CPU time and memory instead.
+- **Writes cover a defined set.** `Model.create`, `update` and `delete`
   report whether they changed a row, and a duplicate primary key or a missing
   table is `false`; constraints and ad-hoc DDL outside that set are not
-  measured ([measured](internals/LIMITATIONS_LOG.md#writes-work-but-duplicates-and-missing-tables-fail)).
+  supported.
 - **Generic inference is one rule, not a solver.** `Box { v: 1 }` instantiates
   from the value written for the field that uses `T`; a parameter written as
-  `Box` with no argument does not infer one
-  ([measured](internals/LIMITATIONS_LOG.md#a-generic-model-monomorphises-an-expression-infers-the-argument-a-signature-writes-it)).
+  `Box` with no argument does not infer one.
 - **`orbit doctor` fits the machine and skips tool state.** One process
   typechecks the tree it walks, so the scan has to fit the ceiling on committed
-  bytes; dot-directories and what `.gitignore` names are not scanned
-  ([measured](internals/LIMITATIONS_LOG.md#doctor-over-a-whole-tree-fits-the-machine-it-runs-on)).
+  bytes; dot-directories and what `.gitignore` names are not scanned.

@@ -4,7 +4,7 @@
 > architecture that exists today: the self-hosted pipeline in `compiler/`, the C
 > runtime in `runtime/`, the gates in `scripts/`, and the test corpora in
 > `tests/`. For the bootstrap trust model see
-> [internals/SOVEREIGNTY.md](internals/SOVEREIGNTY.md).
+> [VERIFICATION.md](VERIFICATION.md).
 
 ---
 
@@ -235,7 +235,7 @@ with its fraction: `val a = 1.5` then `print(a)` prints `1.5`, and
 
 For a user, the summary is: **annotate your bindings where a value crosses a
 boundary, and treat a value the checker reports as `unknown` as the one place
-the compiler will not help you.** `internals/LIMITATIONS_LOG.md` records what
+the compiler will not help you.** `SUPPORTED.md` records what
 that costs. `docs/LANGUAGE_REFERENCE.md#imports-and-visibility` covers the
 other place the same missing types bite, at import boundaries.
 
@@ -266,11 +266,11 @@ drift afterwards.
 
 Terms in this section (canonical, seed, seed2, chain2, chain3, promote,
 `PUBLISHED_C`, amalgamate) are defined once in the
-[Sovereignty glossary](internals/SOVEREIGNTY.md#glossary---canonical-bootstrap-terms)
+the canonical terms in [VERIFICATION.md](VERIFICATION.md)
 and not redefined here. Promotion is the only operation that replaces the
 canonical. It is explicit and reviewable. For what is trusted vs verified
 and where amalgamation fits, see the
-[trust-boundary diagram](internals/SOVEREIGNTY.md#trust-boundary-what-is-trusted-vs-verified).
+the trust boundary in [VERIFICATION.md](VERIFICATION.md).
 
 ---
 
@@ -467,11 +467,11 @@ allocations from an O(1) TLS bump path. Nothing in the generated server ever
 opened a session: `tls_oracle_session.active` stayed 0 and the prediction
 tables stayed cold. The last code that read those tables was the ledger's
 `arena_overflow` / `arena_max_bytes`. Those are now measured from the arena that
-served the request (see [PERF.md](internals/PERF.md), "Arena telemetry is a fold"). With
+served the request. With
 no consumer left, the predictor is gone, and with it the TLS branch the
 allocator carried on every allocation. The predictive pre-reservation design is
 in the history rather than the tree: `git log -- runtime/oracle.c`.
-See [internals/ARENA.md](internals/ARENA.md).
+See the memory section of [LANGUAGE_REFERENCE.md](LANGUAGE_REFERENCE.md).
 
 ---
 
@@ -500,7 +500,7 @@ and a max. There is no histogram, so there is no P50 / P95 / P99 to compute,
 and `system.*` exposes no latency distribution either. The hardware energy
 accounting sits alongside it rather than on top of it:
 `runtime/energy.c` samples the platform energy sensor on its own thread and
-`runtime/ledger.c` records the accounting entries. See [ENERGY.md](internals/ENERGY.md).
+`runtime/ledger.c` records the accounting entries. See `COMMANDS.md` for the ledger endpoints.
 
 ---
 

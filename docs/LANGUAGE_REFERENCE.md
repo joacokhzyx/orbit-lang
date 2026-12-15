@@ -345,7 +345,7 @@ The compiler does not check everything. The rules below are the gaps to code
 around. The mechanism underneath is
 [the value model](ARCHITECTURE.md#the-value-model-one-machine-word-no-tag).
 The full list of programs that compile and compute the wrong answer is in
-[known limitations](internals/LIMITATIONS_LOG.md).
+[what is not supported yet](SUPPORTED.md).
 
 ### An `int` is 64 bits and it wraps silently
 
@@ -950,7 +950,7 @@ payload, and `tests/std/test_option.orb` covers the positions that write an
 instance.
 
 What the language still cannot express is in
-[Known Limitations](internals/LIMITATIONS_LOG.md). A module that would need one of those
+See `SUPPORTED.md`. A module that would need one of those
 goes into quarantine, and its header names the feature that has to land first.
 
 ## System telemetry
@@ -981,8 +981,8 @@ Every server records per-route handler cost automatically - no annotations.
 `/_ledger` serves a live table (loopback only), `/_ledger/data` the same as
 JSON. Columns: requests, mean ms, p50/p95/p99 µs, DB share, energy, source.
 Percentiles are estimated inside the bucket that holds them, anchored on the
-mean of the requests that bucket received. The energy column is estimated
-(see `docs/internals/ENERGY.md`). Paths starting with `/_` are reserved for
+mean of the requests that bucket received. The energy column is estimated.
+Paths starting with `/_` are reserved for
 runtime endpoints. Do not define routes there.
 
 ## Compiler commands
@@ -1013,7 +1013,7 @@ the supported list and exit codes.
 
 This reference states current behavior only. History lives in git. The value
 model is described in [ARCHITECTURE.md](ARCHITECTURE.md), measured gaps in
-[the limitations log](internals/LIMITATIONS_LOG.md), module APIs in the `std/`
+the supported-limits list in `SUPPORTED.md`, module APIs in the `std/`
 headers (exercised under `tests/std/`), and command details in
 [COMMANDS.md](COMMANDS.md).
 
@@ -1344,7 +1344,7 @@ Orbit allocates from arenas, not from a general heap. An arena reserves
 64 MB of address space, commits pages as its bump cursor advances, and frees
 everything at once by resetting the region. There is no per-object free and no
 tracing collector. `std/sys/arena.orb` exposes the epoch API; the layout and
-its measurements are in [internals/ARENA.md](internals/ARENA.md).
+its behavior is specified in this reference.
 
 ## Imports and visibility
 

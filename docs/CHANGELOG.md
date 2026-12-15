@@ -33,7 +33,7 @@ headed `rc.2` through `rc.5` and `0.1.0` are folded in below, each under the
 date it was written, because their contents are what this candidate
 contains. Windows builds with clang, Linux with gcc, and the native backend
 needs R6, which CI does not set. Known limitations: [Known Limitations]
-(internals/LIMITATIONS_LOG.md).
+(see `SUPPORTED.md`).
 
 ### Fixed in this candidate
 
@@ -394,7 +394,7 @@ causes: the DB subset rule it keeps, and a runtime symbol older than its pin.
   unknown and 0 with no diagnostic: 12,670 + 1,196 + 46 + 4,821 + 6,756. The
   census script did not change what the compiler does, so the compiler never
   had a silent class; the gate's `silent_per_mille` moved from 136 to 0 and
-  `internals/LIMITATIONS_LOG.md` now names what the number guards.
+  The supported-limits list in `SUPPORTED.md` now names what the number guards.
 
 - **Latency percentiles keep their meaning above 100 ms.** The histogram was
   1000 buckets of 100 µs and one overflow slot, so a 300 ms p99 and a 40 s p99
@@ -602,7 +602,7 @@ Language:
   byte-identical C. Pinned by `tests/suite/object_literal_cross_function.orb`
   and `object_literal_missing_key.orb`; the residuals (an undeclared
   cross-function read, a chained `o.deep.x`) are recorded in
-  [Known Limitations](internals/LIMITATIONS_LOG.md).
+  [Known Limitations](see `SUPPORTED.md`).
 - **A `port` declaration names the port the server binds.** The checker now
   validates the value - an integer literal 1..65535, anything else is the
   new E1008 - and the emitted server binds it; `argv[1]` still overrides at

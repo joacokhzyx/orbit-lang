@@ -9,7 +9,7 @@
 Orbit is a statically typed language for APIs and microservices. Every request gets its own memory arena, its own compute budget and its own line in a cost ledger. The compiler is written in Orbit and rebuilds itself from a single C file.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Self-hosted](https://img.shields.io/badge/compiler-self--hosted-blueviolet)](docs/internals/SOVEREIGNTY.md)
+[![Self-hosted](https://img.shields.io/badge/compiler-self--hosted-blueviolet)](docs/VERIFICATION.md)
 [![Status](https://img.shields.io/badge/status-0.1.0%20pre--release-orange)](docs/SUPPORTED.md#what-is-not-supported-yet)
 
 ## A service in one file
@@ -109,7 +109,7 @@ See the [Command Reference](docs/COMMANDS.md).
 
 One maintainer builds Orbit, working with AI coding agents under written rules ([`AGENTS.md`](AGENTS.md)). The rules keep the work checkable: the compiler must rebuild itself byte for byte, the behavior suite and the negative suite must pass, and the writing rules require every claim in the documentation to carry a command or a number.
 
-The trusted root is C source you can read, not a binary. See [Compiler Sovereignty](docs/internals/SOVEREIGNTY.md).
+The trusted root is C source you can read, not a binary. See [Verifying Orbit](docs/VERIFICATION.md).
 
 ## Documentation
 
@@ -117,7 +117,7 @@ The [documentation map](docs/README.md) lists every page by the question it answ
 
 - [Getting Started](docs/GETTING_STARTED.md), [FAQ](docs/SUPPORTED.md#frequently-asked-questions), [Known Limitations](docs/SUPPORTED.md#what-is-not-supported-yet)
 - [Language Reference](docs/LANGUAGE_REFERENCE.md), [Language Tour](docs/GETTING_STARTED.md#a-thirty-minute-tour)
-- [Architecture](docs/ARCHITECTURE.md), [Performance](docs/internals/PERF.md), [Changelog](docs/CHANGELOG.md)
+- [Architecture](docs/ARCHITECTURE.md), [Verifying Orbit](docs/VERIFICATION.md), [Changelog](docs/CHANGELOG.md)
 - [Platform Support](docs/SUPPORTED.md#platforms), [Versioning](docs/SUPPORTED.md#versions-and-compatibility), [Server Examples](examples/README.md)
 
 ## Repository layout
