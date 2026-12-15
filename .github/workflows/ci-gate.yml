@@ -723,7 +723,8 @@ jobs:
             git diff --name-only -- tests/parity/golden | while read -r f; do
               [ -n "$f" ] && mkdir -p "promote-out/$(dirname "$f")" && cp "$f" "promote-out/$f"; done
           fi
-          "$PY" scripts/dev.py promote-diff > promote-out/promote-diff.txt || true
+          "$PY" scripts/dev.py promote-diff > promote-out/promote-diff.txt
+          test -s promote-out/promote-diff.txt || { echo "promote-diff report is empty"; exit 1; }
           git diff --name-only > promote-out/changed-files.txt
           CANON_SHA="$(sha256sum compiler/selfhost/stage3.exe.c | awk '{print $1}')"
           PUB="$(grep -oE 'PUBLISHED_C = "[0-9A-F]{64}"' scripts/trust.py | grep -oE '[0-9A-F]{64}')"
