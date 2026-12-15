@@ -174,10 +174,16 @@ def ensure_runtime_archive():
     """
     cc = os.environ.get("ORBIT_CC") or os.environ.get("CC") or "gcc"
     out = ROOT / ".orbit" / "lib" / "libruntime_net.a"
+    # Without ORBIT_R6, mklib compiles the gen/ modules with cc. With it
+    # (the native CI job sets it for the kernel builds) mklib instead
+    # drives the freshly built r6 for those modules, and that r6 prints
+    # nothing for --version in this context (measured 2026-12-15).
+    env = dict(os.environ)
+    env.pop("ORBIT_R6", None)
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "mklib_runtime.py"),
          "--cc", cc, "--out", str(out)],
-        capture_output=True, text=True, cwd=str(ROOT), timeout=RUN_TIMEOUT_S)
+        capture_output=True, text=True, cwd=str(ROOT), timeout=RUN_TIMEOUT_S, env=env)
     if proc.returncode != 0:
         raise SystemExit("perf_gate: runtime archive build failed:\n%s\n%s"
                          % (proc.stdout[-500:], proc.stderr[-500:]))
