@@ -55,6 +55,7 @@ checking a number does.
 | [`internals/SUBLEASES.md`](internals/SUBLEASES.md) | Proposed sub-leases: budgets on functions, with refusal as a recoverable error instead of a whole-request 503 |
 | [`internals/BUILD_COST.md`](internals/BUILD_COST.md) | What compiling Orbit costs per bootstrap stage, and what shards, stable names, the CI promote lane and per-shard caching changed |
 | [`internals/DESIGN_CRITIQUE.md`](internals/DESIGN_CRITIQUE.md) | A critical audit of the language, the repo structure and the docs, with a direction for making Orbit writable by AI agents |
+| [`internals/RENEWAL.md`](internals/RENEWAL.md) | Renewal plan: minimal public documentation, self-sufficient build without Python on the critical path, and the phase order with exit criteria |
 
 ## Authority
 
