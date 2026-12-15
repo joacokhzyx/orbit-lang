@@ -54,6 +54,7 @@ checking a number does.
 | [`internals/REPRESENTATION.md`](internals/REPRESENTATION.md) | Proposed representation change: binary-safe values and an explicit allocation-failure channel |
 | [`internals/SUBLEASES.md`](internals/SUBLEASES.md) | Proposed sub-leases: budgets on functions, with refusal as a recoverable error instead of a whole-request 503 |
 | [`internals/BUILD_COST.md`](internals/BUILD_COST.md) | What compiling Orbit costs per bootstrap stage, and what shards, stable names, the CI promote lane and per-shard caching changed |
+| [`internals/DESIGN_CRITIQUE.md`](internals/DESIGN_CRITIQUE.md) | A critical audit of the language, the repo structure and the docs, with a direction for making Orbit writable by AI agents |
 
 ## Authority
 
