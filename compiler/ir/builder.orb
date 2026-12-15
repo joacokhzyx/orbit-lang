@@ -3101,6 +3101,11 @@ fn buildFunction(builder: IRBuilder, f: FunctionDeclNode) {
     // function must not renumber every later function's labels.
     val prevLabelCounter = builder.labelCounter
     builder.labelCounter = 0
+    // Same for varSeq: __sN names are function-local C variables, so the
+    // mint counter restarts here and a shadow added to this function does
+    // not renumber every later function's __s names.
+    val prevVarSeq = builder.varSeq
+    builder.varSeq = 0
     pushVariableScope(builder)
     var i = 0
     while i < f.params.len() {
@@ -3152,6 +3157,7 @@ fn buildFunction(builder: IRBuilder, f: FunctionDeclNode) {
     popVariableScope(builder)
     builder.currentFunction = prevFunc
     builder.labelCounter = prevLabelCounter
+    builder.varSeq = prevVarSeq
     endFnLocals(builder, prevLocalMark)
 }
 
@@ -3234,12 +3240,15 @@ fn buildRoute(builder: IRBuilder, r: RouteDeclNode) {
     builder.fnLocalMark = builder.fnLocals.len()
     val prevLabelCounter = builder.labelCounter
     builder.labelCounter = 0
+    val prevVarSeq = builder.varSeq
+    builder.varSeq = 0
     pushVariableScope(builder)
     buildNode(builder, r.body)
     ensureTrailingRet(func)
     popVariableScope(builder)
     builder.currentFunction = prevFunc
     builder.labelCounter = prevLabelCounter
+    builder.varSeq = prevVarSeq
     endFnLocals(builder, prevLocalMark)
 }
 
