@@ -1,0 +1,430 @@
+// trust promote-diff: what actually changed in the canonical between HEAD and
+// the working tree, with generated r_<n>/label_<n> numbering flattened.
+// Orbit-native twin of `trust.py promote-diff`; the unified diff itself is
+// produced by `git diff --no-index` (same reader the repo already requires)
+// so this tool owns only normalization, counting, and attribution.
+
+import "../host/extern.orb"
+
+fn pdCanonicalPath() -> string {
+    return "compiler/selfhost/stage3.exe.c"
+}
+
+fn pdChar(text: string, i: int) -> string {
+    return orbit_string_from_char_selfhost(orbit_string_char_at_selfhost(text, i))
+}
+
+fn pdIsDigit(code: int) -> bool {
+    return code >= 48 && code <= 57
+}
+
+fn pdIsIdentChar(code: int) -> bool {
+    return (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code == 95 || (code >= 48 && code <= 57)
+}
+
+fn pdNormalize(text: string) -> string {
+    // Flatten r_<digits> -> r and label_<digits> -> label, word-boundaried
+    // like the Python regex \b(r|label)_[0-9]+\b. Slot names (__sN) survive.
+    var out = ""
+    var i = 0
+    val n = text.len()
+    while i < n {
+        val rest = text.slice(i, n)
+        var replaced = false
+        if i == 0 || pdIsIdentChar(orbit_string_char_at_selfhost(text, i - 1)) == false {
+            if orbit_string_indexOf(rest, "label_") == 0 {
+                var j = i + 6
+                var digits = 0
+                while j < n && pdIsDigit(orbit_string_char_at_selfhost(text, j)) {
+                    j = j + 1
+                    digits = digits + 1
+                }
+                if digits > 0 && (j >= n || pdIsIdentChar(orbit_string_char_at_selfhost(text, j)) == false) {
+                    out = out + "label"
+                    i = j
+                    replaced = true
+                }
+            } else if orbit_string_indexOf(rest, "r_") == 0 {
+                var j = i + 2
+                var digits = 0
+                while j < n && pdIsDigit(orbit_string_char_at_selfhost(text, j)) {
+                    j = j + 1
+                    digits = digits + 1
+                }
+                if digits > 0 && (j >= n || pdIsIdentChar(orbit_string_char_at_selfhost(text, j)) == false) {
+                    out = out + "r"
+                    i = j
+                    replaced = true
+                }
+            }
+        }
+        if replaced == false {
+            out = out + pdChar(text, i)
+            i = i + 1
+        }
+    }
+    return out
+}
+
+fn pdSplitLines(text: string) -> list < string > {
+    val lines: list < string > = []
+    var start = 0
+    var i = 0
+    while i < text.len() {
+        if pdChar(text, i) == "\n" {
+            lines.push(text.slice(start, i))
+            start = i + 1
+        }
+        i = i + 1
+    }
+    if start < text.len() {
+        lines.push(text.slice(start, text.len()))
+    }
+    return lines
+}
+
+fn pdDefinitionName(line: string) -> string {
+    // ^(?:__attribute__((...)) )?TYPE NAME(  -- return NAME or "".
+    var s = line
+    if orbit_string_indexOf(s, "__attribute__") == 0 {
+        val close = orbit_string_indexOf(s, "))")
+        if close < 0 {
+            return ""
+        }
+        s = s.slice(close + 2, s.len())
+    }
+    var i = 0
+    while i < s.len() && pdChar(s, i) == " " {
+        i = i + 1
+    }
+    if i >= s.len() {
+        return ""
+    }
+    val first = orbit_string_char_at_selfhost(s, i)
+    // C keywords that open blocks but are not definitions.
+    if pdIsIdentChar(first) == false {
+        return ""
+    }
+    // Find the first '(' and take the identifier right before it.
+    var p = 0
+    var name = ""
+    var eqBefore = false
+    while p < s.len() {
+        val c = pdChar(s, p)
+        if c == "(" {
+            if eqBefore == false {
+                var b = p - 1
+                while b >= 0 && pdChar(s, b) == " " {
+                    b = b - 1
+                }
+                val e = b
+                while b >= 0 && pdIsIdentChar(orbit_string_char_at_selfhost(s, b)) {
+                    b = b - 1
+                }
+                if e > b {
+                    name = s.slice(b + 1, e + 1)
+                }
+            }
+            break
+        }
+        if c == "=" {
+            eqBefore = true
+        }
+        if c == ";" {
+            return ""
+        }
+        p = p + 1
+    }
+    if name == "if" || name == "for" || name == "while" || name == "switch" || name == "sizeof" {
+        return ""
+    }
+    return name
+}
+
+fn pdEnclosing(lines: list < string >, index: int) -> string {
+    var i = index
+    while i >= 0 {
+        val name = pdDefinitionName(lines.get(i))
+        if name != "" {
+            return name
+        }
+        i = i - 1
+    }
+    return "<file scope>"
+}
+
+fn pdContains(list: list < string >, value: string) -> bool {
+    var i = 0
+    while i < list.len() {
+        if list.get(i) == value {
+            return true
+        }
+        i = i + 1
+    }
+    return false
+}
+
+fn pdGitDiffNoIndex(oldText: string, newText: string) -> string {
+    // Materialize both sides under temp and let git produce unified diff.
+    // Normalized inputs are already flattened by the caller for the norm
+    // pass; raw pass passes the texts unchanged. Exit code 1 = differences.
+    val tmp = orbit_os_temp_dir_selfhost() + "/orbit-promote-diff"
+    orbit_os_mkdir_selfhost(tmp)
+    val oldPath = tmp + "/old.c"
+    val newPath = tmp + "/new.c"
+    orbit_file_write_selfhost(oldPath, oldText)
+    orbit_file_write_selfhost(newPath, newText)
+    // -U0 matches the Python side (difflib with n=0): no context lines, so
+    // hunks do not merge and attribution follows the same boundaries.
+    val out = orbit_os_exec_selfhost("git diff --no-index -U0 -- " + oldPath + " " + newPath)
+    return out
+}
+
+fn pdCountDiff(diffText: string) -> list < int > {
+    // Returns [added, removed, hunks]; header lines (+++ / ---) excluded,
+    // matching the Python counts over difflib output with n=0 context.
+    val lines = pdSplitLines(diffText)
+    var added = 0
+    var removed = 0
+    var hunks = 0
+    var i = 0
+    while i < lines.len() {
+        val l = lines.get(i)
+        if orbit_string_indexOf(l, "@@ ") == 0 || orbit_string_indexOf(l, "@@ -") == 0 {
+            hunks = hunks + 1
+        } else if orbit_string_indexOf(l, "+++") == 0 {
+            // file header, not content
+        } else if orbit_string_indexOf(l, "---") == 0 {
+            // file header, not content
+        } else if l.len() > 0 && pdChar(l, 0) == "+" {
+            added = added + 1
+        } else if l.len() > 0 && pdChar(l, 0) == "-" {
+            removed = removed + 1
+        }
+        i = i + 1
+    }
+    val result: list < int > = [added, removed, hunks]
+    return result
+}
+
+fn pdHunkNewStart(line: string) -> int {
+    // @@ -a[,b] +c[,d] @@  ->  c, or -1.
+    val plus = orbit_string_indexOf(line, "+")
+    if plus < 0 {
+        return -1
+    }
+    var i = plus + 1
+    var value = 0
+    var digits = 0
+    while i < line.len() {
+        val code = orbit_string_char_at_selfhost(line, i)
+        if pdIsDigit(code) == false {
+            break
+        }
+        value = value * 10 + (code - 48)
+        digits = digits + 1
+        i = i + 1
+    }
+    if digits == 0 {
+        return -1
+    }
+    return value
+}
+
+fn pdAttribute(normDiff: string, newLines: list < string >) -> list < string > {
+    val lines = pdSplitLines(normDiff)
+    val functions: list < string > = []
+    var newLn = 0
+    var i = 0
+    while i < lines.len() {
+        val l = lines.get(i)
+        val start = pdHunkNewStart(l)
+        if start >= 0 && orbit_string_indexOf(l, "@@") == 0 {
+            newLn = start
+        } else if l.len() > 0 && pdChar(l, 0) == "+" && orbit_string_indexOf(l, "+++") != 0 {
+            var idx = newLn - 1
+            if idx > newLines.len() - 1 {
+                idx = newLines.len() - 1
+            }
+            if idx < 0 {
+                idx = 0
+            }
+            val owner = pdEnclosing(newLines, idx)
+            if pdContains(functions, owner) == false {
+                functions.push(owner)
+            }
+            newLn = newLn + 1
+        } else if l.len() > 0 && pdChar(l, 0) == "-" && orbit_string_indexOf(l, "---") != 0 {
+            var idx = newLn - 1
+            if idx > newLines.len() - 1 {
+                idx = newLines.len() - 1
+            }
+            if idx < 0 {
+                idx = 0
+            }
+            val owner = pdEnclosing(newLines, idx)
+            if pdContains(functions, owner) == false {
+                functions.push(owner)
+            }
+        } else if l.len() > 0 && pdChar(l, 0) == " " {
+            newLn = newLn + 1
+        } else if l == "" {
+            newLn = newLn + 1
+        }
+        i = i + 1
+    }
+    // Stable insertion sort, matching the Python sorted(set(...)) order.
+    var a = 1
+    while a < functions.len() {
+        val key = functions.get(a)
+        var b = a - 1
+        while b >= 0 && orbit_string_cmp_selfhost(functions.get(b), key) > 0 {
+            functions.set(b + 1, functions.get(b))
+            b = b - 1
+        }
+        functions.set(b + 1, key)
+        a = a + 1
+    }
+    return functions
+}
+
+fn pdSelfTest() -> int {
+    val a = "  r_14 = 5;\n  goto label_9;\n  orbit_int_to_string(r_3);\n"
+    val b = "  r_77 = 5;\n  goto label_102;\n  orbit_int_to_string(r_1);\n"
+    if pdNormalize(a) != pdNormalize(b) {
+        print("self-test FAILED: renumbering registers and labels did not normalise to the same text")
+        return 1
+    }
+    if orbit_string_indexOf(pdNormalize(a), "orbit_int_to_string") < 0 {
+        print("self-test FAILED: normalisation destroyed a real identifier")
+        return 1
+    }
+    val c = "  r_1 = 5;\n  orbit_int_to_string(r_1);\n"
+    val d = "  r_1 = 5;\n  orbit_int_to_string(r_1, 2);\n"
+    if pdNormalize(c) == pdNormalize(d) {
+        print("self-test FAILED: a real code change normalised away")
+        return 1
+    }
+    val e = "  use_slot(r__s7);"
+    val f = "  use_slot(r__s9);"
+    if pdNormalize(e) == pdNormalize(f) {
+        print("self-test FAILED: static-slot numbering was flattened")
+        return 1
+    }
+    val anchor: list < string > = []
+    anchor.push("orbit_int o_plain(OrbitArena* arena) {")
+    anchor.push("  return 1;")
+    anchor.push("}")
+    anchor.push("__attribute__((hot)) orbit_string o_hot(OrbitArena* arena) {")
+    anchor.push("  return r_1;")
+    anchor.push("}")
+    if pdEnclosing(anchor, 1) != "o_plain" {
+        print("self-test FAILED: a plain definition was attributed wrongly")
+        return 1
+    }
+    if pdEnclosing(anchor, 4) != "o_hot" {
+        print("self-test FAILED: an __attribute__-prefixed definition was attributed wrongly")
+        return 1
+    }
+    val rep = pdGitDiffNoIndex(pdNormalize(a), pdNormalize(a))
+    val counts = pdCountDiff(rep)
+    if counts.get(0) != 0 || counts.get(1) != 0 {
+        print("self-test FAILED: identical input produced a non-empty diff")
+        return 1
+    }
+    print("Finished promote-diff self-test: register and label renumbering flattens, slot numbering and real changes survive, a definition behind an __attribute__ prefix is its own function, identical input is empty.")
+    return 0
+}
+
+fn runTrustPromoteDiff() {
+    var selfTest = false
+    var expectNone = false
+    var i = 2
+    while i < orbit_os_argc_selfhost() {
+        val a = orbit_os_argv_selfhost(i)
+        if a == "--self-test" {
+            selfTest = true
+        }
+        if a == "--expect-none" {
+            expectNone = true
+        }
+        i = i + 1
+    }
+    if selfTest {
+        val rc = pdSelfTest()
+        if rc != 0 {
+            orbit_os_exit_selfhost(rc)
+        }
+        return
+    }
+    val headOut = orbit_os_exec_selfhost("git show HEAD:" + pdCanonicalPath())
+    if headOut == "" {
+        orbit_os_write_stderr_selfhost("Failed: " + pdCanonicalPath() + " is not in HEAD. There is no previous version to compare against.\n")
+        orbit_os_exit_selfhost(2)
+        return
+    }
+    val newText = orbit_file_read_selfhost(pdCanonicalPath())
+    if newText == "" {
+        orbit_os_write_stderr_selfhost("Failed: " + pdCanonicalPath() + " is not in HEAD. There is no previous version to compare against.\n")
+        orbit_os_exit_selfhost(2)
+        return
+    }
+    val rawDiff = pdGitDiffNoIndex(headOut, newText)
+    val rawCounts = pdCountDiff(rawDiff)
+    val normOld = pdNormalize(headOut)
+    val normNew = pdNormalize(newText)
+    val normDiff = pdGitDiffNoIndex(normOld, normNew)
+    val counts = pdCountDiff(normDiff)
+    val rawTotal = rawCounts.get(0) + rawCounts.get(1)
+    val normTotal = counts.get(0) + counts.get(1)
+    print(pdCanonicalPath())
+    print("  raw diff        " + pdPad(rawCounts.get(0)) + " -" + pdPadLeft(rawCounts.get(1)) + " = " + orbit_int_to_string_selfhost(rawTotal) + " lines")
+    print("  after renumber  " + pdPad(counts.get(0)) + " -" + pdPadLeft(counts.get(1)) + " = " + orbit_int_to_string_selfhost(normTotal) + " lines across " + orbit_int_to_string_selfhost(counts.get(2)) + " hunk(s)")
+    if rawTotal > 0 {
+        val tenths = (normTotal * 1000) / rawTotal
+        val share = orbit_int_to_string_selfhost(tenths / 10) + "." + orbit_int_to_string_selfhost(tenths % 10)
+        print("  so " + share + "% of the raw diff survives normalisation; the rest is register and label renumbering")
+    }
+    if normTotal == 0 {
+        print("")
+        print("Nothing changed beyond renumbering. The canonical was regenerated but the compiler behaves identically.")
+        if expectNone {
+            print("Failed: --expect-none and the canonical changed.")
+            orbit_os_exit_selfhost(1)
+        }
+        return
+    }
+    val newLines = pdSplitLines(newText)
+    val functions = pdAttribute(normDiff, newLines)
+    print("")
+    print("Functions touched (" + orbit_int_to_string_selfhost(functions.len()) + "):")
+    var k = 0
+    while k < functions.len() {
+        print("  " + functions.get(k))
+        k = k + 1
+    }
+    if expectNone {
+        print("")
+        print("Failed: --expect-none and " + orbit_int_to_string_selfhost(normTotal) + " lines changed.")
+        orbit_os_exit_selfhost(1)
+    }
+}
+
+fn pdPad(n: int) -> string {
+    var s = orbit_int_to_string_selfhost(n)
+    if n >= 0 {
+        s = "+" + s
+    }
+    while s.len() < 7 {
+        s = " " + s
+    }
+    return s
+}
+
+fn pdPadLeft(n: int) -> string {
+    var s = orbit_int_to_string_selfhost(n)
+    while s.len() < 6 {
+        s = s + " "
+    }
+    return s
+}

@@ -21,6 +21,7 @@ import "../tools/ui.orb"
 import "./pipeline.orb"
 import "../tools/doctor.orb"
 import "../tools/trust_anatomy.orb"
+import "../tools/trust_promote_diff.orb"
 import "../tools/lsp.orb"
 import "./cluster.orb"
 import "./start.orb"
@@ -511,7 +512,11 @@ fn main() {
             runTrustAnatomy()
             return
         }
-        orbit_os_write_stderr_selfhost("Usage: orbit trust anatomy [--top N] [FILE]\n")
+        if orbit_os_argv_selfhost(2) == "promote-diff" {
+            runTrustPromoteDiff()
+            return
+        }
+        orbit_os_write_stderr_selfhost("Usage: orbit trust anatomy [--top N] [FILE] | orbit trust promote-diff [--self-test|--expect-none]\n")
         orbit_os_exit_selfhost(2)
         return
     }
