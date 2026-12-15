@@ -492,6 +492,12 @@ def registry(compiler, cc, work):
              lambda: _script("trust.py", "shard", "--self-test",
                              "--cc", cc),
              r"Finished shard-selfhost self-test: \d+/\d+", 300),
+        Tool("trust.py", "measurement",
+             "canonical anatomy: ranks the canonical C functions by size; "
+             "--self-test proves braces in strings/comments and top-level "
+             "initializers do not become phantom functions",
+             lambda: _script("trust.py", "anatomy", "--self-test"),
+             r"Finished anatomy self-test: \d+/\d+", 120),
         # The IR corpus is a pinned artifact for the same reason the runtime
         # archive is: R6 regenerates it from this commit and compares hashes,
         # so the emission itself is the consumer's run (it needs the branch

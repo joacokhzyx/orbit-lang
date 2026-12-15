@@ -16,6 +16,8 @@ Five tools own the committed canonical C, one entry point:
                     closes "Finished promote-diff self-test:"
     amalgamate      inline every project-relative include of a C file; closes
                     with "Wrote <path> (<n> MB)"
+    anatomy         rank the canonical C functions by size; closes with
+                    "Finished anatomy: <n> functions, ..."
 
 The gate labels in `scripts/gate_registry.py` (`check_stale`, `verify_seed`,
 `shard_split`) do not change here, and neither do the closing lines
@@ -327,17 +329,53 @@ def bs_detect_cc() -> str:
     raise SystemExit(2)
 
 
+def _children_cpu_s():
+    try:
+        import resource
+    except ImportError:
+        return None
+    ru = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return ru.ru_utime + ru.ru_stime
+
+
+def _children_peak_mb():
+    try:
+        import resource
+    except ImportError:
+        return None
+    ru = resource.getrusage(resource.RUSAGE_CHILDREN)
+    if sys.platform == "darwin":
+        return ru.ru_maxrss / (1024.0 * 1024.0)
+    return ru.ru_maxrss / 1024.0
+
+
+def _timing_start():
+    return time.perf_counter(), _children_cpu_s()
+
+
+def _timing_say(label, started, mode=""):
+    wall = time.perf_counter() - started[0]
+    cpu_now = _children_cpu_s()
+    cpu_s = cpu_now - started[1] if cpu_now is not None and started[1] is not None else -1.0
+    peak = _children_peak_mb()
+    peak_s = f"{peak:.0f}" if peak is not None else "-1"
+    mode_s = f" mode={mode}" if mode else ""
+    out.say(f"TIMING {label} wall_s={wall:.2f} cpu_s={cpu_s:.2f} child_peak_mb={peak_s}{mode_s}")
+
+
 def bs_run(argv, cwd=ROOT, env_extra=None, label=""):
     import gc
     env = dict(os.environ)
     if env_extra:
         env.update(env_extra)
     out.say(f"Running {label or ' '.join(argv)}")
+    started = _timing_start()
     proc = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, errors="replace")
     combined = (proc.stdout or "") + (proc.stderr or "")
     if combined.strip():
         print(combined.rstrip())
     rc = proc.returncode
+    _timing_say(f"run {label or argv[0]}", started)
     # Keep only the failure tail for the annotation, then release the
     # subprocess buffers eagerly so long bootstrap chains stay lean.
     tail = "\n".join(combined.strip().splitlines()[-30:])
@@ -377,8 +415,10 @@ def orb_build(compiler, out_exe, work, cc, snapshot_path, extra_cc_flags=None) -
                 "ORBIT_CCFLAGS_EXTRA": " ".join(extra_cc_flags or [])})
     label = f"{os.path.basename(compiler)} build main.orb -> {out_exe}"
     out.say(f"Building {label}")
+    started = _timing_start()
     proc = subprocess.run([compiler, "build", MAIN_ORB, "-o", os.path.join(work, out_exe)],
                           cwd=ROOT, env=env)
+    _timing_say(f"emit {label}", started)
     if proc.returncode != 0:
         if not os.path.isfile(inter_c):
             out.fail(f"Failed ({proc.returncode}): {label} (no C emitted)")
@@ -557,6 +597,8 @@ def compile_tu_exe(cc, cc_cmd, iter_argv, iter_sources, c_path, next_exe,
     (R10c); the loop's own hash convergence below is the verdict, so a
     bad shard binary diverges loudly instead of passing quietly.
     """
+    started = _timing_start()
+    shard_failed = False
     use_shards = shard_enabled()
     header = os.path.splitext(c_path)[0] + ".h"
     if use_shards and not os.path.isfile(header):
@@ -575,12 +617,17 @@ def compile_tu_exe(cc, cc_cmd, iter_argv, iter_sources, c_path, next_exe,
                 opt="-O0" if "-O0" in iter_argv else "-O1")
             out.say(f"shard-built {tag} (unity fallback skipped; "
                     f"no Windows branding stamp on this intermediate)")
+            _timing_say(f"compile {tag}", started, mode="shard")
             return False
         except Exception as exc:
+            shard_failed = True
             out.say(f"note: shard build {tag} failed ({exc}); "
                     f"falling back to the unity compile.")
     _, reused = orbit_ccache.compile_cached(cc_cmd, iter_argv, iter_sources,
                                             log=out.say)
+    _timing_say(f"compile {tag}", started,
+                mode=("cache-hit" if reused else
+                      "unity-after-shard-fail" if shard_failed else "unity"))
     return reused
 
 
@@ -640,7 +687,10 @@ def cmd_build(args) -> int:
                  "-o", seed_exe, amal, *platform_link_flags(cc)]
     seed_argv, seed_sources = orbit_ccache.windows_stamp(
         seed_argv, [amal], work, "Orbit compiler", log=out.say)
-    orbit_ccache.compile_cached(cc_cmd, seed_argv, seed_sources, log=out.say)
+    started = _timing_start()
+    _, seed_hit = orbit_ccache.compile_cached(cc_cmd, seed_argv, seed_sources, log=out.say)
+    _timing_say("compile seed (build)", started,
+                mode="cache-hit" if seed_hit else "unity")
 
     # Iterate: current compiler builds the sources; repeat until C stabilises.
     prev_c_hash = None
@@ -868,10 +918,12 @@ def vs_run(argv, cwd, env_extra=None, label=""):
     if env_extra:
         env.update(env_extra)
     out.say(f"Running {label or ' '.join(argv)}")
+    started = _timing_start()
     proc = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, errors="replace")
     combined = (proc.stdout or "") + (proc.stderr or "")
     if combined.strip():
         print(combined.rstrip())
+    _timing_say(f"run {label or argv[0]}", started)
     if proc.returncode != 0:
         tail = "\n".join(combined.strip().splitlines()[-30:])
         out.ci_error(f"[{label or ' '.join(argv)}] rc={proc.returncode} :: {out.scrub_ci(tail)}")
@@ -1220,7 +1272,10 @@ def cmd_verify(args) -> int:
                  "-o", seed_exe, amal, *platform_link_flags(cc)]
     seed_argv, seed_sources = orbit_ccache.windows_stamp(
         seed_argv, [amal], work, "Orbit compiler", log=out.say)
-    orbit_ccache.compile_cached(cc_cmd, seed_argv, seed_sources, log=out.say)
+    started = _timing_start()
+    _, seed_hit = orbit_ccache.compile_cached(cc_cmd, seed_argv, seed_sources, log=out.say)
+    _timing_say("compile seed (verify)", started,
+                mode="cache-hit" if seed_hit else "unity")
     check("seed builds", os.path.isfile(seed_exe))
 
     def orb_build(compiler, out_name, snapshot_c):
@@ -1234,6 +1289,7 @@ def cmd_verify(args) -> int:
         # executables; running one immediately after linking can fail
         # spuriously. Retry once before giving up.
         last_rc = None
+        started = _timing_start()
         for attempt in (1, 2):
             # The compiler emits the C and stops (ORBIT_SKIP_CC); this script
             # compiles that C itself below with known-good flags. See the same
@@ -1249,6 +1305,7 @@ def cmd_verify(args) -> int:
             if last_rc == 0:
                 break
             time.sleep(3)
+        _timing_say(f"emit {out_name}", started)
         if last_rc != 0:
             # The compiler's internal cc step is incidental to the contract:
             # what matters is the emitted C (fixed point) and binaries built by
@@ -2691,6 +2748,124 @@ def cmd_amalgamate(args) -> int:
     return 0
 
 
+def _blank_c_space(text):
+    chars = list(text)
+    i, n, state = 0, len(text), None
+    while i < n:
+        c = text[i]
+        if state is None:
+            if c == '"':
+                state = "str"
+                chars[i] = " "
+            elif c == "'":
+                state = "chr"
+                chars[i] = " "
+            elif c == "/" and i + 1 < n and text[i + 1] == "/":
+                state = "line"
+                chars[i] = chars[i + 1] = " "
+                i += 1
+            elif c == "/" and i + 1 < n and text[i + 1] == "*":
+                state = "block"
+                chars[i] = chars[i + 1] = " "
+                i += 1
+        elif state == "str" or state == "chr":
+            quote = '"' if state == "str" else "'"
+            if c != "\n":
+                chars[i] = " "
+            if c == "\\" and i + 1 < n:
+                if text[i + 1] != "\n":
+                    chars[i + 1] = " "
+                i += 1
+            elif c == quote:
+                state = None
+        elif state == "line":
+            if c == "\n":
+                state = None
+            else:
+                chars[i] = " "
+        elif state == "block":
+            if c != "\n":
+                chars[i] = " "
+            if c == "*" and i + 1 < n and text[i + 1] == "/":
+                chars[i + 1] = " "
+                i += 1
+                state = None
+        i += 1
+    return "".join(chars)
+
+
+def _c_function_spans(text):
+    """Top-level function definitions as (name, first_line, last_line, bytes).
+
+    Braces inside strings, chars and comments do not count. A top-level
+    brace block only counts as a function when its header (since the last
+    top-level ';' or '}') names a callable and carries no '=' before the
+    parameter list, which keeps struct definitions and initializers out.
+    """
+    clean = _blank_c_space(text)
+    spans, depth, boundary, cand, line = [], 0, 0, None, 1
+    i = 0
+    while i < len(clean):
+        c = clean[i]
+        if c == "\n":
+            line += 1
+        elif depth == 0 and c == "{":
+            header = clean[boundary:i]
+            found = list(re.finditer(r"([A-Za-z_]\w*)\s*\(", header))
+            name = found[-1].group(1) if found else None
+            if name in (None, "if", "for", "while", "switch", "sizeof") or "=" in header:
+                name = None
+            first = re.search(r"\S", header)
+            cand = (name, boundary + (first.start() if first else 0), line) if name else None
+            depth = 1
+        elif depth > 0 and c == "{":
+            depth += 1
+        elif depth > 0 and c == "}":
+            depth -= 1
+            if depth == 0:
+                if cand:
+                    spans.append((cand[0], cand[2], line, i - cand[1] + 1))
+                    cand = None
+                boundary = i + 1
+        elif depth == 0 and c == ";":
+            boundary = i + 1
+        i += 1
+    return spans
+
+
+def cmd_anatomy(args) -> int:
+    if args.self_test:
+        src = ('static int tiny(int x) { const char *s = "}{"; return x + 1; }\n'
+               + "int big(void) { int a = 0; /* } */\n"
+               + "a += 1;\n" * 40
+               + "return a; }\n"
+               + "int arr[3] = {1, 2, 3};\n")
+        spans = _c_function_spans(src)
+        by_name = {s[0]: s for s in spans}
+        checks = [
+            set(by_name) == {"tiny", "big"},
+            "big" in by_name and "tiny" in by_name
+            and by_name["big"][3] > by_name["tiny"][3],
+            by_name.get("tiny", (None, 0, 9, 0))[2] == 1,
+        ]
+        passed = sum(1 for c in checks if c)
+        print(f"Finished anatomy self-test: {passed}/{len(checks)}")
+        return 0 if passed == len(checks) else 1
+    with open(CANONICAL_C, encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    spans = sorted(_c_function_spans(text), key=lambda s: -s[3])
+    total = os.path.getsize(CANONICAL_C)
+    for name, first, last, nbytes in spans[:args.top]:
+        print(f"ANATOMY {name} lines={last - first + 1} bytes={nbytes} start_line={first}")
+    if spans:
+        share = 100.0 * spans[0][3] / total if total else 0.0
+        print(f"Finished anatomy: {len(spans)} functions, {total} bytes canonical, "
+              f"largest {spans[0][0]} {share:.1f}% of file bytes")
+    else:
+        print(f"Finished anatomy: 0 functions, {total} bytes canonical")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         prog="trust.py",
@@ -2785,6 +2960,12 @@ def main() -> int:
     sp.add_argument("--expect-none", action="store_true",
                     help="exit non-zero if anything changed after normalisation")
 
+    sp = sub.add_parser('anatomy', help='Rank the canonical C functions by size (lines and bytes)', description='Rank the canonical C functions by size (lines and bytes)')
+    sp.add_argument("--self-test", action="store_true")
+    sp.add_argument("--top", type=int, default=25,
+                    help="how many largest functions to print (default 25)")
+    out.add_quiet(sp)
+
     sp = sub.add_parser('amalgamate', help='Amalgamate the self-hosted Orbit compiler into a single self-contained C file', description='Amalgamate the self-hosted Orbit compiler into a single self-contained C file')
     sp.add_argument("--entry", default=None,
                     help="C file to inline from (default: the canonical)")
@@ -2798,6 +2979,7 @@ def main() -> int:
         "shard": cmd_shard,
         "promote-diff": cmd_promote_diff,
         "amalgamate": cmd_amalgamate,
+        "anatomy": cmd_anatomy,
     }
     return commands[args.command](args)
 
