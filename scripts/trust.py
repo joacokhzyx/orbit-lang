@@ -2390,7 +2390,7 @@ def run_self_test(cc):
         res, _wall, _worst, ok = compile_shards(
             cc, paths, os.path.join(work, "b"), inc, [], 2)
         check("synthetic shards compile -c", ok,
-              "; ".join(os.path.basename(s) for s, _o, _d, p in res
+              "; ".join(os.path.basename(s) for s, _o, _d, p, _h in res
                         if p.returncode != 0))
 
         # 6. A shard-linked binary can exec, and the echoed token proves the
