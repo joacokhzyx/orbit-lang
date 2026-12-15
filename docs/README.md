@@ -52,6 +52,7 @@ checking a number does.
 | [`internals/LIMITATIONS_LOG.md`](internals/LIMITATIONS_LOG.md) | The dated record behind `SUPPORTED.md`, command by command |
 | [`internals/DEFECTS.md`](internals/DEFECTS.md) | Defect and finding index, with the measurement that closed each one |
 | [`internals/REPRESENTATION.md`](internals/REPRESENTATION.md) | Proposed representation change: binary-safe values and an explicit allocation-failure channel |
+| [`internals/SUBLEASES.md`](internals/SUBLEASES.md) | Proposed sub-leases: budgets on functions, with refusal as a recoverable error instead of a whole-request 503 |
 
 ## Authority
 
