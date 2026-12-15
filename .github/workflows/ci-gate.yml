@@ -7,6 +7,11 @@ on:
   pull_request:
     branches: [ 'main', 'develop', 'feat/**', 'feature/**' ]
   workflow_dispatch:
+    inputs:
+      ab_shard:
+        description: "Bootstrap A/B: also compile each TU the alternate way (shard vs unity) and TIMING both; measurement only, results discarded"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,6 +37,7 @@ jobs:
       MSYS2_ARG_CONV_EXCL: '*'
       MSYS_NO_PATHCONV: 1
       ORBIT_CCACHE_DIR: ${{ github.workspace }}/.ccache
+      ORBIT_AB_SHARD: ${{ inputs.ab_shard }}
     strategy:
       # fail-fast is off so one flaky leg does not hide the state of the other.
       fail-fast: false
@@ -109,6 +115,7 @@ jobs:
       MSYS2_ARG_CONV_EXCL: '*'
       MSYS_NO_PATHCONV: 1
       ORBIT_CCACHE_DIR: ${{ github.workspace }}/.ccache
+      ORBIT_AB_SHARD: ${{ inputs.ab_shard }}
     strategy:
       # fail-fast is off so one flaky leg does not hide the state of the other.
       fail-fast: false

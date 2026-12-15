@@ -618,6 +618,9 @@ def compile_tu_exe(cc, cc_cmd, iter_argv, iter_sources, c_path, next_exe,
             out.say(f"shard-built {tag} (unity fallback skipped; "
                     f"no Windows branding stamp on this intermediate)")
             _timing_say(f"compile {tag}", started, mode="shard")
+            if _ab_enabled():
+                _ab_alternate_compile(cc, iter_argv, c_path, header, work,
+                                      tag, True)
             return False
         except Exception as exc:
             shard_failed = True
@@ -628,6 +631,8 @@ def compile_tu_exe(cc, cc_cmd, iter_argv, iter_sources, c_path, next_exe,
     _timing_say(f"compile {tag}", started,
                 mode=("cache-hit" if reused else
                       "unity-after-shard-fail" if shard_failed else "unity"))
+    if _ab_enabled():
+        _ab_alternate_compile(cc, iter_argv, c_path, header, work, tag, False)
     return reused
 
 
@@ -1272,10 +1277,93 @@ def cmd_verify(args) -> int:
                  "-o", seed_exe, amal, *platform_link_flags(cc)]
     seed_argv, seed_sources = orbit_ccache.windows_stamp(
         seed_argv, [amal], work, "Orbit compiler", log=out.say)
-    started = _timing_start()
-    _, seed_hit = orbit_ccache.compile_cached(cc_cmd, seed_argv, seed_sources, log=out.say)
-    _timing_say("compile seed (verify)", started,
-                mode="cache-hit" if seed_hit else "unity")
+
+    def _shard_idx(p):
+        m = re.match(r".*\.shard(\d+)\.c$", os.path.basename(p))
+        return int(m.group(1)) if m else 1 << 30
+
+    def _seed_shard_files():
+        if shards_dir_arg is None:
+            return []
+        return sorted(_list_shard_files(shards_dir_arg), key=_shard_idx)
+
+    def _link_seed_shards(files, out_path, shards_work):
+        results, _wall, _worst, ok = compile_shards(
+            cc.split()[0], files, shards_work,
+            [os.path.join(ROOT, "runtime"), shards_dir_arg], [],
+            shard_jobs(), opt="-O0" if args.low_mem else "-O1")
+        if not ok:
+            raise RuntimeError("seed shard compile failed")
+        # Shared with compile_tu_exe's shard builds: the runtime archive
+        # is built once per verify run, not once per shard compile.
+        lib = ensure_lib_cached(cc.split()[0],
+                                os.path.join(work, "shardlib"), None)
+        argv = [cc.split()[0], "-s", "-o", out_path] \
+            + [o for _s, o, _d, _p in sorted(results)] \
+            + [lib] + platform_link_flags(cc)
+        subprocess.run(argv, cwd=ROOT, check=True, capture_output=True,
+                       text=True, errors="replace")
+
+    # Primary seed compile: from the bundle shards when a bundle is present
+    # (dev.py's shard_split step), else the unity amalgamation. Any shard
+    # failure falls back to unity -- slow, never a false green. Measured
+    # 2026-12-15 (dispatch run 49454902233): ubuntu unity seed 9.11s wall
+    # vs bundle-shard 5.11s (incl. first lib build); windows 11.23s vs
+    # 12.45s (incl. first lib build in a private lib dir). Sharing the lib
+    # dir with the iter shard builds moves that one-time cost off the seed
+    # comparison and off the chain total. ORBIT_SEED_SHARD=0 forces unity.
+    seed_shard_ok = False
+    _want_shard_seed = shards_dir_arg is not None and \
+        os.environ.get("ORBIT_SEED_SHARD", "").strip().lower() not in ("0", "false", "no")
+    if _want_shard_seed:
+        _files = _seed_shard_files()
+        if _files:
+            try:
+                started = _timing_start()
+                _link_seed_shards(_files, seed_exe,
+                                  os.path.join(work, "seed_shards"))
+                seed_shard_ok = os.path.isfile(seed_exe)
+                if not seed_shard_ok:
+                    raise RuntimeError("seed shard link produced no binary")
+                _timing_say("compile seed (verify)", started, mode="shard-seed")
+            except Exception as _e:
+                out.say(f"note: seed shard compile failed ({_e}); "
+                        "falling back to the unity compile")
+                seed_shard_ok = False
+    if not seed_shard_ok:
+        started = _timing_start()
+        _, seed_hit = orbit_ccache.compile_cached(cc_cmd, seed_argv, seed_sources, log=out.say)
+        _timing_say("compile seed (verify)", started,
+                    mode="cache-hit" if seed_hit else "unity")
+    if _ab_enabled() and shards_dir_arg is not None:
+        # A/B the seed compile in-process, discarded. The alternate to the
+        # primary above: direct unity (no cache, so a cache-hit primary
+        # cannot fake a baseline) when the primary was shards, and both
+        # direct unity and bundle shards when the primary was unity.
+        _ab_files = _seed_shard_files()
+        if _ab_files:
+            _ab_exe = os.path.join(work, "ab_seed_exe" + exe)
+            try:
+                _ab_unity_exe = os.path.join(work, "ab_seed_unity_exe" + exe)
+                _uargv = list(seed_argv)
+                if "-o" in _uargv:
+                    _uargv[_uargv.index("-o") + 1] = _ab_unity_exe
+                _st = _timing_start()
+                subprocess.run(_uargv, cwd=ROOT, check=True, capture_output=True,
+                               text=True, errors="replace")
+                _timing_say("compile seed (verify)", _st, mode="ab-unity")
+                try:
+                    os.remove(_ab_unity_exe)
+                except OSError:
+                    pass
+                if not seed_shard_ok:
+                    _st = _timing_start()
+                    _link_seed_shards(_ab_files, _ab_exe,
+                                      os.path.join(work, "ab_seed_shards"))
+                    _timing_say("compile seed (verify)", _st, mode="ab-shard")
+            except Exception as _e:
+                out.say(f"note: AB seed compile failed ({_e}); "
+                        "measurement only, discarded")
     check("seed builds", os.path.isfile(seed_exe))
 
     def orb_build(compiler, out_name, snapshot_c):
@@ -1986,8 +2074,57 @@ def shard_enabled():
         "0", "false", "no")
 
 
-def shard_jobs(default=8):
-    """Parallel shard compiles (ORBIT_SHARD_JOBS overrides)."""
+def _ab_enabled():
+    """ORBIT_AB_SHARD=1: measurement pass that also compiles the alternate
+    way (unity when the primary was shards, shards when it was unity) and
+    TIMINGs both. The alternate binary is discarded; the primary result is
+    the one the chain uses, so an AB failure can never redden a real run."""
+    return os.environ.get("ORBIT_AB_SHARD", "").strip().lower() in ("1", "true", "yes")
+
+
+def _ab_alternate_compile(cc, iter_argv, c_path, header, work, tag,
+                          primary_was_shard):
+    tmp_exe = os.path.join(work, "ab_%s_exe" % tag + (".exe" if os.name == "nt" else ""))
+    try:
+        if primary_was_shard:
+            argv = list(iter_argv)
+            if "-o" in argv:
+                argv[argv.index("-o") + 1] = tmp_exe
+            started = _timing_start()
+            subprocess.run(argv, cwd=ROOT, check=True, capture_output=True,
+                           text=True, errors="replace")
+            _timing_say(f"compile {tag}", started, mode="ab-unity")
+        else:
+            if not os.path.isfile(header):
+                out.say(f"TIMING compile {tag} ab-shard skipped (no header)")
+                return
+            started = _timing_start()
+            shard_build(cc, c_path, header, tmp_exe, work, tag=tag + "-ab",
+                        jobs=shard_jobs(),
+                        runtime_dir=os.path.join(ROOT, "runtime"),
+                        lib_dir=os.path.join(work, "shardlib"), log=out.say,
+                        opt="-O0" if "-O0" in iter_argv else "-O1")
+            _timing_say(f"compile {tag}", started, mode="ab-shard")
+    except Exception as exc:
+        out.say(f"note: AB alternate compile {tag} failed ({exc}); "
+                "measurement only, discarded")
+    finally:
+        try:
+            os.remove(tmp_exe)
+        except OSError:
+            pass
+
+
+def shard_jobs(default=None):
+    """Parallel shard compiles (ORBIT_SHARD_JOBS overrides).
+
+    Default is the core count capped at 8: the CI runners expose 2-4
+    cores, and launching 8 gcc processes there only oversubscribes.
+    Measured in the F0 baseline (jobs=8 fixed): shard compiles took
+    3.2-4.9s wall at 10.6-14.4s CPU on ubuntu-latest.
+    """
+    if default is None:
+        default = min(8, os.cpu_count() or 8)
     try:
         want = int(os.environ.get("ORBIT_SHARD_JOBS", "").strip() or default)
     except ValueError:
