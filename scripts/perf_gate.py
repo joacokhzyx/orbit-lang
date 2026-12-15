@@ -16,9 +16,13 @@ round numbers: between CI runs of this same code, absolute times moved
 22-92% because shared runners are different machines, and one kernel's
 run ratio moved 31% between runs. So the absolute band is a blowup
 detector at 2x (skipped for run times baselined under 50 ms, where
-spawn time is the whole reading), the build ratio band is 40% (skipped
+spawn time is the whole reading), the build ratio band is 60% (skipped
 when the native build is under 100 ms, for the same reason), and the
-run ratio band is 40% with the same 50 ms floor. The two backends must
+run ratio band is 60% with the same 50 ms floor. The 60% figures are
+themselves measured: same-code CI runs moved the float_loop linux run
+ratio between 3.5 and 5.3 and large_function's linux build ratio
+between 0.30 and 0.57, so a tighter band false-reds on runner class
+alone (runs 49169522037, 49179263711, 49430064113). The two backends must
 also print identical stdout; a faster wrong answer fails first.
 
 Two report-first fields ride along without bands yet: `bytes` (the built
@@ -62,8 +66,8 @@ KERNELS = ["divmod_loop", "fib", "string_build", "module_chain", "mainlike_funcs
            "float_loop", "string_eq", "module_flat", "large_function"]
 BACKENDS = ["c", "native"]
 TOLERANCE = 2.0
-RATIO_TOLERANCE_BUILD = 1.40
-RATIO_TOLERANCE_RUN = 1.40
+RATIO_TOLERANCE_BUILD = 1.60
+RATIO_TOLERANCE_RUN = 1.60
 RUN_RATIO_FLOOR_S = 0.05
 BUILD_RATIO_FLOOR_S = 0.1
 RUN_TIMEOUT_S = 600
@@ -125,17 +129,17 @@ def self_test():
     assert compare(base, clean) == [], "a within-tolerance run must pass"
     checks += 1
     regressed = _clone(base)
-    regressed["fib"]["native"]["run_s"] = 1.5
+    regressed["fib"]["native"]["run_s"] = 1.7
     failures = compare(base, regressed)
     assert any(f.startswith("fib run_s ratio") for f in failures), failures
     checks += 1
     regressed2 = _clone(base)
-    regressed2["divmod_loop"]["native"]["build_s"] = 1.5
+    regressed2["divmod_loop"]["native"]["build_s"] = 1.7
     failures = compare(base, regressed2)
     assert any(f.startswith("divmod_loop build_s ratio") for f in failures), failures
     checks += 1
     ratio_only = _clone(base)
-    ratio_only["fib"]["c"]["run_s"] = 0.65
+    ratio_only["fib"]["c"]["run_s"] = 0.55
     failures = compare(base, ratio_only)
     assert len(failures) == 1 and failures[0].startswith("fib run_s ratio"), failures
     checks += 1

@@ -276,8 +276,8 @@ jobs:
       # Performance numbers count only here, on ephemeral runners. The gate
       # reports until baselines/perf.json holds this OS (the artifact below
       # carries the measured numbers to commit), then fails regressions
-      # past the bands in scripts/perf_gate.py (2x absolute, 40% build
-      # ratio, 40% run ratio, with floors). Local runs are a
+      # past the bands in scripts/perf_gate.py (2x absolute, 60% build
+      # ratio, 60% run ratio, with floors). Local runs are a
       # smoke test, not evidence.
       - name: Performance gate (kernels, both backends)
         shell: bash
