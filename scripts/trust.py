@@ -618,6 +618,9 @@ def compile_tu_exe(cc, cc_cmd, iter_argv, iter_sources, c_path, next_exe,
             out.say(f"shard-built {tag} (unity fallback skipped; "
                     f"no Windows branding stamp on this intermediate)")
             _timing_say(f"compile {tag}", started, mode="shard")
+            if _ab_enabled():
+                _ab_alternate_compile(cc, iter_argv, c_path, header, work,
+                                      tag, True)
             return False
         except Exception as exc:
             shard_failed = True
@@ -628,6 +631,8 @@ def compile_tu_exe(cc, cc_cmd, iter_argv, iter_sources, c_path, next_exe,
     _timing_say(f"compile {tag}", started,
                 mode=("cache-hit" if reused else
                       "unity-after-shard-fail" if shard_failed else "unity"))
+    if _ab_enabled():
+        _ab_alternate_compile(cc, iter_argv, c_path, header, work, tag, False)
     return reused
 
 
@@ -1276,6 +1281,38 @@ def cmd_verify(args) -> int:
     _, seed_hit = orbit_ccache.compile_cached(cc_cmd, seed_argv, seed_sources, log=out.say)
     _timing_say("compile seed (verify)", started,
                 mode="cache-hit" if seed_hit else "unity")
+    if _ab_enabled() and shards_dir_arg is not None:
+        # A/B the seed compile: the bundle shards (split of the canonical
+        # under its bound header) compiled in parallel + linked against
+        # the runtime archive, discarded. The unity seed above is the one
+        # the chain uses. Same process, same runner, both wall/cpu timed.
+        def _shard_idx(p):
+            m = re.match(r".*\.shard(\d+)\.c$", os.path.basename(p))
+            return int(m.group(1)) if m else 1 << 30
+        _ab_files = sorted(_list_shard_files(shards_dir_arg), key=_shard_idx)
+        if _ab_files:
+            _ab_exe = os.path.join(work, "ab_seed_exe" + exe)
+            try:
+                _st = _timing_start()
+                _results, _wall, _worst, _ok = compile_shards(
+                    cc.split()[0], _ab_files,
+                    os.path.join(work, "ab_seed_shards"),
+                    [os.path.join(ROOT, "runtime"), shards_dir_arg], [],
+                    shard_jobs(),
+                    opt="-O0" if args.low_mem else "-O1")
+                if not _ok:
+                    raise RuntimeError("seed shard compile failed")
+                _lib = ensure_lib_cached(cc.split()[0],
+                                         os.path.join(work, "ab_seed_lib"), None)
+                _argv = [cc.split()[0], "-s", "-o", _ab_exe] \
+                    + [o for _s, o, _d, _p in sorted(_results)] \
+                    + [_lib] + platform_link_flags(cc)
+                subprocess.run(_argv, cwd=ROOT, check=True, capture_output=True,
+                               text=True, errors="replace")
+                _timing_say("compile seed (verify)", _st, mode="ab-shard")
+            except Exception as _e:
+                out.say(f"note: AB seed shard compile failed ({_e}); "
+                        "measurement only, discarded")
     check("seed builds", os.path.isfile(seed_exe))
 
     def orb_build(compiler, out_name, snapshot_c):
@@ -1984,6 +2021,47 @@ def shard_enabled():
     """
     return os.environ.get("ORBIT_SHARD_BUILD", "").strip().lower() not in (
         "0", "false", "no")
+
+
+def _ab_enabled():
+    """ORBIT_AB_SHARD=1: measurement pass that also compiles the alternate
+    way (unity when the primary was shards, shards when it was unity) and
+    TIMINGs both. The alternate binary is discarded; the primary result is
+    the one the chain uses, so an AB failure can never redden a real run."""
+    return os.environ.get("ORBIT_AB_SHARD", "").strip().lower() in ("1", "true", "yes")
+
+
+def _ab_alternate_compile(cc, iter_argv, c_path, header, work, tag,
+                          primary_was_shard):
+    tmp_exe = os.path.join(work, "ab_%s_exe" % tag + (".exe" if os.name == "nt" else ""))
+    try:
+        if primary_was_shard:
+            argv = list(iter_argv)
+            if "-o" in argv:
+                argv[argv.index("-o") + 1] = tmp_exe
+            started = _timing_start()
+            subprocess.run(argv, cwd=ROOT, check=True, capture_output=True,
+                           text=True, errors="replace")
+            _timing_say(f"compile {tag}", started, mode="ab-unity")
+        else:
+            if not os.path.isfile(header):
+                out.say(f"TIMING compile {tag} ab-shard skipped (no header)")
+                return
+            started = _timing_start()
+            shard_build(cc, c_path, header, tmp_exe, work, tag=tag + "-ab",
+                        jobs=shard_jobs(),
+                        runtime_dir=os.path.join(ROOT, "runtime"),
+                        lib_dir=os.path.join(work, "shardlib"), log=out.say,
+                        opt="-O0" if "-O0" in iter_argv else "-O1")
+            _timing_say(f"compile {tag}", started, mode="ab-shard")
+    except Exception as exc:
+        out.say(f"note: AB alternate compile {tag} failed ({exc}); "
+                "measurement only, discarded")
+    finally:
+        try:
+            os.remove(tmp_exe)
+        except OSError:
+            pass
 
 
 def shard_jobs(default=8):
