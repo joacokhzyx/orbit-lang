@@ -53,6 +53,7 @@ checking a number does.
 | [`internals/DEFECTS.md`](internals/DEFECTS.md) | Defect and finding index, with the measurement that closed each one |
 | [`internals/REPRESENTATION.md`](internals/REPRESENTATION.md) | Proposed representation change: binary-safe values and an explicit allocation-failure channel |
 | [`internals/SUBLEASES.md`](internals/SUBLEASES.md) | Proposed sub-leases: budgets on functions, with refusal as a recoverable error instead of a whole-request 503 |
+| [`internals/BUILD_COST.md`](internals/BUILD_COST.md) | What compiling Orbit costs per bootstrap stage, and what shards, stable names, the CI promote lane and per-shard caching changed |
 
 ## Authority
 
