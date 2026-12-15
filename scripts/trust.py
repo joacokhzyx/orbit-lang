@@ -1293,6 +1293,22 @@ def cmd_verify(args) -> int:
         if _ab_files:
             _ab_exe = os.path.join(work, "ab_seed_exe" + exe)
             try:
+                # Fair unity baseline for this A/B: the primary seed compile
+                # above may be a ccache hit (wall ~0), which would make any
+                # shard time look like a regression. Compile unity directly
+                # (no cache), timed, discarded; then the shard way.
+                _ab_unity_exe = os.path.join(work, "ab_seed_unity_exe" + exe)
+                _uargv = list(seed_argv)
+                if "-o" in _uargv:
+                    _uargv[_uargv.index("-o") + 1] = _ab_unity_exe
+                _st = _timing_start()
+                subprocess.run(_uargv, cwd=ROOT, check=True, capture_output=True,
+                               text=True, errors="replace")
+                _timing_say("compile seed (verify)", _st, mode="ab-unity")
+                try:
+                    os.remove(_ab_unity_exe)
+                except OSError:
+                    pass
                 _st = _timing_start()
                 _results, _wall, _worst, _ok = compile_shards(
                     cc.split()[0], _ab_files,

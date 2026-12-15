@@ -115,6 +115,7 @@ jobs:
       MSYS2_ARG_CONV_EXCL: '*'
       MSYS_NO_PATHCONV: 1
       ORBIT_CCACHE_DIR: ${{ github.workspace }}/.ccache
+      ORBIT_AB_SHARD: ${{ inputs.ab_shard }}
     strategy:
       # fail-fast is off so one flaky leg does not hide the state of the other.
       fail-fast: false
