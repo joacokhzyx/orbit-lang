@@ -708,7 +708,7 @@ and exits 0. The checker reads a payload from the owner the program wrote --
 -- and a bare pattern resolves through the scrutinee's type in `bareVariantOwner`
 (`compiler/ir/builder.orb:2431`). The constructor macro carries both names:
 `val mvMacro = cUserName(mvType.name + "_" + mvName)`
-(`compiler/emit/c_backend.orb:100`) where it read `cUserName(mvName)`. The two
+(`compiler/emit/c_backend.orb:106`) where it read `cUserName(mvName)`. The two
 programs that would have collided link and run, which is what the name is for.
 
 What is refused is the case with no owner to read. `val p = Body(3)` with both
@@ -1129,7 +1129,7 @@ it (`compiler/ir/builder.orb:3140`), so `val n: int = try digit(c) catch { retur
 over a bare `-> result` lowers and the name loads back `int`. The 34 uses that asked for a
 value type left the class; what remains of `try` is 6 handlers that fall through in
 expression position. A named `catch` reads its message the way the build does:
-`result_unwrap_err`, which `compiler/emit/c_backend.orb:884` types `string`, then the name
+`result_unwrap_err`, which `compiler/emit/c_backend.orb:890` types `string`, then the name
 binds to that read, so the 6 that named their error left the class with the 34. Fourteen of the classes the table first printed turned out not to
 be capability gaps at all, and each was fixed by reading its count.
 
@@ -1326,7 +1326,7 @@ read once with `tag int v0`, because `buildMatchExpr` compares one register agai
 every arm; each arm's test compares that register against the variant's declared
 position -- a number that is not the frontend's to invent, because the emitter
 numbers variants by declaration index, `tdName` + `_TAG_` + `vName` = `vi` at
-`compiler/emit/c_backend.orb:2107`;
+`compiler/emit/c_backend.orb:2232`;
 `== bool` and `branch` split the arm from the next test; an arm that returns writes
 no jump and an arm that falls through jumps to the merge block; a wildcard writes no
 test and takes the block the last test fell through to, so no empty block is printed

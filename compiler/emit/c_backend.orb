@@ -24,10 +24,16 @@ model CBackend {
     defIdxRegVerdict: list < string >
     // `orbit migrate`: emit a main that runs the database block and exits.
     migrateOnly: bool
+    // Sorted set of variant-constructor input spellings (bare and
+    // Owner.Variant), built lazily by buildCtorNames, plus the cached
+    // moduleConstructsVariants answer (-1 unknown, 0 no, 1 yes).
+    variantNames: list < string >
+    variantNamesBuilt: bool
+    constructsVariants: int
 }
 
 fn initCBackend(module: IRModule) -> CBackend {
-    return CBackend(module, "", initIRFunction(""), [], [], [], [], [], [], [], [], initIRFunction(""), [], [], [], [], false)
+    return CBackend(module, "", initIRFunction(""), [], [], [], [], [], [], [], [], initIRFunction(""), [], [], [], [], false, [], false, -1)
 }
 
 // A tab-joined variant payload list split back into spellings. The parser
@@ -1881,6 +1887,114 @@ fn unionDeclaresVariant(backend: CBackend, owner: string, variantName: string) -
     return false
 }
 
+// Byte-wise name order for the variant-name set below.
+fn ctorNameLess(a: string, b: string) -> bool {
+    val la = a.len()
+    val lb = b.len()
+    var i = 0
+    while i < la && i < lb {
+        val ca = orbit_string_char_at_selfhost(a, i)
+        val cb = orbit_string_char_at_selfhost(b, i)
+        if ca != cb { return ca < cb }
+        i = i + 1
+    }
+    return la < lb
+}
+
+fn ctorNameFind(names: list < string >, name: string) -> int {
+    var lo = 0
+    var hi = names.len()
+    while lo < hi {
+        val mid = (lo + hi) / 2
+        val midName = names.get(mid)
+        if midName == name { return mid }
+        if ctorNameLess(midName, name) {
+            lo = mid + 1
+        } else {
+            hi = mid
+        }
+    }
+    return -1
+}
+
+// Stable merge sort of the collected spellings, in place.
+fn ctorSortNames(names: list < string >) {
+    val n = names.len()
+    var width = 1
+    while width < n {
+        var lo = 0
+        while lo < n {
+            var mid = lo + width
+            if mid > n { mid = n }
+            var hi = lo + width * 2
+            if hi > n { hi = n }
+            val tmp: list < string > = []
+            var i = lo
+            var j = mid
+            while i < mid && j < hi {
+                if ctorNameLess(names.get(j), names.get(i)) {
+                    tmp.push(names.get(j))
+                    j = j + 1
+                } else {
+                    tmp.push(names.get(i))
+                    i = i + 1
+                }
+            }
+            while i < mid {
+                tmp.push(names.get(i))
+                i = i + 1
+            }
+            while j < hi {
+                tmp.push(names.get(j))
+                j = j + 1
+            }
+            var k = lo
+            var t = 0
+            while k < hi {
+                names.set(k, tmp.get(t))
+                k = k + 1
+                t = t + 1
+            }
+            lo = lo + width * 2
+        }
+        width = width * 2
+    }
+}
+
+// Every spelling a variant construction can arrive under: the bare
+// variant name and its Owner.Variant qualification, deduplicated.
+// Membership here is exactly variantCtorCName(name) != "".
+fn buildCtorNames(backend: CBackend) {
+    if backend.variantNamesBuilt { return }
+    backend.variantNames = []
+    var ti = 0
+    while ti < backend.module.types.len() {
+        val tDecl: IRTypeDecl = backend.module.types.get(ti)
+        if tDecl.kind == "union_type" {
+            var vi = 0
+            while vi < tDecl.variants.len() {
+                val vn = tDecl.variants.get(vi)
+                backend.variantNames.push(vn)
+                backend.variantNames.push(tDecl.name + "." + vn)
+                vi = vi + 1
+            }
+        }
+        ti = ti + 1
+    }
+    ctorSortNames(backend.variantNames)
+    val uniq: list < string > = []
+    var i = 0
+    while i < backend.variantNames.len() {
+        val nm = backend.variantNames.get(i)
+        if uniq.len() == 0 || uniq.get(uniq.len() - 1) != nm {
+            uniq.push(nm)
+        }
+        i = i + 1
+    }
+    backend.variantNames = uniq
+    backend.variantNamesBuilt = true
+}
+
 // The constructor macro a call names, or "" when the call is not a variant
 // construction. The builder writes a qualified construction as `Owner.Variant`
 // and a bare one as `Variant`; the macro is keyed on both, because two unions
@@ -1916,15 +2030,21 @@ fn variantCtorCName(backend: CBackend, name: string) -> string {
 }
 
 fn isUnionVariantName(backend: CBackend, name: string) -> bool {
-    return variantCtorCName(backend, name) != ""
+    buildCtorNames(backend)
+    return ctorNameFind(backend.variantNames, name) >= 0
 }
 
+// Computed once per backend and cached: three generation sites ask,
+// and the scan is functions x instructions with a set lookup per call.
 fn moduleConstructsVariants(backend: CBackend) -> bool {
+    if backend.constructsVariants == 1 { return true }
+    if backend.constructsVariants == 0 { return false }
+    var result = false
     var fi = 0
-    while fi < backend.module.functions.len() {
+    while fi < backend.module.functions.len() && result == false {
         val f: IRFunction = backend.module.functions.get(fi)
         var ii = 0
-        while ii < f.instructions.len() {
+        while ii < f.instructions.len() && result == false {
             val instr: IRInstruction = f.instructions.get(ii)
             var isCall = false
             match instr.opcode {
@@ -1939,14 +2059,19 @@ fn moduleConstructsVariants(backend: CBackend) -> bool {
                     _ => {}
                 }
                 if isUnionVariantName(backend, calleeName) {
-                    return true
+                    result = true
                 }
             }
             ii = ii + 1
         }
         fi = fi + 1
     }
-    return false
+    if result {
+        backend.constructsVariants = 1
+    } else {
+        backend.constructsVariants = 0
+    }
+    return result
 }
 
 fn isModelCtorName(backend: CBackend, name: string) -> bool {

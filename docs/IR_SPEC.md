@@ -81,7 +81,7 @@ that case into a fatal error, never into a comment.
   - The map methods `.has` / `.delete` / `.keys` do emit opcodes
     (`compiler/ir/builder.orb:4920,4930,4939`). All other map traffic lowers through
     `call` (the backend matches `orbit_map_create` on the call path,
-    `compiler/emit/c_backend.orb:943`).
+    `compiler/emit/c_backend.orb:949`).
   - Route HTTP responses lower through `call`, not through `http_response`.
 
 Consequence for the loader: the 18 producer-less opcodes are syntactically
@@ -267,7 +267,7 @@ of that file and the name of the root file: the IR has no per-function file.
 | `Label` | `int` (label number) | `ir_label` |
 | `None` | — | `ir_none` |
 
-Observed C rendering (`generateValue`, `compiler/emit/c_backend.orb:3054-3058`): `Int` →
+Observed C rendering (`generateValue`, `compiler/emit/c_backend.orb:3179-3058`): `Int` →
 decimal; `Float` → `orbit_float_to_string_selfhost`; `String` → quoted
 with `escapeString`; `Sym` → raw; `Bool` → `true`/`false`; `Register(n)` →
 `r_N` (`n<0` → `"0"`); `Label(n)` → decimal; anything else → empty string.
@@ -354,10 +354,10 @@ unknown keys must learn them before such a route can build natively.
   generic or reference kind the builder did not name, a call to a generic
   function instantiated with no type.
 - `registerTypes` is advisory and is rewritten during emission
-  (`inferRegisterTypes`, `compiler/emit/c_backend.orb:719-1167`): the loader must not
+  (`inferRegisterTypes`, `compiler/emit/c_backend.orb:725-1173`): the loader must not
   assume the final C (or the native binary) derives from them alone.
 - `isExtern == true` → the backend emits neither prototype nor definition
-  (`compiler/emit/c_backend.orb:167` and `268`): the symbol resolves outside.
+  (`compiler/emit/c_backend.orb:175` and `268`): the symbol resolves outside.
   Resolution is `UNSPECIFIED` (U-16).
 - `routeMethod == ""` ⇔ plain function. `initRouteFunction` pins the return
   type to `"OrbitResponse*"` (`compiler/ir/ir.orb:220-222`). Optional admission route
@@ -403,7 +403,7 @@ unknown keys must learn them before such a route can build natively.
 ### 3.1 `arg` / `call` protocol
 
 1. Each `arg` without `dest` appends `generateValue(O1)` to the backend's
-   pending stack (`callArgs`) (`compiler/emit/c_backend.orb:3575`).
+   pending stack (`callArgs`) (`compiler/emit/c_backend.orb:3700`).
 2. `call` reads O1: `String`/`Sym` → named call; any other value →
    indirect call.
 3. O2 (`Int`) is the arity recorded by the builder: the `call` consumes
@@ -445,8 +445,8 @@ unknown keys must learn them before such a route can build natively.
 - Every non-extern function is declared (prototype) and defined. Non-`main`/
   non-route → `static`. `main` (or its alias) → `orbit_main`, returning
   `int`. Route → returns `OrbitResponse*` with signature
-  `(OrbitArena* arena, OrbitRequest* req)` (`compiler/emit/c_backend.orb:194-195`).
-- C types via `mapTypeToC` (`compiler/emit/c_backend.orb:514-566`): `int→orbit_int`,
+  `(OrbitArena* arena, OrbitRequest* req)` (`compiler/emit/c_backend.orb:203-205`).
+- C types via `mapTypeToC` (`compiler/emit/c_backend.orb:520-566`): `int→orbit_int`,
   `float→orbit_float`, `string→orbit_string`, `bool→orbit_bool`,
   `void→void`, `list*→OrbitList*`, `map*→OrbitMap*`, `object→OrbitObject*`,
   `result→OrbitResult`, `response→OrbitResponse*`, enums → their own name,
@@ -606,7 +606,7 @@ migrations  = "[", { jsonString }, "]";
 ```
 
 Minimal runnable example — `fn main() -> int { return 0 }`, i.e. one
-`load_const` (`compiler/emit/c_backend.orb:3217-3200`) plus `ret`:
+`load_const` (`compiler/emit/c_backend.orb:3342-3200`) plus `ret`:
 
 ```json
 {"irVersion":"1","module":{
@@ -638,12 +638,12 @@ Expected lowering: `orbit_main` returning `int` (`§3.2`), body
 | E-02 | `Register(-1)` operand value | Reject (V-09); negative register ids are not encodable | `generateValue` maps `n<0` to `"0"` |
 | E-03 | `elemKind: 5` on `list_get` with `registerTypes[D] == "void*"` | Accept; ref elements the builder cannot name stay `"void*"` | `compiler/ir/builder.orb:4823-4827` |
 | E-04 | `elemKind: 0` on `list_create` | Accept; untyped accessor + `void*` destination | `elemKind` at `compiler/ir/ir.orb:131` |
-| E-05 | `call` with O2 arity `0` and pending `arg` nodes present | Consume zero args (no "all pending" fallback) | `compiler/emit/c_backend.orb:3739-3744` |
+| E-05 | `call` with O2 arity `0` and pending `arg` nodes present | Consume zero args (no "all pending" fallback) | `compiler/emit/c_backend.orb:3864-3869` |
 | E-06 | `print` call with 2 pending args | Accept the IR; lowering emits `/* print */` and drops them | `compiler/emit/c_backend.orb:3684-3688` |
-| E-07 | `label` never targeted by a jump | Accept; lowering omits the label when `refLabels` has no entry | `compiler/emit/c_backend.orb:3541-3546` |
+| E-07 | `label` never targeted by a jump | Accept; lowering omits the label when `refLabels` has no entry | `compiler/emit/c_backend.orb:3666-3671` |
 | E-08 | `jump` to an undeclared label number | Reject (V-14) | `refLabels` collection `2085-2089` |
-| E-09 | `isExtern: true` function with a non-empty `instructions` list | Accept but ignore the body (no prototype/definition emitted) | `functionProto` at `compiler/emit/c_backend.orb:166-167` |
-| E-10 | `routeMethod: ""` with non-empty `routePath` (and vice versa) | Reject (V-16); plain vs route is decided by `routeMethod` alone | `compiler/emit/c_backend.orb:170`, §2.3 |
+| E-09 | `isExtern: true` function with a non-empty `instructions` list | Accept but ignore the body (no prototype/definition emitted) | `functionProto` at `compiler/emit/c_backend.orb:174-175` |
+| E-10 | `routeMethod: ""` with non-empty `routePath` (and vice versa) | Reject (V-16); plain vs route is decided by `routeMethod` alone | `compiler/emit/c_backend.orb:178`, §2.3 |
 | E-11 | `IRTypeDecl.methods` non-empty | Reject (V-17); the builder always writes `[]` | `compiler/ir/builder.orb:2561` |
 | E-12 | `db_get`/`db_set`/`db_all`/`db_where` opcode present | Reject (V-19, DB exclusion); no shim, no silent skip | §4, M1 differential |
 
@@ -717,16 +717,16 @@ U-08, U-10, U-11, U-13 complete the sequence.
 | U-01 | Which type spellings yield `elemKind` 5 (`isReferenceKindName`) | Predicate not audited here (§2.2). |
 | U-02 | The flat name-keyed `listKinds` registry shared across functions | Not reproducible in serialized IR (§2.3). |
 | U-03 | Population of `IRVariantDecl`/`IRVariantField` | Declared, no constructor site in the builder (§2.4). |
-| U-04 | Exact `functionNeedsArena` list (which calls get a prepended `arena`) | Not audited name by name (§3.1): `functionNeedsArena` at `compiler/emit/c_backend.orb:5196-5198`, applied by `calleeTakesArena`. |
+| U-04 | Exact `functionNeedsArena` list (which calls get a prepended `arena`) | Not audited name by name (§3.1): `functionNeedsArena` at `compiler/emit/c_backend.orb:5321-5198`, applied by `calleeTakesArena`. |
 | U-05 | Argument evaluation order of the indirect `call` | Unfixed by the observed lowering (§3.1). |
-| U-06 | Exact pointer-fallback tail of `mapTypeToC` | Tail rule not audited here (§3.2): `mapTypeToC` at `compiler/emit/c_backend.orb:514-566`. |
+| U-06 | Exact pointer-fallback tail of `mapTypeToC` | Tail rule not audited here (§3.2): `mapTypeToC` at `compiler/emit/c_backend.orb:520-566`. |
 | U-07 | Exact byte coverage of `escapeString` (e.g. non-ASCII, control bytes other than `\"`, `\n`, `\r`, `\t`, `\x1b`) | Table at `compiler/emit/c_backend.orb:2992-3015` not pinned byte by byte (§5.1). |
-| U-08 | Exact C keyword set of `isCKeyword`/`sanitizeIdentifier` | `isCKeyword` at `compiler/emit/c_backend.orb:1595-1636`, quoted but not versioned as a contract (§3.1). |
+| U-08 | Exact C keyword set of `isCKeyword`/`sanitizeIdentifier` | `isCKeyword` at `compiler/emit/c_backend.orb:1601-1636`, quoted but not versioned as a contract (§3.1). |
 | U-09 | `free` semantics | Observed as a no-op comment; not semantics (§1.2). |
-| U-10 | Exact rewrite rules of `inferRegisterTypes` (3 passes, `compiler/emit/c_backend.orb:719-1167`) | Advisory `registerTypes` may change under emission; the pass rules are not pinned here (§2.3). |
+| U-10 | Exact rewrite rules of `inferRegisterTypes` (3 passes, `compiler/emit/c_backend.orb:725-1173`) | Advisory `registerTypes` may change under emission; the pass rules are not pinned here (§2.3). |
 | U-11 | Exact cast rules of `storeCastFor` / `load_var` casts | Cast selection observed but its table is not pinned here (§1.2). |
 | U-12 | `type_info` semantics | Observed as a comment only (§1.2). |
-| U-13 | Label liveness beyond `refLabels` (duplicate labels, `label` after `ret`, cross-block jumps) | Only the referenced-emits rule on `label` is observed (`compiler/emit/c_backend.orb:3541-3546`), and the `refLabels` collection at 2739. |
+| U-13 | Label liveness beyond `refLabels` (duplicate labels, `label` after `ret`, cross-block jumps) | Only the referenced-emits rule on `label` is observed (`compiler/emit/c_backend.orb:3666-3671`), and the `refLabels` collection at 2739. |
 | U-14 | Union `{int tag; void* data;}` layout | Locally emitted text, no contractual runtime helper (§1.2). |
 | U-15 | Definition point of `ORBIT_API_RESPONSE` | Not declared in `runtime/orbit_api.h` (§1.2). |
 | U-16 | Resolution of `isExtern` symbols | Backend emits nothing; resolution is outside (§2.3). |
