@@ -2142,6 +2142,7 @@ def compile_shards(cc, shard_paths, work, inc_dirs, defines, jobs, opt="-O0"):
     # objects. Replace every include dir beyond the first (the runtime
     # dir, kept whole on purpose) with a narrow directory holding only a
     # copy of the common header (<base>.h), when one is found there.
+    _narrow = None
     if shard_paths and len(inc_dirs) > 1:
         _stem = os.path.basename(shard_paths[0])
         if _stem.endswith(".c"):
@@ -2161,20 +2162,31 @@ def compile_shards(cc, shard_paths, work, inc_dirs, defines, jobs, opt="-O0"):
                 if os.path.isfile(_cand):
                     _hdr_src = _cand
                     break
-        if _hdr_src is not None:
+        # A sibling runtime override (runtime.h/orbit_api.h/socket_compat.h/
+        # thread_pool.c next to the sources) can pull transitive quoted
+        # includes from that same directory (runtime.h includes
+        # crt_compat.h; orbit_api.h includes inline.h/performance.h).
+        # Copying only the four named siblings would then key a different
+        # file set than GCC reads, so in that case do not narrow at all:
+        # keep the original -I walks and add the source dir if unlisted.
+        # Generated bundles carry no such siblings and keep the benefit.
+        _override = any(os.path.isfile(os.path.join(_src_dir, _n)) for _n in
+                        ("socket_compat.h", "runtime.h", "orbit_api.h",
+                         "thread_pool.c"))
+        if _hdr_src is not None and _override:
+            if os.path.abspath(_src_dir) not in [os.path.abspath(d) for d in inc_dirs]:
+                inc_dirs = inc_dirs + [_src_dir]
+        elif _hdr_src is not None:
+            # Stable name on purpose: _extra_inputs labels dirs by basename,
+            # so a per-call unique name would change every key and nothing
+            # would ever hit. Recreate the contents instead, and let a
+            # failed removal raise (callers fall back to unity) rather
+            # than silently keying on stale files.
             _narrow = os.path.join(work, "narrow_include")
-            shutil.rmtree(_narrow, ignore_errors=True)
-            os.makedirs(_narrow, exist_ok=True)
+            if os.path.isdir(_narrow):
+                shutil.rmtree(_narrow)
+            os.makedirs(_narrow)
             shutil.copyfile(_hdr_src, os.path.join(_narrow, _base + ".h"))
-            # Other siblings GCC would read before -I copies (the common
-            # header includes socket_compat.h/runtime.h; shard 0 includes
-            # thread_pool.c textually) must enter the key through the
-            # same narrow dir, or a stale sibling would compile silently.
-            for _extra in ("socket_compat.h", "runtime.h", "orbit_api.h",
-                           "thread_pool.c"):
-                _cand = os.path.join(_src_dir, _extra)
-                if os.path.isfile(_cand):
-                    shutil.copyfile(_cand, os.path.join(_narrow, _extra))
             inc_dirs = [inc_dirs[0], _narrow]
     flags = [opt, "-DORBIT_WITH_EXEC", "-DORBIT_SEPARATE_COMPILATION",
              "-g0", "-fno-unwind-tables", "-fno-asynchronous-unwind-tables"]
@@ -2244,6 +2256,8 @@ def compile_shards(cc, shard_paths, work, inc_dirs, defines, jobs, opt="-O0"):
                      % (tag, proc.returncode, dt))
             tail = ((proc.stdout or "") + (proc.stderr or "")).strip()
             print("\n".join(tail.splitlines()[-25:]))
+    if _narrow is not None:
+        shutil.rmtree(_narrow, ignore_errors=True)
     return results, wall, worst, ok
 
 
@@ -2467,8 +2481,8 @@ def run_self_test(cc):
                     fh.write('#include "iso.h"\nint iso%d(int x) { return x + %d; }\n' % (i, i))
                 iso_files.append(p)
 
-            # Per-run salts: CI restores a ccache across runs, so the edited
-            # variants must be contents no earlier run can have cached.
+            # Per-run salts keep the edited variants distinct from every
+            # other round's entries even under a shared cache root.
             _iso_salt = int(os.urandom(3).hex(), 16)
 
             def _iso_hits(tag, files=None, inc=None):
