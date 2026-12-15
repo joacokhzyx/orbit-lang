@@ -20,6 +20,7 @@ import "../tools/palette.orb"
 import "../tools/ui.orb"
 import "./pipeline.orb"
 import "../tools/doctor.orb"
+import "../tools/trust_anatomy.orb"
 import "../tools/lsp.orb"
 import "./cluster.orb"
 import "./start.orb"
@@ -177,6 +178,7 @@ fn isKnownCommand(cmd: string) -> bool {
     if cmd == "start" || cmd == "dev" || cmd == "stop" { return true }
     if cmd == "migrate" { return true }
     if cmd == "lsp" { return true }
+    if cmd == "trust" { return true }
     if cmd == "--help" || cmd == "-h" || cmd == "--version" || cmd == "-v" { return true }
     return false
 }
@@ -500,6 +502,17 @@ fn main() {
     // lsp dispatch: the editor speaks JSON-RPC over this process's stdio.
     if cmd == "lsp" {
         runLsp()
+        return
+    }
+    // trust dispatch: root-of-trust tooling in Orbit (anatomy today;
+    // build/verify/shard/promote-diff follow in the renewal phases).
+    if cmd == "trust" {
+        if orbit_os_argv_selfhost(2) == "anatomy" {
+            runTrustAnatomy()
+            return
+        }
+        orbit_os_write_stderr_selfhost("Usage: orbit trust anatomy [--top N] [FILE]\n")
+        orbit_os_exit_selfhost(2)
         return
     }
     // cluster dispatch (agent)
