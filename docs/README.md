@@ -57,6 +57,12 @@ checking a number does.
 | [`internals/DESIGN_CRITIQUE.md`](internals/DESIGN_CRITIQUE.md) | A critical audit of the language, the repo structure and the docs, with a direction for making Orbit writable by AI agents |
 | [`internals/RENEWAL.md`](internals/RENEWAL.md) | Renewal plan: minimal public documentation, self-sufficient build without Python on the critical path, and the phase order with exit criteria |
 
+## Verification
+
+| Question | Page |
+|---|---|
+| How does the compiler reproduce itself, and how do I check that? | [`VERIFICATION.md`](VERIFICATION.md) |
+
 ## Authority
 
 When prose and executable behaviour disagree, the gate and the tree win. This
