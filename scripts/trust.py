@@ -1299,7 +1299,7 @@ def cmd_verify(args) -> int:
         lib = ensure_lib_cached(cc.split()[0],
                                 os.path.join(work, "shardlib"), None)
         argv = [cc.split()[0], "-s", "-o", out_path] \
-            + [o for _s, o, _d, _p in sorted(results)] \
+            + [o for _s, o, _d, _p, _h in sorted(results)] \
             + [lib] + platform_link_flags(cc)
         subprocess.run(argv, cwd=ROOT, check=True, capture_output=True,
                        text=True, errors="replace")
@@ -2142,14 +2142,49 @@ def compile_shards(cc, shard_paths, work, inc_dirs, defines, jobs, opt="-O0"):
     for inc in inc_dirs:
         flags += ["-I", inc]
 
+    # Per-shard object cache: a change inside one function changes one
+    # shard's bytes, so the other shards' objects are content hits instead
+    # of recompiles. compute_key hashes the shard, the sibling common
+    # header, the runtime headers named here, and every -I tree via
+    # _extra_inputs, so a header or runtime change still invalidates
+    # conservatively (whole entries miss, never a wrong object).
+    extra_sources = []
+    for inc in inc_dirs:
+        for cand in ("runtime.h", "orbit_api.h"):
+            p = os.path.join(inc, cand)
+            if os.path.isfile(p) and p not in extra_sources:
+                extra_sources.append(p)
+
+    class _Proc:
+        def __init__(self, returncode=0, stdout="", stderr=""):
+            self.returncode = returncode
+            self.stdout = stdout
+            self.stderr = stderr
+
     def one(src):
         obj = os.path.join(obj_dir,
                            os.path.basename(src) + ".o")
         argv = [cc] + flags + ["-c", "-o", obj, src]
+        stem = os.path.basename(src)
+        if stem.endswith(".c"):
+            stem = stem[:-2]
+        base = re.sub(r"\.shard\d+$", "", stem)
+        sources = [src] + list(extra_sources)
+        for inc in inc_dirs:
+            hdr = os.path.join(inc, base + ".h")
+            if os.path.isfile(hdr):
+                sources.append(hdr)
+                break
         t0 = time.monotonic()
-        proc = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True,
-                              errors="replace")
-        return src, obj, time.monotonic() - t0, proc
+        try:
+            _target, hit = orbit_ccache.compile_cached(
+                [cc], argv, sources, cwd=ROOT, capture_output=True)
+            proc = _Proc(0)
+        except subprocess.CalledProcessError as exc:
+            proc = _Proc(exc.returncode or 1,
+                         exc.stdout or "", exc.stderr or "")
+            hit = False
+        return src, obj, time.monotonic() - t0, proc, hit
 
     t0 = time.monotonic()
     results = []
@@ -2159,7 +2194,7 @@ def compile_shards(cc, shard_paths, work, inc_dirs, defines, jobs, opt="-O0"):
             results.append(fut.result())
     wall = time.monotonic() - t0
     ok, worst = True, 0.0
-    for src, _obj, dt, proc in sorted(results):
+    for src, _obj, dt, proc, _hit in sorted(results):
         worst = max(worst, dt)
         if proc.returncode != 0:
             ok = False
@@ -2212,12 +2247,12 @@ def shard_build(cc, tu_path, header_path, out_exe, work, tag="tu",
         cc.split()[0], shard_paths, shards_dir, [rdir, tu_dir],
         list(defines), jobs, opt)
     if not ok:
-        bad = sorted(os.path.basename(s) for s, _o, _d, p in results
+        bad = sorted(os.path.basename(s) for s, _o, _d, p, _h in results
                      if p.returncode != 0)
         raise RuntimeError("shard compile failed: %s" % ", ".join(bad))
     t1 = time.monotonic()
     link_argv = [cc.split()[0], "-s", "-o", os.path.abspath(out_exe)] \
-        + [obj for _src, obj, _dt, _p in sorted(results)] \
+        + [obj for _src, obj, _dt, _p, _h in sorted(results)] \
         + [lib] + platform_link_flags(cc)
     proc = subprocess.run(link_argv, cwd=ROOT, capture_output=True,
                           text=True, errors="replace")
@@ -2228,8 +2263,9 @@ def shard_build(cc, tu_path, header_path, out_exe, work, tag="tu",
                            % (proc.returncode,
                               "\n".join(tail.splitlines()[-5:])))
     say("shard build %s: split %.1fs + compile wall %.1fs "
-        "(slowest %.1fs) + link %.1fs -> %s"
-        % (tag, t_split, wall, worst, t_link, out_exe))
+        "(slowest %.1fs) + link %.1fs -> %s (%d/%d from cache)"
+        % (tag, t_split, wall, worst, t_link, out_exe,
+           sum(1 for _r in results if _r[4]), len(results)))
     return {"split": t_split, "wall": wall, "worst": worst, "link": t_link}
 
 
@@ -2495,7 +2531,7 @@ def cmd_shard(args) -> int:
     os.makedirs(os.path.dirname(out_bin) or ".", exist_ok=True)
     t1 = time.monotonic()
     link_argv = [cc.split()[0], "-s", "-o", out_bin] \
-        + [obj for _src, obj, _dt, _p in sorted(results)] \
+        + [obj for _src, obj, _dt, _p, _h in sorted(results)] \
         + [lib] + platform_link_flags(cc)
     proc = subprocess.run(link_argv, cwd=ROOT, capture_output=True,
                           text=True, errors="replace")
