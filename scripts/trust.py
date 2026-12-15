@@ -2147,16 +2147,34 @@ def compile_shards(cc, shard_paths, work, inc_dirs, defines, jobs, opt="-O0"):
         if _stem.endswith(".c"):
             _stem = _stem[:-2]
         _base = re.sub(r"\.shard\d+$", "", _stem)
-        _hdr_src = None
-        for _inc in inc_dirs[1:]:
-            _cand = os.path.join(_inc, _base + ".h")
-            if os.path.isfile(_cand):
-                _hdr_src = _cand
-                break
+        # GCC resolves a quoted include from the including file's own
+        # directory before any -I directory, so the header that matters
+        # is the sibling copy next to the shard sources when one exists
+        # (write_shards copies it there), not the TU-dir original the
+        # caller passed. Prefer the sibling; fall back to the -I dirs.
+        _src_dir = os.path.dirname(os.path.abspath(shard_paths[0]))
+        _hdr_src = os.path.join(_src_dir, _base + ".h")
+        if not os.path.isfile(_hdr_src):
+            _hdr_src = None
+            for _inc in inc_dirs[1:]:
+                _cand = os.path.join(_inc, _base + ".h")
+                if os.path.isfile(_cand):
+                    _hdr_src = _cand
+                    break
         if _hdr_src is not None:
             _narrow = os.path.join(work, "narrow_include")
+            shutil.rmtree(_narrow, ignore_errors=True)
             os.makedirs(_narrow, exist_ok=True)
             shutil.copyfile(_hdr_src, os.path.join(_narrow, _base + ".h"))
+            # Other siblings GCC would read before -I copies (the common
+            # header includes socket_compat.h/runtime.h; shard 0 includes
+            # thread_pool.c textually) must enter the key through the
+            # same narrow dir, or a stale sibling would compile silently.
+            for _extra in ("socket_compat.h", "runtime.h", "orbit_api.h",
+                           "thread_pool.c"):
+                _cand = os.path.join(_src_dir, _extra)
+                if os.path.isfile(_cand):
+                    shutil.copyfile(_cand, os.path.join(_narrow, _extra))
             inc_dirs = [inc_dirs[0], _narrow]
     flags = [opt, "-DORBIT_WITH_EXEC", "-DORBIT_SEPARATE_COMPILATION",
              "-g0", "-fno-unwind-tables", "-fno-asynchronous-unwind-tables"]
@@ -2453,10 +2471,10 @@ def run_self_test(cc):
             # variants must be contents no earlier run can have cached.
             _iso_salt = int(os.urandom(3).hex(), 16)
 
-            def _iso_hits(tag):
+            def _iso_hits(tag, files=None, inc=None):
                 r, _w, _wo, okk = compile_shards(
-                    cc, iso_files, os.path.join(work, tag),
-                    [iso_rt, iso_inc], [], 2, opt="-O0")
+                    cc, files or iso_files, os.path.join(work, tag),
+                    inc or [iso_rt, iso_inc], [], 2, opt="-O0")
                 return sum(1 for x in r if x[4]), okk
 
             _h1, _ok1 = _iso_hits("iso_w1")
@@ -2476,6 +2494,36 @@ def run_self_test(cc):
             _write_iso_header(_hdr_text + "/* header changed %d */\n" % _iso_salt)
             _h5, _ok5 = _iso_hits("iso_w5")
             check("header edit hits 0/8", _ok5 and _h5 == 0, "hits=%d" % _h5)
+            # Sibling shadowing: GCC resolves a quoted include from the
+            # source file's own directory before -I. With a sibling
+            # iso.h next to the shard sources, keys must follow the
+            # sibling: editing the -I copy changes nothing, editing the
+            # sibling misses everywhere.
+            iso_src = os.path.join(work, "iso_src")
+            os.makedirs(iso_src, exist_ok=True)
+            sib_files = []
+            for i in range(8):
+                p = os.path.join(iso_src, "iso.shard%d.c" % i)
+                shutil.copyfile(iso_files[i], p)
+                sib_files.append(p)
+            with open(os.path.join(iso_src, "iso.h"), "w",
+                      encoding="utf-8", newline="\n") as fh:
+                fh.write(_hdr_text)
+            _hs1, _oks1 = _iso_hits("iso_s1", sib_files)
+            _hs2, _oks2 = _iso_hits("iso_s2", sib_files)
+            check("sibling header warm rebuild hits 8/8",
+                  _oks1 and _oks2 and _hs2 == 8,
+                  "first=%d second=%d" % (_hs1, _hs2))
+            _write_iso_header(_hdr_text + "/* inc copy changed %d */\n" % _iso_salt)
+            _hs3, _oks3 = _iso_hits("iso_s3", sib_files)
+            check("editing the -I header copy keeps 8/8",
+                  _oks3 and _hs3 == 8, "hits=%d" % _hs3)
+            with open(os.path.join(iso_src, "iso.h"), "w",
+                      encoding="utf-8", newline="\n") as fh:
+                fh.write(_hdr_text + "/* sibling changed %d */\n" % _iso_salt)
+            _hs4, _oks4 = _iso_hits("iso_s4", sib_files)
+            check("editing the sibling header hits 0/8",
+                  _oks4 and _hs4 == 0, "hits=%d" % _hs4)
         finally:
             if _prev_cache_dir is None:
                 os.environ.pop("ORBIT_CCACHE_DIR", None)
