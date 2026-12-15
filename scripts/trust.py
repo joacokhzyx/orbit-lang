@@ -2419,8 +2419,9 @@ def run_self_test(cc):
         # 5b. Per-shard cache isolation: keys must not hash the whole
         # include/TU directory. Eight tiny shards share one header in a
         # dirty include dir; identical rebuild hits 8/8, one edited body
-        # hits 7/8, an unrelated file in that dir changes nothing, and a
-        # header edit misses everywhere (0/8).
+        # hits 7/8, an unrelated file in that dir still hits 8/8 (the edited
+        # body cached by the previous round), and a header edit misses
+        # everywhere (0/8).
         _prev_cache_dir = os.environ.get("ORBIT_CCACHE_DIR")
         _prev_cache_on = os.environ.get("ORBIT_CCACHE")
         os.environ["ORBIT_CCACHE_DIR"] = os.path.join(work, "iso_cache")
@@ -2470,7 +2471,7 @@ def run_self_test(cc):
                       encoding="utf-8", newline="\n") as fh:
                 fh.write("noise that must not enter any shard key\n")
             _h4, _ok4 = _iso_hits("iso_w4")
-            check("unrelated include-dir file keeps 7/8", _ok4 and _h4 == 7,
+            check("unrelated include-dir file keeps 8/8", _ok4 and _h4 == 8,
                   "hits=%d" % _h4)
             _write_iso_header(_hdr_text + "/* header changed %d */\n" % _iso_salt)
             _h5, _ok5 = _iso_hits("iso_w5")
