@@ -3096,6 +3096,11 @@ fn buildFunction(builder: IRBuilder, f: FunctionDeclNode) {
     builder.currentFunction = func
     val prevLocalMark = builder.fnLocalMark
     builder.fnLocalMark = builder.fnLocals.len()
+    // Labels are function-local in C and in the IR (consumers resolve them
+    // per function), so restart the counter here: a branch added to this
+    // function must not renumber every later function's labels.
+    val prevLabelCounter = builder.labelCounter
+    builder.labelCounter = 0
     pushVariableScope(builder)
     var i = 0
     while i < f.params.len() {
@@ -3146,6 +3151,7 @@ fn buildFunction(builder: IRBuilder, f: FunctionDeclNode) {
     ensureTrailingRet(func)
     popVariableScope(builder)
     builder.currentFunction = prevFunc
+    builder.labelCounter = prevLabelCounter
     endFnLocals(builder, prevLocalMark)
 }
 
@@ -3226,11 +3232,14 @@ fn buildRoute(builder: IRBuilder, r: RouteDeclNode) {
     builder.currentFunction = func
     val prevLocalMark = builder.fnLocalMark
     builder.fnLocalMark = builder.fnLocals.len()
+    val prevLabelCounter = builder.labelCounter
+    builder.labelCounter = 0
     pushVariableScope(builder)
     buildNode(builder, r.body)
     ensureTrailingRet(func)
     popVariableScope(builder)
     builder.currentFunction = prevFunc
+    builder.labelCounter = prevLabelCounter
     endFnLocals(builder, prevLocalMark)
 }
 
