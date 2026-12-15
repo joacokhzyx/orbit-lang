@@ -1,0 +1,238 @@
+// trust anatomy: rank the canonical C functions by size (lines and bytes).
+// Orbit-native twin of `trust.py anatomy`; output lines are byte-identical
+// so the two implementations can be A/B checked on the same tree.
+
+import "../host/extern.orb"
+
+model Span {
+    name: string
+    firstLine: int
+    lastLine: int
+    nbytes: int
+}
+
+fn anatomyChar(text: string, i: int) -> string {
+    return orbit_string_from_char_selfhost(orbit_string_char_at_selfhost(text, i))
+}
+
+fn anatomyBlank(text: string) -> string {
+    var out = ""
+    var i = 0
+    val n = text.len()
+    var state = 0
+    // 0 code, 1 string, 2 char, 3 line comment, 4 block comment
+    while i < n {
+        val c = anatomyChar(text, i)
+        if state == 0 {
+            var nxt = ""
+            if i + 1 < n {
+                nxt = anatomyChar(text, i + 1)
+            }
+            if c == "\"" {
+                state = 1
+                out = out + " "
+            } else if c == "'" {
+                state = 2
+                out = out + " "
+            } else if c == "/" && nxt == "/" {
+                state = 3
+                out = out + "  "
+                i = i + 1
+            } else if c == "/" && nxt == "*" {
+                state = 4
+                out = out + "  "
+                i = i + 1
+            } else {
+                out = out + c
+            }
+        } else if state == 1 || state == 2 {
+            val quote = if state == 1 { "\"" }
+            else { "'" }
+            if c == "\n" {
+                out = out + "\n"
+            } else {
+                out = out + " "
+            }
+            if c == "\\" && i + 1 < n {
+                if anatomyChar(text, i + 1) == "\n" {
+                    out = out + "\n"
+                } else {
+                    out = out + " "
+                }
+                i = i + 1
+            } else if c == quote {
+                state = 0
+            }
+        } else if state == 3 {
+            if c == "\n" {
+                state = 0
+                out = out + "\n"
+            } else {
+                out = out + " "
+            }
+        } else {
+            if c == "\n" {
+                out = out + "\n"
+            } else {
+                out = out + " "
+            }
+            if c == "*" && i + 1 < n && anatomyChar(text, i + 1) == "/" {
+                out = out + " "
+                i = i + 1
+                state = 0
+            }
+        }
+        i = i + 1
+    }
+    return out
+}
+
+fn anatomyIsIdentStart(code: int) -> bool {
+    return (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code == 95
+}
+
+fn anatomyIsIdentChar(code: int) -> bool {
+    return anatomyIsIdentStart(code) || (code >= 48 && code <= 57)
+}
+
+fn anatomySpans(text: string) -> list < Span > {
+    val clean = anatomyBlank(text)
+    val spans: list < Span > = []
+    var depth = 0
+    var boundary = 0
+    var line = 1
+    var candName = ""
+    var candStart = 0
+    var candLine = 0
+    var hasCand = false
+    var i = 0
+    while i < clean.len() {
+        val c = anatomyChar(clean, i)
+        if c == "\n" {
+            line = line + 1
+        } else if depth == 0 && c == "{" {
+            // Header since the last top-level ';' or '}': it must call a
+            // callable name and carry no '=' before the parameter list.
+            var name = ""
+            var eqBefore = false
+            var m = boundary
+            while m < i {
+                val hc = anatomyChar(clean, m)
+                if hc == "(" {
+                    if eqBefore == false {
+                        var b = m - 1
+                        while b >= boundary && anatomyChar(clean, b) == " " {
+                            b = b - 1
+                        }
+                        val e = b
+                        while b >= boundary && anatomyIsIdentChar(orbit_string_char_at_selfhost(clean, b)) {
+                            b = b - 1
+                        }
+                        if e > b {
+                            name = clean.slice(b + 1, e + 1)
+                        }
+                    }
+                    break
+                }
+                if hc == "=" {
+                    eqBefore = true
+                }
+                m = m + 1
+            }
+            if name != "" && name != "if" && name != "for" && name != "while" && name != "switch" && name != "sizeof" && eqBefore == false {
+                var first = boundary
+                while first < i && clean.slice(first, first + 1) == " " {
+                    first = first + 1
+                }
+                while first < i && (anatomyChar(clean, first) == "\n" || anatomyChar(clean, first) == "\t" || anatomyChar(clean, first) == "\r") {
+                    first = first + 1
+                }
+                candName = name
+                candStart = first
+                candLine = line_at(clean, first)
+                hasCand = true
+            } else {
+                hasCand = false
+            }
+            depth = 1
+        } else if depth > 0 && c == "{" {
+            depth = depth + 1
+        } else if depth > 0 && c == "}" {
+            depth = depth - 1
+            if depth == 0 {
+                if hasCand {
+                    spans.push(Span(candName, candLine, line, i - candStart + 1))
+                    hasCand = false
+                }
+                boundary = i + 1
+            }
+        } else if depth == 0 && c == ";" {
+            boundary = i + 1
+        }
+        i = i + 1
+    }
+    return spans
+}
+
+fn line_at(text: string, pos: int) -> int {
+    var line = 1
+    var i = 0
+    while i < pos && i < text.len() {
+        if anatomyChar(text, i) == "\n" {
+            line = line + 1
+        }
+        i = i + 1
+    }
+    return line
+}
+
+fn anatomySort(spans: list < Span >) {
+    // Insertion sort by bytes desc; 1392 spans is small, and a stable
+    // simple sort keeps the output deterministic without extra state.
+    var i = 1
+    while i < spans.len() {
+        val key = spans.get(i)
+        var j = i - 1
+        while j >= 0 && spans.get(j).nbytes < key.nbytes {
+            spans.set(j + 1, spans.get(j))
+            j = j - 1
+        }
+        spans.set(j + 1, key)
+        i = i + 1
+    }
+}
+
+fn runTrustAnatomy() {
+    var path = "compiler/selfhost/stage3.exe.c"
+    var top = 25
+    var i = 2
+    while i < orbit_os_argc_selfhost() {
+        val a = orbit_os_argv_selfhost(i)
+        if a == "--top" && i + 1 < orbit_os_argc_selfhost() {
+            top = orbit_string_to_int(orbit_os_argv_selfhost(i + 1))
+            i = i + 1
+        } else if a.len() > 0 && anatomyChar(a, 0) != "-" {
+            path = a
+        }
+        i = i + 1
+    }
+    val text = orbit_file_read_selfhost(path)
+    val spans = anatomySpans(text)
+    anatomySort(spans)
+    var shown = 0
+    var k = 0
+    while k < spans.len() && shown < top {
+        val s = spans.get(k)
+        print("ANATOMY " + s.name + " lines=" + orbit_int_to_string_selfhost(s.lastLine - s.firstLine + 1) + " bytes=" + orbit_int_to_string_selfhost(s.nbytes) + " start_line=" + orbit_int_to_string_selfhost(s.firstLine))
+        shown = shown + 1
+        k = k + 1
+    }
+    if spans.len() > 0 {
+        val total = text.len()
+        val tenths = (spans.get(0).nbytes * 1000) / total
+        val pctText = orbit_int_to_string_selfhost(tenths / 10) + "." + orbit_int_to_string_selfhost(tenths % 10)
+        print("Finished anatomy: " + orbit_int_to_string_selfhost(spans.len()) + " functions, " + orbit_int_to_string_selfhost(total) + " bytes canonical, largest " + spans.get(0).name + " " + pctText + "% of file bytes")
+    } else {
+        print("Finished anatomy: 0 functions, " + orbit_int_to_string_selfhost(text.len()) + " bytes canonical")
+    }
+}
