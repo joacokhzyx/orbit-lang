@@ -1,165 +1,157 @@
 # AGENTS.md
 
-Orbit is a self-hosted language compiler; the checkers, codegen and runtime are in `compiler/` (Orbit sources) and `runtime/` (C). If a gate's claim conflicts with this file, trust the gate.
+Orbit is a self-hosted language compiler: sources in `compiler/` (Orbit)
+and `runtime/` (C), verification in `scripts/` (Python today; the renewal
+plan in `docs/internals/RENEWAL.md` moves it into Orbit). If a gate's
+claim conflicts with this file, trust the gate.
 
-## Engineering criteria
+## Evidence first
 
-A stranger has to be able to clone this repository, install Orbit and build a
-program. That reader is what a change is measured against, not the machine the
-change was written on: only a run from a clean clone on CI is evidence, and a
-green local gate is a pre-check.
+- A stranger must be able to clone this repo, build Orbit, and build a
+  program. Measure every change against that reader, not this machine:
+  only a clean-clone CI run is evidence. A green local gate is a
+  pre-check, and a tier that did not run is named as not run.
+- A red gate that ran is the highest priority. No new work starts while
+  one is red.
+- Every claim in a document carries the command and the number that
+  produced it. A claim that cannot be measured is deleted, not softened.
+- Deleting beats adding. A new page, flag, script, or gate names the
+  question it answers and the defect it removes, in the same commit.
+- One commit is one decision, imperative subject, with an Evidence block
+  (see `CONTRIBUTING.md` § Commits). Two decisions are two commits.
+- Tags, releases, force-push, remote-branch deletion, and merges into
+  `main` need the owner's explicit approval. Everything else is the
+  author's decision.
 
-- A red CI is the highest priority. No new work starts while a gate that ran is
-  red, and a gate that did not run is named as not run.
-- Every claim in a document carries the command and the number that produced
-  it. A claim that cannot be measured is deleted, not softened.
-- Deleting and simplifying beat adding. A new page, flag or script has to name
-  the question it answers.
-- When an instruction conflicts with the first rule, say so before following
-  it, and propose the alternative that keeps the guarantee.
-- One commit is one decision, in the imperative, with an Evidence block
-  ([CONTRIBUTING.md](CONTRIBUTING.md#commits)).
-- Creating or deleting a tag, publishing a release, force-pushing, deleting a
-  remote branch, and merging into `main` need the owner's explicit approval
-  first. Everything else is the author's decision.
+## Anti-slop rules
 
-## Build the compiler
+These are checked where gates exist; the rest are review obligations.
 
-```bash
-# fresh entry point; produces a compiler binary compiling .orb -> C -> native
-python3 scripts/trust.py build --cc gcc --out /tmp/fp
-chmod +x /tmp/fp
-```
+- No filler code: no abstraction without a consumer, no helper used
+  once, no comment that repeats the code. Comments state why, in one
+  line, or they do not exist.
+- No filler prose: documentation states current behavior a reader needs
+  today. History, dated decisions, internal defect IDs, and process
+  narrative do not belong in public documents; git history keeps them.
+- No private vocabulary in new text. Name things by what they are, in
+  words a reader can look up. (The legacy ban list in `CONTRIBUTING.md`
+  is transitional debt, not a permanent word police.)
+- No claim without a gate. If a statement in docs cannot be executed or
+  counted by a checker, it is either deleted or demoted to a stated
+  unknown.
+- No silent fallbacks: a failure path that returns a plausible-looking
+  empty value is a defect. Errors are values with kinds the caller can
+  distinguish.
+- No new Python in `scripts/` without an `alive_check` row and a written
+  reason it cannot be Orbit (renewal freeze, Phase 0).
 
-`scripts/trust.py verify --cc gcc --emit-fixed-point /tmp/fixed_point` builds the hermetic fixed-point compiler from the committed canonical `compiler/selfhost/stage3.exe.c`. Use that binary for every gate. Set `ORBIT_CCACHE_DIR` to a scratch dir (cached .o make bootstraps cheap), otherwise a runnable fp disappears when /tmp is cleaned.
-
-## Verification gates (all local, all required)
-
-`scripts/dev.py` is the entry point. It owns `TEMP`/`TMP`, `ORBIT_CCACHE_DIR`, the fixed-point binary and its freshness stamp, and each gate's flags -- all four used to be tribal knowledge. Do not export those variables by hand and do not pass `--cc`/`--compiler` by hand.
-
-```bash
-make dev      # gates proportionate to what the working tree touched (default)
-make static   # fmt plus the five static gates: all a docs or scripts change needs
-make check    # T0..T2 unconditionally
-make all      # T0..T3, including the root of trust
-make fp       # just the fixed-point compiler, and print its version
-make list     # show what dev would run, without running it
-```
-
-`dev` reads `git diff --name-only` and picks a tier, erring toward running more: `tests/`, `compiler/`, `std/` or `runtime/` implies T2, `scripts/` or `examples/` implies T1, `docs/` implies nothing beyond fmt. An edit to a test needs the suite, so `tests/` is T2 rather than T1. **A green `make dev` is not a green CI**, and `dev.py` prints the tiers it skipped. For a rule change or anything touching `compiler/**/*.orb`, that is `make check`; before a commit that promotes the canonical, `make all`. When the
-diff is documents or `scripts/` only, `make static` is the honest tier: 6 gates in 12 to
-13 seconds, measured 2026-11-06, and it builds no compiler to answer a question about
-text.
-
-Which gate runs in which tier is declared once, in `scripts/gate_registry.py`, and
-`scripts/dev.py` reads that table. A gate label is a stable identifier: `--filter` takes
-it, a filter naming no label exits nonzero instead of printing `nothing to run` and
-returning 0, and the table's own `--self-test` fails if a row loses its checker row in
-`scripts/alive_check.py`.
-
-**A gate that fails only on windows-latest is a toolchain or harness difference, not a platform defect.** Both failures found on 2026-10-09 reproduced on a Windows development machine and were fixed without platform-specific code. `ENGINEERING.md` §7 `gate-sequence` holds the contract and the ruled-out lists; the dated record is in git history, in the retired `docs/WINDOWS.md`. The `0xC0000005` in `test_migrations` is gate-sequence(6): it has not recurred, and its mechanism is not proven. The runtime C tests are green on both platforms.
-
-Useful when something breaks:
+## Build and verify
 
 ```bash
-python scripts/doctor_gates.py doctor --compiler "$(make -s fp >/dev/null && echo /tmp/orbit-fp-*)"
+make dev      # gates proportionate to the diff (not a green CI)
+make static   # fmt + tier-0: enough for docs/scripts-only changes
+make check    # T0..T2 unconditionally; required for compiler changes
+make all      # T0..T3 incl. root of trust; required before a promote
+make fp       # fixed-point compiler binary only
 ```
 
-If you need the raw commands, they are listed with their rationale in `ENGINEERING.md` §8. Do not copy them from there; that is the drift this script exists to end.
+- `scripts/dev.py` owns the environment (`TEMP`, `ORBIT_CCACHE_DIR`, the
+  fixed-point binary and its stamp) and each gate's flags. Do not export
+  those variables or pass `--cc`/`--compiler` by hand.
+- `dev` picks tiers from `git diff --name-only`, erring toward more:
+  `tests/`, `compiler/`, `std/`, `runtime/` → T2; `scripts/`,
+  `examples/` → T1; `docs/` → fmt only. A green `make dev` is not a green
+  CI; the tiers skipped are printed.
+- Gate-to-tier mapping lives once in `scripts/gate_registry.py`. A filter
+  naming no label exits nonzero.
+- When something breaks: `gh run list --limit 3`, then
+  `gh run view <id> --log`. The failing step name is the finding.
+- A gate that fails only on `windows-latest` is first a toolchain or
+  harness difference. Reproduce on a Windows machine before treating it
+  as a platform defect; the contract is in `ENGINEERING.md` §7.
 
-## Replace-the-world rule
+## Root of trust
 
-The committed canonical is `compiler/selfhost/stage3.exe.c`, and `scripts/trust.py verify` asserts it reproduces itself. Never hand-edit it or any golden. After changing compiler sources:
-
-```bash
-python3 scripts/trust.py build --cc gcc --promote      # rewrites canonical C + PUBLISHED_C
-python3 scripts/trust.py verify --cc gcc --emit-fixed-point /tmp/fp # sanity
-python3 scripts/corpus_gates.py parity --cc gcc --compiler /tmp/fp --update   # ONLY if the diff is intended
-```
-
-Commit canonical + refreshed goldens + sources + `scripts/trust.py` (PUBLISHED_C) together.
-
-**Do not read the canonical's diff, read `make promote-diff` instead.** It is regenerated whole, so it renumbers registers and a two-line change to `doctor.orb` shows up as tens of thousands of changed lines. Measured 2026-11-03 on this branch: 27 of the last 60 commits change it, and the source-to-artifact ratio in four of them is 23 -> 24 286, 34 -> 1 612, 44 -> 4 674 and 310 -> 21 004.
-
-After `make promote` and before committing, run it. It diffs the canonical against `HEAD` with `r_N` and `label_N` flattened to `r` and `label`. At `194f0c31` those are 205,202 and 27,954 occurrences in 7,242,694 bytes (measured 2026-11-03 with `grep -oE '\br_[0-9]+\b' | wc -l` and the same for `label_`, `wc -c`). It reports the raw line count, the count after flattening, the hunks, and the functions they land in. A third generated family is left numbered on purpose: the static slots `<name>__s<digits>`, 940 occurrences at the same commit. Flattening them would let a use that moved between two hoisted constants print as no change, so one function growing renumbers them across the file and a promote can name functions the commit never touched. Read the function list with that in mind. On the commit that removed the phantom `ParamNode`, that is 24 342 lines raw against **40** after flattening, in 9 hunks across 3 functions. The same flattening is applied by hand in the clean-emission entry of `ENGINEERING.md`, which is where the technique came from.
-
-So review the `.orb` diff, the commit's evidence block, and `make promote-diff` -- three things, all readable. Treat the canonical itself as the mechanical artifact it is and check only its hash.
+- The canonical is `compiler/selfhost/stage3.exe.c`; `PUBLISHED_C` in
+  `scripts/trust.py` is its hash. The canonical reproduces itself, and
+  `verify` asserts it. Never hand-edit it or any golden.
+- Canonical changes land through the promote job in
+  `.github/workflows/ci-gate.yml` (dispatch on a `feature/*` branch with
+  `expected_sha` pinned): it runs `scripts/dev.py promote` on the
+  runner, verifies with `--release`, and uploads a bundle. Verify the
+  bundle hashes locally, then squash sources + canonical + goldens +
+  `PUBLISHED_C` into one commit and force-push with lease to the feature
+  branch. A local promote is the fallback, not the default.
+- Read `make promote-diff`, never the canonical's raw diff. It flattens
+  register and label numbering. Review three things: the `.orb` diff,
+  the evidence block, and the normalized promote-diff.
+- Parity goldens refresh only when the emitted-C change is intended
+  (`refresh_parity=true` on the dispatch), never by habit.
+- One writer of the root of trust at a time: before promoting, check
+  `git log -1 --format='%h %ad %s' --date=short -- compiler/selfhost/stage3.exe.c`.
+  Inside the hour is not yours yet. Ask.
 
 ## Enforced, not remembered
 
-These are gates. Do not perform them by hand and do not write them out as a habit:
+Do not perform these by hand; gates own them.
 
-- `fmt --check` runs over the whole source trees, not the files you touched: `compiler/`, `tests/suite/`, `std/` and `tests/std/`, plus `examples/` minus `orbit_full_expansion.orb`. Stricter than necessary is free; looser than CI costs a red.
-- `tests/negative/*.orb` must FAIL to compile with the text their header pins. A `known-defect:` asserts the bug is STILL there, so a fix makes the gate red until you re-declare the case as `expect-error:` with the diagnostic you measured, never from memory. See `tests/negative/README.md`.
-- `alive_check` (D8) requires every file in `scripts/` to be able to fail. A new script with no row there is the same class of thing as a gate nobody reads.
-- `unknown_ratchet` fails only when the number goes UP. Raising a baseline is a deliberate act and `--write-baseline` refuses to move it up without `--allow-regression`.
-- The five tier-0 gates are subcommands of `scripts/static_gates.py`: `schema`, `walk`, `counts`, `flags` and `cites`. `schema` and `walk` hold their analysis in Orbit probes, `scripts/schema_conformance.orb` and `scripts/walk_coverage.orb`, and the driver compiles each with the fixed point. Measured 2026-11-06 on Windows: 4 s per probe gate, and 19 s for the six-gate tier against 13 s when both were Python. `counts`, `flags` and `cites` read text, need no compiler, and cost about a second each. `schema` checks `compiler/front/ast.orb` against the code that builds nodes. `walk` requires every AST walk to declare the fields it skips. `counts` requires every counted claim about the corpus in the docs to equal the tree. `flags` requires every CLI flag a script declares to be read by the script that owns it. `cites` opens every `path:line` citation in the documents.
+- `fmt --check` covers `compiler/`, `tests/suite/`, `std/`, `tests/std/`
+  and `examples/` (minus `orbit_full_expansion.orb`). New suite files
+  must be fmt-clean.
+- `tests/negative/*.orb` must fail with the pinned header text.
+  `known-defect:` asserts the bug is still there; a fix turns the gate
+  red until the case is re-declared with the measured diagnostic.
+- `alive_check` requires every tool in `scripts/` to be able to fail.
+- `unknown_ratchet` fails only when the count goes up; raising a
+  baseline needs `--allow-regression` and a stated reason.
+- Tier-0 static gates (`schema`, `walk`, `counts`, `flags`, `cites` in
+  `scripts/static_gates.py`): AST conformance, walk declarations, doc
+  counts equal the tree, declared flags are read, every `path:line`
+  citation opens at the construct its sentence names.
 
-## Working with other agents
+## Working with other agents and the reviewer
 
-**One writer of the root of trust at a time.** `compiler/selfhost/stage3.exe.c` and `PUBLISHED_C` in `scripts/trust.py` are one logical file in two copies, and the canonical must reproduce itself bit for bit. Two concurrent promotes produce a canonical that half the tree does not describe, and `verify_seed` reports it as "sources moved on" without saying whose. This is not a merge conflict: the merge is clean and the result is wrong. At d3352b5, 19 of the last 60 commits change it, so this is not a rare path. Before promoting, check who had it last:
+- Parallel-safe: new tests, doctor goldens for different checks,
+  per-file docs, runtime C (mind shared `-D`s). Not parallel: promoting
+  branches (canonical is global — use worktrees), and the contract files
+  `AGENTS.md`, `ENGINEERING.md` §8, `docs/internals/DEFECTS.md`.
+- The read-only reviewer edits nothing and never promotes or updates a
+  golden. It reads source diffs, moved goldens, and the commit body;
+  a gate number in the body that differs from the gate's output is a
+  finding. It runs `make check` and answers three questions: does the
+  check fire on its positive golden, is it silent on the negative, does
+  it survive `fmt`? Any no means redo. Defects found elsewhere are
+  written up as separate work, not fixed inline.
+- Stop and hand back when: a ratchet turns green (re-declare with the
+  measured diagnostic), an open defects row contradicts the change
+  (update it in the same commit or ask), `verify_seed` fails after a
+  promote (never hand-edit the canonical), a gate you did not run comes
+  back red and is not yours, or you are about to do "one more thing" in
+  the same place. One commit is one defect.
 
-```bash
-git log -1 --format='%h %ad %s' --date=short -- compiler/selfhost/stage3.exe.c
-```
+## Non-obvious constraints (compiler internals)
 
-If that is within the hour, it is not yours yet. Ask.
+- Cross-file names are closed: `route_runtime.orb` cannot name types
+  from `ir.orb`; `c_backend.orb` calls `route_runtime.orb` publics, not
+  the reverse. Widening that changes what can be called from where, and
+  the compiler compiles itself under the same rule.
+- `parseTypeName` is the one type parser; widen grammar there.
+- `orbit_string_slice(s, start, end)` — end is exclusive. Off-by-one
+  slice bugs came from reading it as a length.
+- `listKinds` is a flat name-keyed registry; `l` as a param name in two
+  functions collides. Go through `recordListKind`/`listKindMarks`.
+- File-scope `var`/`const` is an error (E1007). Top-level
+  `val NAME = <int|bool>` is a `#define` from `generateRoutePreamble`.
+- `labelCounter` and `varSeq` restart per function (save/restore in
+  `buildFunction`/`buildRoute`); registers were always per-function.
+  Do not reintroduce module-global numbering.
+- `tests/negative/*.orb` are intentionally broken and pinned; do not
+  fmt them.
 
-What may run in parallel, and why:
+## Writing and commits
 
-| Zone | Parallel | Reason |
-|---|---|---|
-| `compiler/**/*.orb`, promoting | **no** | the canonical is global |
-| `compiler/**/*.orb`, not promoting | yes, in separate worktrees | `verify_seed` only judges what is committed; nothing looks at an uncommitted tree |
-| `tests/suite/<new>.orb`, `tests/negative/<new>.orb` | yes | additive; the shared thing is a count a gate reads |
-| `tests/doctor/golden/d0NN_*` for different checks | yes | the real collision is an existing check's `expected.txt` |
-| `runtime/*.c` | yes, carefully | the CI step compiles them by filename, so a shared `-D` is a shared change |
-| `docs/*.md` | yes, different files | |
-| `scripts/*.py` | yes, with one condition | a new script arrives with its `alive_check` row in the same commit |
-| `docs/internals/DEFECTS.md`, `ENGINEERING.md` §8, `AGENTS.md` | **no** | they are contracts; two agents editing the debt table step on each other |
-
-Use `git worktree` for two agents editing `compiler/**/*.orb` at once. The merge point is a commit, which is where `verify_seed` has something to say again. Without it, whichever agent promotes deletes the other's working binary.
-
-## The read-only reviewer
-
-A reviewer edits nothing. It edits its answer, and the answer obliges the author to redo the work.
-
-It reads the diff of the sources (`.orb`, `.c`, `.py`), the goldens the commit added or moved, and the commit body including its evidence block -- if a gate count in the body differs from what the gate prints, that is the finding.
-
-It runs `make check`. It does not promote and does not `--update` a golden: a reviewer that promotes has made the change and is no longer a second pair of eyes.
-
-Three questions:
-
-1. Does it fire in the case the golden claims? A new check needs a positive AND a negative golden in the same commit; one positive proves only that it can shout.
-2. Is it silent on the negative?
-3. Does it survive `fmt` and the battery?
-
-A NO to any of the three means redo, with no argument about whether the case "should" fire -- that is exactly the question. If the reviewer finds a defect in a different file, it does not fix it; it writes it up as separate work. If it cannot run the gates, it says so and does not sign.
-
-## When to stop and hand back
-
-Stop and ask rather than push on, when:
-
-- **A ratchet turns green.** That is good news: you fixed something recorded as broken. Re-declare the header with the diagnostic you measured and move the program to `tests/suite/` if it is no longer a defect.
-- **An open row in `docs/internals/DEFECTS.md` says something your change contradicts.** That table is the contract. Update it in the same commit, or ask first. Do not leave it lying to keep your diff smaller.
-- **`verify_seed` fails after your `--promote`.** The sources do not converge to the canonical. Do not hand-edit the canonical to make it pass.
-- **A gate you did not run comes back red.** `gh run list --limit 3`, then `gh run view <id> --log`, and the STEP NAME is the finding. If it is not yours, do not fix it.
-- **You are about to do "one more thing" in the same place.** Every class of bug found here is the same loop: fixing A revealed B, fixing B revealed C. One commit is one defect. When you want to open the second, stop.
-
-## Non-obvious constraints
-
-- Cross-file names in compiler sources are closed: `route_runtime.orb` cannot name `IRValue`/`IRGlobal`/`IRGlobal` from `ir.orb`, and callers in `c_backend.orb` can call `route_runtime.orb`'s public fns but not vice versa. Types/IR helpers live where the module closure sees them. Widening that is not a style change, it is a change to what can be called from where, and the compiler compiles itself under the same rule.
-- `parseTypeName` is the one place that parses types: let it widen a grammar (e.g. `list<T>`) there, not ad-hoc readers. It also recurses so `map<k, list<v>>` works.
-- String slicing is `orbit_string_slice(s, start, end)` — end is exclusive/indexed. Every "off-by-one in slice" we've had came from reading the third arg as a length.
-- `listKinds` in the builder is a name-keyed FLAT registry: two functions both with a param named `l` collide. It is restored per scope via `listKindMarks`; do not bypass `recordListKind`.
-- `var` or `const` at file scope is an error (E1007), because a module-level `var` would be shared mutable state and the language has none that works. Top-level `val NAME = <int|bool lit>` is a global `#define`; it is emitted by `generateRoutePreamble`, not by route_runtime.
-- Test files the C gates do not like: `tests/negative/*.orb` are intentionally broken; every case pins `// expect-error: <substring>` (or `// known-defect: F-000N`), and the gate asserts the pinned text. Do not fmt them.
-- New files under `tests/suite/` MUST be `fmt`-clean: CI runs `fmt --check` on the directory and fails the whole job on one unformatted file (bit us twice).
-- `measure.py diff-fuzz` disagreements limit to runtime reference vs orbit canonical; C changes that alter generated text only change hashes in `tests/parity/golden/*` — regenerate with `--update` deliberately.
-
-## Style, writing and commits
-
-The naming, documentation, writing and commit rules are in
-[CONTRIBUTING.md](CONTRIBUTING.md#the-contract). They apply to agents exactly
-as written there; this file adds only the rules that are about working beside
-other writers.
+Full rules: `CONTRIBUTING.md` (the contract). In short: impersonal docs,
+one idea per sentence, numbers over adjectives, subject
+`area: what changed` under 60 characters, body says why, Evidence block
+ends the message, and nothing unmeasured is left undone without saying so
+in one sentence.
