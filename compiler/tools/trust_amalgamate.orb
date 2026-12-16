@@ -1,0 +1,299 @@
+// trust amalgamate: inline every project-relative #include "..." reachable
+// from the entry C file into one self-contained file, each wrapped in its
+// own include guard. Orbit-native twin of `trust.py amalgamate`; output is
+// byte-identical for the same entry and runtime root.
+
+import "../host/extern.orb"
+
+fn amalRuntimeRoot() -> string {
+    return "runtime"
+}
+
+fn amalChar(text: string, i: int) -> string {
+    return orbit_string_from_char_selfhost(orbit_string_char_at_selfhost(text, i))
+}
+
+fn amalIsAlnum(code: int) -> bool {
+    return (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || (code >= 48 && code <= 57)
+}
+
+fn amalUpper(text: string) -> string {
+    var out = ""
+    var i = 0
+    while i < text.len() {
+        val code = orbit_string_char_at_selfhost(text, i)
+        if code >= 97 && code <= 122 {
+            out = out + orbit_string_from_char_selfhost(code - 32)
+        } else {
+            out = out + amalChar(text, i)
+        }
+        i = i + 1
+    }
+    return out
+}
+
+fn amalGuard(relpath: string) -> string {
+    var ident = ""
+    var i = 0
+    while i < relpath.len() {
+        val code = orbit_string_char_at_selfhost(relpath, i)
+        if amalIsAlnum(code) {
+            ident = ident + amalChar(relpath, i)
+        } else {
+            ident = ident + "_"
+        }
+        i = i + 1
+    }
+    // strip leading/trailing underscores like the Python .strip('_')
+    var start = 0
+    while start < ident.len() && amalChar(ident, start) == "_" {
+        start = start + 1
+    }
+    var end = ident.len()
+    while end > start && amalChar(ident, end - 1) == "_" {
+        end = end - 1
+    }
+    return "ORBIT_SEED_FILE_" + amalUpper(ident.slice(start, end))
+}
+
+fn amalDirOf(path: string) -> string {
+    var cut = -1
+    var i = path.len() - 1
+    while i >= 0 {
+        val c = amalChar(path, i)
+        if c == "/" || c == "\\" {
+            cut = i
+            break
+        }
+        i = i - 1
+    }
+    if cut < 0 {
+        return ""
+    }
+    return path.slice(0, cut)
+}
+
+fn amalNorm(path: string) -> string {
+    // Collapse "." and ".." segments; forward slashes.
+    val parts: list < string > = []
+    var seg = ""
+    var i = 0
+    val text = path + "/"
+    while i < text.len() {
+        val c = amalChar(text, i)
+        if c == "/" || c == "\\" {
+            if seg == ".." {
+                if parts.len() > 0 {
+                    // pop: rebuild without last
+                    var rebuilt: list < string > = []
+                    var k = 0
+                    while k < parts.len() - 1 {
+                        rebuilt.push(parts.get(k))
+                        k = k + 1
+                    }
+                    parts.clear()
+                    var m = 0
+                    while m < rebuilt.len() {
+                        parts.push(rebuilt.get(m))
+                        m = m + 1
+                    }
+                }
+            } else if seg != "" && seg != "." {
+                parts.push(seg)
+            }
+            seg = ""
+        } else {
+            seg = seg + c
+        }
+        i = i + 1
+    }
+    var out = ""
+    var k = 0
+    while k < parts.len() {
+        if k > 0 {
+            out = out + "/"
+        }
+        out = out + parts.get(k)
+        k = k + 1
+    }
+    return out
+}
+
+fn amalJoin(fromDir: string, name: string) -> string {
+    if fromDir == "" {
+        return amalNorm(name)
+    }
+    return amalNorm(fromDir + "/" + name)
+}
+
+fn amalRelTo(path: string, root: string) -> string {
+    val p = amalNorm(path)
+    val r = amalNorm(root)
+    if orbit_string_indexOf(p, r + "/") == 0 {
+        return p.slice(r.len() + 1, p.len())
+    }
+    return p
+}
+
+fn amalFileExists(path: string) -> bool {
+    return orbit_file_read_selfhost(path) != ""
+}
+
+fn amalResolve(fromDir: string, name: string) -> string {
+    val cand = amalJoin(fromDir, name)
+    if amalFileExists(cand) {
+        return cand
+    }
+    val fallback = amalJoin(amalRuntimeRoot(), name)
+    if amalFileExists(fallback) {
+        return fallback
+    }
+    orbit_os_write_stderr_selfhost("Failed: cannot resolve include '" + name + "' from '" + fromDir + "'\n")
+    orbit_os_exit_selfhost(2)
+    return ""
+}
+
+fn amalInList(list: list < string >, value: string) -> bool {
+    var i = 0
+    while i < list.len() {
+        if list.get(i) == value {
+            return true
+        }
+        i = i + 1
+    }
+    return false
+}
+
+fn amalInline(path: string, active: list < string >) -> string {
+    val norm = amalNorm(path)
+    val nextActive: list < string > = []
+    var k = 0
+    while k < active.len() {
+        nextActive.push(active.get(k))
+        k = k + 1
+    }
+    nextActive.push(norm)
+    val content = orbit_file_read_selfhost(norm)
+    val rel = amalRelTo(norm, amalRuntimeRoot())
+    val body = amalExpand(content, norm, nextActive)
+    val guard = amalGuard(rel)
+    return "\n/* BEGIN SEED FILE: " + rel + " */\n#ifndef " + guard + "\n#define " + guard + "\n" + body + "\n#endif /* " + guard + " */\n/* END SEED FILE: " + rel + " */\n"
+}
+
+fn amalInclude(name: string, fromPath: string, active: list < string >) -> string {
+    val target = amalResolve(amalDirOf(fromPath), name)
+    if amalInList(active, amalNorm(target)) {
+        return ""
+    }
+    return amalInline(target, active)
+}
+
+fn amalExpand(content: string, fromPath: string, active: list < string >) -> string {
+    // Replace every line matching ^(.*#\s*include\s*"([^"]+)"\s*)$ with
+    // the marker line plus the inlined file, mirroring INCLUDE_RE.sub.
+    val lines: list < string > = []
+    var start = 0
+    var i = 0
+    while i < content.len() {
+        if amalChar(content, i) == "\n" {
+            lines.push(content.slice(start, i))
+            start = i + 1
+        }
+        i = i + 1
+    }
+    if start < content.len() {
+        lines.push(content.slice(start, content.len()))
+    }
+    var out = ""
+    var li = 0
+    while li < lines.len() {
+        val line = lines.get(li)
+        val incName = amalIncludeName(line)
+        if incName != "" {
+            out = out + "/* seed: #include \"" + incName + "\" inlined below */\n" + amalInclude(incName, fromPath, active)
+        } else {
+            out = out + line
+        }
+        if li + 1 < lines.len() {
+            out = out + "\n"
+        }
+        li = li + 1
+    }
+    return out
+}
+
+fn amalIncludeName(line: string) -> string {
+    // Group 2 of ^(.*#\s*include\s*"([^"]+)"\s*)$ or "".
+    var hash = -1
+    var i = 0
+    while i < line.len() {
+        if amalChar(line, i) == "#" {
+            hash = i
+            break
+        }
+        i = i + 1
+    }
+    if hash < 0 {
+        return ""
+    }
+    var j = hash + 1
+    while j < line.len() && (amalChar(line, j) == " " || amalChar(line, j) == "\t") {
+        j = j + 1
+    }
+    if orbit_string_indexOf(line.slice(j, line.len()), "include") != 0 {
+        return ""
+    }
+    j = j + 7
+    while j < line.len() && (amalChar(line, j) == " " || amalChar(line, j) == "\t") {
+        j = j + 1
+    }
+    if j >= line.len() || amalChar(line, j) != "\"" {
+        return ""
+    }
+    val q1 = j
+    var q2 = q1 + 1
+    while q2 < line.len() && amalChar(line, q2) != "\"" {
+        q2 = q2 + 1
+    }
+    if q2 >= line.len() {
+        return ""
+    }
+    var tail = q2 + 1
+    while tail < line.len() {
+        val c = amalChar(line, tail)
+        if c != " " && c != "\t" && c != "\r" {
+            return ""
+        }
+        tail = tail + 1
+    }
+    return line.slice(q1 + 1, q2)
+}
+
+fn runTrustAmalgamate() {
+    var entry = "compiler/selfhost/stage3.exe.c"
+    var outPath = "dist/orbit_bootstrap.c"
+    var i = 2
+    while i < orbit_os_argc_selfhost() {
+        val a = orbit_os_argv_selfhost(i)
+        if a == "--entry" && i + 1 < orbit_os_argc_selfhost() {
+            entry = orbit_os_argv_selfhost(i + 1)
+            i = i + 1
+        } else if a == "--out" && i + 1 < orbit_os_argc_selfhost() {
+            outPath = orbit_os_argv_selfhost(i + 1)
+            i = i + 1
+        }
+        i = i + 1
+    }
+    val mainText = orbit_file_read_selfhost(entry)
+    val active: list < string > = []
+    val expanded = amalExpand(mainText, entry, active)
+    val outDir = amalDirOf(outPath)
+    if outDir != "" {
+        orbit_os_mkdir_selfhost(outDir)
+    }
+    orbit_file_write_selfhost(outPath, expanded)
+    val size = expanded.len()
+    val tenths = (size * 10) / 1000000
+    val sizeText = orbit_int_to_string_selfhost(tenths / 10) + "." + orbit_int_to_string_selfhost(tenths % 10)
+    print("Wrote " + outPath + " (" + sizeText + " MB)")
+}
